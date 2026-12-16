@@ -72,8 +72,8 @@
   body.transitioning #topRight,body.counting #topRight{z-index:21;pointer-events:none}
   body.transitioning #menuBtn,body.counting #menuBtn{pointer-events:auto}
   body.transitioning #inkBox,body.transitioning #levelUp,
-  body.transitioning #guideBtn,body.transitioning #actionBtn,
-  body.counting #inkBox,body.counting #guideBtn,
+  body.transitioning #guideBtn,body.transitioning #hideUiBtn,body.transitioning #actionBtn,
+  body.counting #inkBox,body.counting #guideBtn,body.counting #hideUiBtn,
   body.counting #actionBtn,body.counting #countdownBtn{opacity:.55;pointer-events:none}
   body.counting #levelUp{display:none!important} /* 上部中央はカウントダウン数字と重なるため隠す */
 
@@ -97,6 +97,10 @@
     color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
   .iconBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
   .iconBtn svg{width:18px;height:18px}
+  /* UIをすべて消した状態: 動画 (とインクの付着) だけが見える。画面タップで戻る */
+  body.uiHidden #inkBox,body.uiHidden #topRight,body.uiHidden #bottomBar,
+  body.uiHidden #levelUp,body.uiHidden #guide,body.uiHidden #placeholder,
+  body.uiHidden #countdownGlow,body.uiHidden #cdHearts{display:none!important}
   /* 画面下の一列: セリフ表示と、行動／カウントダウンの丸アイコンボタン */
   #bottomBar{position:absolute;z-index:12;left:10px;right:10px;
     bottom:calc(var(--safe-b) + 10px);max-width:640px;margin:0 auto;
@@ -399,6 +403,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <button id="guideBtn" class="iconBtn" type="button" aria-label="部位ガイドを表示" aria-pressed="false">？</button>
+    <button id="hideUiBtn" class="iconBtn" type="button" title="UIをすべて消す" aria-label="画面のUIをすべて消す">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.7 3.7M6.6 6.9A12.4 12.4 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+    </button>
   </div>
 
   <div id="bottomBar">
@@ -607,6 +614,9 @@ const DEFAULT_MISC_LINES = { greeting:"", levelUp:["",""] };
    空欄の段階は近い段階で代用し、全部空欄の方向は表示・読み上げなし */
 const emptyTransitionLines = ()=>Object.fromEntries(TRANSITIONS.map(t=>[t.id,["","",""]]));
 const DEFAULT_TRANSITION_LINES = emptyTransitionLines();
+/* カウントダウンの「0」の後に続けて喋るセリフ (最大3つ)。初期値は空欄で、
+   空欄の枠は飛ばす。音声キーは "countdownAfter:0"〜"countdownAfter:2" */
+const DEFAULT_COUNTDOWN_AFTER_LINES = ["","",""];
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 文言データの形チェック (保存値・文言パック共通) ---------- */
@@ -671,6 +681,16 @@ function cleanTransitionLines(v){
   }
   return out;
 }
+function cleanCountdownAfterLines(v){
+  if(!Array.isArray(v)) return null;
+  const out=["","",""];
+  for(let i=0;i<3;i++){
+    if(v[i]===undefined) continue;
+    if(typeof v[i]!=="string") return null;
+    out[i]=v[i].slice(0,200);
+  }
+  return out;
+}
 function cleanComments(v){
   if(!Array.isArray(v)||v.length<4) return null;
   const out=[0,1,2,3].map(st=>Array.isArray(v[st])
@@ -688,6 +708,7 @@ function defaultSettings(){
     talkChoices:clone(DEFAULT_TALK_CHOICES), miscLines:clone(DEFAULT_MISC_LINES),
     lines:{ tap:clone(DEFAULT_TAP_LINES), ink:clone(DEFAULT_INK_LINES) },
     transitionLines:clone(DEFAULT_TRANSITION_LINES),
+    countdownAfterLines:clone(DEFAULT_COUNTDOWN_AFTER_LINES),
     comments:clone(DEFAULT_COMMENTS),
     assignments:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,[null,null,null]])),
@@ -722,12 +743,14 @@ function loadSettings(){
     if(!raw) return d;
     const s = JSON.parse(raw);
     for(const k of Object.keys(d)){
-      if(k==="lines"||k==="transitionLines"||k==="comments"||k==="assignments") continue;
+      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="comments"||k==="assignments") continue;
       if(s[k]!==undefined) d[k]=s[k];
     }
     if(s.lines && s.lines.tap && s.lines.ink) d.lines=s.lines;
     /* 旧保存データには遷移セリフが無いので、その場合は空欄のまま */
     d.transitionLines=cleanTransitionLines(s.transitionLines)||d.transitionLines;
+    /* 旧保存データにはカウントダウン後のセリフが無いので、その場合は空欄のまま */
+    d.countdownAfterLines=cleanCountdownAfterLines(s.countdownAfterLines)||d.countdownAfterLines;
     if(Array.isArray(s.comments) && s.comments.length===4) d.comments=s.comments;
     if(s.assignments) d.assignments=normalizeAssignments(s.assignments);
     // 形を正規化 (壊れた保存値でも落ちない)
@@ -990,6 +1013,8 @@ let currentVideoId = null;
 let intrinsic = { w:720, h:1280 };
 let switchToken = 0;
 let barrageTimer = null, barrageSpawnTimer = null;
+let barrageMode = null;          // "max" (興奮100タップ) | "countdown" (カウントダウン終了後)
+let uiHidden = false;            // UIをすべて消した状態 (画面タップで戻る)
 let commentTimer = null;
 let toastTimer = null;
 let importStatusMsg = "";
@@ -1521,7 +1546,8 @@ function showLine(text,stage){
   b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
 }
 /* 音声はキーで紐付く: タップ／インクは "tap:headFace:0:0"、
-   場面遷移は "transition:full-upper:0"、カウントダウンは "countdown:10"。
+   場面遷移は "transition:full-upper:0"、カウントダウンは "countdown:10"、
+   カウントダウン後のセリフは "countdownAfter:0"〜"countdownAfter:2"。
    音声ファイルがあればそれを、なければ端末読み上げで代用する */
 async function speakKey(key,text){
   if(!S.voiceEnabled) return;
@@ -1573,13 +1599,14 @@ function sayTransitionLine(transId,stage){
   if(countdownActive){ pendingTransitionVoice={key:key,text:p.text}; return; }
   speakKey(key,p.text);
 }
-function tts(text){
-  if(!text||!String(text).trim()) return;
-  if(!("speechSynthesis" in window)) return;
+function tts(text,onEnd){
+  if(!text||!String(text).trim()){ if(onEnd) onEnd(); return; }
+  if(!("speechSynthesis" in window)){ if(onEnd) onEnd(); return; }
   const u=new SpeechSynthesisUtterance(text);
   u.lang="ja-JP"; u.pitch=S.voicePitch; u.rate=S.voiceRate;
   const ja=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ja"));
   if(ja) u.voice=ja;
+  if(onEnd){ u.onend=onEnd; u.onerror=onEnd; }
   speechSynthesis.speak(u);
 }
 function sayLine(kind,zone,stage){
@@ -1606,7 +1633,7 @@ function setExcitement(v){
   const prevStage=stageOf(excitement);
   excitement=Math.max(0,Math.min(levelCap(),Math.round(v)));
   updateGauges();
-  if(excitement<100) cancelBarrage();
+  if(excitement<100&&barrageMode==="max") cancelBarrage(); // カウントダウン弾幕は興奮度と無関係に流し切る
   if(stageOf(excitement)!==prevStage){
     if(currentMode==="idle") playIdle(false);
     else if(transitioning&&transitionCtx) prepareIdleBehind(transitionCtx.destScene); // 遷移中は移行先待機を先読みし直す
@@ -1643,7 +1670,7 @@ function spawnComment(text,big,parent){
   setTimeout(()=>el.remove(),11000);
 }
 function homeVisible(){
-  return !transitioning && !countdownActive && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
+  return !uiHidden && !transitioning && !countdownActive && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
     !$("#drawer").classList.contains("on");
 }
 function restartCommentTimer(){
@@ -1660,20 +1687,33 @@ function restartCommentTimer(){
 function cancelBarrage(){
   clearTimeout(barrageTimer); barrageTimer=null;
   clearInterval(barrageSpawnTimer); barrageSpawnTimer=null;
+  barrageMode=null;
+}
+/* 弾幕を今すぐ流す。mode "max" は興奮100の間だけ、"countdown" は
+   カウントダウン終了後のもので興奮度と無関係に流し切る。
+   コメント表示がオフ・弾幕コメントが全部空欄のときは何もしない */
+function fireBarrage(mode){
+  cancelBarrage();
+  if(!S.commentsEnabled||countdownActive) return;
+  if(mode==="max"&&(excitement<100||transitioning)) return;
+  const pool=commentPool(3);
+  if(!pool.length) return;
+  barrageMode=mode;
+  let n=0;
+  barrageSpawnTimer=setInterval(()=>{
+    if(n>=40||!S.commentsEnabled||countdownActive||
+       (mode==="max"&&(excitement<100||transitioning))){
+      clearInterval(barrageSpawnTimer); barrageSpawnTimer=null;
+      if(barrageMode===mode) barrageMode=null;
+      return;
+    }
+    spawnComment(randOf(pool),true); n++;
+  },125); // 約5秒かけて40個
 }
 function scheduleBarrage(){
   cancelBarrage();
   if(!S.commentsEnabled||transitioning||countdownActive) return;
-  barrageTimer=setTimeout(()=>{
-    if(excitement<100||!S.commentsEnabled||transitioning||countdownActive) return;
-    const pool=commentPool(3);
-    if(!pool.length) return;
-    let n=0;
-    barrageSpawnTimer=setInterval(()=>{
-      if(n>=40||excitement<100||transitioning||countdownActive){ clearInterval(barrageSpawnTimer); barrageSpawnTimer=null; return; }
-      spawnComment(randOf(pool),true); n++;
-    },125); // 約5秒かけて40個
-  },5000); // 反応動画の再生開始から5秒後
+  barrageTimer=setTimeout(()=>fireBarrage("max"),5000); // 反応動画の再生開始から5秒後
 }
 
 /* ---------- タップ反応 ---------- */
@@ -1770,6 +1810,7 @@ function waitTransitionEnd(id){
 }
 async function switchScene(scene){
   if(transitioning||!SCENES.some(sc=>sc.id===scene)||scene===currentScene) return;
+  if(!countdownActive) cancelCdAfterLines(); // 別の場面へ移るなら後のセリフは止める
   /* カウントダウン後のピンク・♥は、別の場面へ移ると消える
      (カウントダウン自体の遷移では残す) */
   if(!countdownActive&&cdAfterglowScene!==null&&scene!==cdAfterglowScene) clearCdAfterglow();
@@ -1853,6 +1894,7 @@ function closeActionSheet(){
    場面の移動は画面下の丸い「行動」ボタンから行う */
 function handlePartTap(x,y){
   if(transitioning||countdownActive) return;
+  cancelCdAfterLines(); // カウントダウン後のセリフが喋っていたら止めて反応を優先
   if(Date.now()-actionSheetClosedAt<400) return; // シートを閉じた同じタップで反応しない
   doTap(x,y,PART_TO_ZONE[partAtPoint(x,y)]||"other");
 }
@@ -1951,30 +1993,63 @@ function playCountdownDigit(n){
     if(u) playCdUrl(u,n,token); else tts(CD_READING[n]);
   }).catch(()=>{ if(token===cdToken) tts(CD_READING[n]); });
 }
-/* カウントダウン終了後の遷移セリフも、解錠済みの同じ要素で再生する
-   (新しい Audio 要素だとタップから時間がたっていて拒否されることがある) */
-async function speakKeyUnlocked(key,text){
-  if(!S.voiceEnabled||!text) return;
-  if(key&&audios.has(key)){
-    let r=null;
-    try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
-    catch(e){ r=null; }
-    if(r){
-      noteFormat("audio",key,r.format);
-      const url=URL.createObjectURL(r.blob);
-      const token=++cdToken;
-      cdAudioEl.onerror=()=>{ if(token===cdToken) tts(text); };
-      cdAudioEl.addEventListener("ended",()=>URL.revokeObjectURL(url),{once:true});
-      cdAudioEl.muted=false;
-      cdAudioEl.src=url;
-      const pr=cdAudioEl.play();
-      if(pr&&pr.catch) pr.catch(()=>{ if(token===cdToken) tts(text); });
-      return;
+/* カウントダウン終了後のセリフ (遷移セリフ・カウントダウン後のセリフ) も、
+   解錠済みの同じ要素で再生する (新しい Audio 要素だとタップから時間が
+   たっていて拒否されることがある)。再生が終わったら解決する Promise を
+   返し、セリフを続けて喋る連鎖に使う。途中で止められた場合も解決する */
+function speakKeyUnlocked(key,text){
+  return new Promise(async resolve=>{
+    let done=false;
+    const finish=()=>{ if(done) return; done=true; resolve(); };
+    if(!S.voiceEnabled||!text){ finish(); return; }
+    /* 読み上げの上限: onend が来ない環境でも連鎖が止まらないようにする */
+    const ttsCap=()=>setTimeout(finish,Math.max(5000,String(text).length*450));
+    if(key&&audios.has(key)){
+      let r=null;
+      try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
+      catch(e){ r=null; }
+      if(r){
+        noteFormat("audio",key,r.format);
+        const url=URL.createObjectURL(r.blob);
+        const token=++cdToken;
+        let capTimer=null;
+        const cleanup=()=>{
+          clearTimeout(capTimer);
+          cdAudioEl.removeEventListener("ended",onDone);
+          cdAudioEl.removeEventListener("pause",onDone);
+          URL.revokeObjectURL(url);
+        };
+        const onDone=()=>{ cleanup(); finish(); };
+        const fallback=()=>{ // 壊れたファイル等は端末読み上げへ切り替えて続ける
+          if(done||token!==cdToken){ cleanup(); finish(); return; }
+          cleanup(); ttsCap(); tts(text,finish);
+        };
+        cdAudioEl.onerror=fallback;
+        cdAudioEl.addEventListener("ended",onDone);
+        cdAudioEl.addEventListener("pause",onDone); // タップ等で止められたら連鎖も解く
+        cdAudioEl.muted=false;
+        cdAudioEl.src=url;
+        capTimer=setTimeout(onDone,90000); // 異常に長い音声でも止まらない
+        const pr=cdAudioEl.play();
+        if(pr&&pr.catch) pr.catch(fallback);
+        return;
+      }
+      markBroken("audio",key);
+      toastBrokenOnce("audio",key,"音声ファイルの保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
     }
-    markBroken("audio",key);
-    toastBrokenOnce("audio",key,"音声ファイルの保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
+    ttsCap(); tts(text,finish);
+  });
+}
+/* カウントダウン後のセリフの連鎖を止める (タップ・場面遷移で割り込まれたとき)。
+   再生中の音声を止めると speakKeyUnlocked が解決し、連鎖側が世代番号で打ち切る */
+let cdAfterToken=0;
+function cancelCdAfterLines(){
+  cdAfterToken++;
+  if(!countdownActive){
+    try{ cdAudioEl.pause(); }catch(e){}
+    if("speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending))
+      speechSynthesis.cancel();
   }
-  tts(text);
 }
 function openCountdownSheet(){
   if(transitioning||countdownActive||currentScene!=="upper1") return;
@@ -2090,17 +2165,31 @@ async function startCountdown(dest){
      待たずに始め、間に合った数字から音声になる) */
   await Promise.race([preloadCountdownAudio(),sleep(800)]);
   if(!countdownActive) return;
-  let i=0, at=0;
-  const t0=performance.now();
+  let i=0;
   const step=()=>{
     if(!countdownActive) return;
     const s=CD_STEPS[i];
     showCountdownDigit(s);
     playCountdownDigit(s.n);
     if(s.n===3) switchScene(dest); // 「3」の表示・読み上げと同時に遷移開始
-    at+=s.d; i++;
-    const delay=Math.max(0,t0+at-performance.now());
-    countdownTimer=setTimeout(i<CD_STEPS.length?step:endCountdown,delay);
+    i++;
+    /* 次の数字へは、表示時間 (s.d) が過ぎ、かつ今の数字の音声が
+       鳴り終わってから進む。伸ばした読み方 (ごーお等) が表示時間より
+       長くても、次の音声に被らない。長引く場合も上限で切り替える */
+    const startedAt=performance.now();
+    const waitNext=()=>{
+      if(!countdownActive) return;
+      const elapsed=performance.now()-startedAt;
+      const voicePlaying=S.voiceEnabled&&(
+        (!cdAudioEl.paused&&!cdAudioEl.ended&&cdAudioEl.src&&cdAudioEl.src!==CD_SILENT)||
+        ("speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending)));
+      if(elapsed>=s.d&&(!voicePlaying||elapsed>=s.d+6000)){
+        if(i<CD_STEPS.length) step(); else endCountdown();
+        return;
+      }
+      countdownTimer=setTimeout(waitNext,50);
+    };
+    countdownTimer=setTimeout(waitNext,s.d);
   };
   step();
 }
@@ -2122,6 +2211,26 @@ function endCountdown(){
   }
   updateSceneUI();
   restartCommentTimer();
+  fireBarrage("countdown"); // 「0」まで終わったら弾幕を流す (コメント表示オフなら流れない)
+  /* 「0」の後に続けて喋るセリフ (最大3つ、空欄は飛ばす)。
+     ある場合は遷移セリフ音声よりこちらを優先し、重ねない */
+  const after=(S.countdownAfterLines||[])
+    .map((t,i)=>({text:String(t||"").trim(),i})).filter(o=>o.text);
+  if(after.length){
+    pendingTransitionVoice=null;
+    const token=++cdAfterToken;
+    (async()=>{
+      for(const o of after){
+        if(token!==cdAfterToken) return; // タップ等で割り込まれたら打ち切る
+        showLine(o.text,stageOf(excitement));
+        if(S.voiceEnabled) await speakKeyUnlocked(`countdownAfter:${o.i}`,o.text);
+        else await sleep(1800); // 音声オフでも吹き出しを順に見せる
+        if(token!==cdAfterToken) return;
+        await sleep(250); // セリフとセリフの間
+      }
+    })();
+    return;
+  }
   /* 遷移セリフの音声は数字の読み上げと重ねず、「0」が鳴り終わってから
      再生する (長引く場合は最大1.6秒待って切り替える) */
   if(pendingTransitionVoice){
@@ -2221,6 +2330,7 @@ function scheduleInkRefill(){
 }
 function fireInk(tx,ty){
   if(transitioning||countdownActive) return;
+  cancelCdAfterLines(); // カウントダウン後のセリフが喋っていたら止める
   if(inkGauge<5){ toast("インク回復中…少し待って"); return; }
   const r=$("#stage").getBoundingClientRect();
   const ox=r.width/2, oy=r.height*.985;               // 画面下中央から発射
@@ -2417,7 +2527,7 @@ function renderBasic(){
     ${switchRowHTML("reactionLoop","反応動画ループ","オンで繰り返し、オフで待機動画をはじめから再生")}
     ${switchRowHTML("commentsEnabled","流れるコメント","自動コメントと弾幕の表示")}
     <h3>文言パック（一括書き出し・取り込み）</h3>
-    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・場面遷移のセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
+    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・場面遷移のセリフ・カウントダウン後のセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportTextBtn" type="button">文言を書き出す</button>
       <label class="btn fileLabel" for="textPackInput" tabindex="0" role="button">文言を読み込む</label>
@@ -2515,7 +2625,7 @@ function renderCommentPanel(){
     <h3>頻度（何秒に1個か）</h3>
     ${[0,1,2].map(i=>sliderField("interval"+i,`興奮${STAGES[i].range}（${STAGES[i].label}）`,0.1,10,0.1,S.commentIntervals[i],"秒")).join("")}
     <h3>コメント文（段階ごと10枠＋弾幕10枠）</h3>
-    <p class="note">空欄は抽選から除外されます。全部空欄の段階は近い段階で代用します。弾幕は興奮100でタップし、反応動画の再生から5秒後に約5秒流れます。</p>
+    <p class="note">空欄は抽選から除外されます。全部空欄の段階は近い段階で代用します。弾幕は興奮100でタップし反応動画の再生から5秒後と、カウントダウンが0まで終わった直後に、約5秒流れます。</p>
     <div class="chips">${stageBtns}</div>
     <div id="commentPreview" aria-hidden="true"></div>
     <div class="btnRow"><button class="btn" id="commentPreviewBtn" type="button">流れを確認</button></div>
@@ -2554,6 +2664,7 @@ function audioRowHTML(key){
 function textForAudioKey(key){
   const p=key.split(":");
   if(p[0]==="countdown") return CD_READING[Number(p[1])]||"";
+  if(p[0]==="countdownAfter") return (S.countdownAfterLines||[])[Number(p[1])]||"";
   if(p[0]==="transition") return ((S.transitionLines||{})[p[1]]||[])[Number(p[2])]||"";
   return (((S.lines[p[0]]||{})[p[1]]||[])[Number(p[2])]||[])[Number(p[3])]||"";
 }
@@ -2599,13 +2710,18 @@ function renderTapPanel(){
       `).join("")}
     </details>
     <h3>場面遷移のセリフ</h3>
-    <p class="note">「行動」ボタンやカウントダウンで場面が変わるときに表示されるセリフです。方向と興奮段階ごとに設定でき、空欄の段階は近い段階で代用します。全部空欄の方向では表示されません。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。カウントダウン経由の遷移では、数字の読み上げが終わってから再生されます。</p>
+    <p class="note">「行動」ボタンやカウントダウンで場面が変わるときに表示されるセリフです。方向と興奮段階ごとに設定でき、空欄の段階は近い段階で代用します。全部空欄の方向では表示されません。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。カウントダウン経由の遷移では、数字の読み上げが終わってから再生されます（下の「カウントダウン後のセリフ」がある場合はそちらが優先され、こちらは再生されません）。</p>
     ${transLineGroups}
     <h3>カウントダウンの音声</h3>
-    <p class="note">カウントダウンの数字（10〜0）ごとに音声ファイルを付けられます。付けた数字はその音声で、付けていない数字は端末の読み上げで数えます。</p>
+    <p class="note">カウントダウンの数字（10〜0）ごとに音声ファイルを付けられます。付けた数字はその音声で、付けていない数字は端末の読み上げで数えます。数字の音声が表示時間より長くても、鳴り終わるまで次の数字へ進みません。</p>
     ${cdRows}
+    <h3>カウントダウン後のセリフ</h3>
+    <p class="note">カウントダウンの「0」の後に、続けて喋るセリフです（最大3つ）。1つ目が終わったら2つ目、3つ目と順に吹き出しに表示され、音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。空欄の枠は飛ばします。ここにセリフがある場合は、場面遷移のセリフ音声よりこちらが優先されます。</p>
+    ${(S.countdownAfterLines||["","",""]).map((t,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
+      <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${i}" aria-label="カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
+      ${audioRowHTML(`countdownAfter:${i}`)}`).join("")}
     <h3>音声ファイルの一括取り込み・削除</h3>
-    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper3 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）の形にしてください（mp3 / m4a / wav）。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
+    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper3 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-1.mp3</b>（countdown-after-番号1〜3）の形にしてください（mp3 / m4a / wav）。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
@@ -2628,6 +2744,9 @@ function renderTapPanel(){
   p.querySelectorAll("[data-trans-line]").forEach(t=>t.addEventListener("input",()=>{
     const [id,st]=t.dataset.transLine.split(":");
     S.transitionLines[id][Number(st)]=t.value; saveSettings();
+  }));
+  p.querySelectorAll("[data-cd-after]").forEach(t=>t.addEventListener("input",()=>{
+    S.countdownAfterLines[Number(t.dataset.cdAfter)]=t.value; saveSettings();
   }));
   p.querySelectorAll("[data-audio-attach-key]").forEach(b=>b.addEventListener("click",()=>{
     pendingAudioKey=b.dataset.audioAttachKey;
@@ -3157,8 +3276,10 @@ async function importAudioBulk(files){
   /* ファイル名の規則:
      tap-headFace-0-1.mp3          タップ／インクのセリフ (種類-反応-段階-番号)
      transition-full-upper-0.mp3   場面遷移のセリフ (transition-移動元-移動先-段階)
-     countdown-10.mp3              カウントダウン (countdown-数字0〜10) */
+     countdown-10.mp3              カウントダウン (countdown-数字0〜10)
+     countdown-after-1.mp3         カウントダウン後のセリフ (countdown-after-番号1〜3) */
   const sceneAlt="(upper11|upper12|upper1|upper2|upper3|full|upper|lower|scene3|scene4)";
+  const reCdAfter=/countdown[-_]after[-_]([1-3])(?![0-9])/i;
   const reCd=/countdown[-_](10|[0-9])(?![0-9])/i;
   const reTrans=new RegExp("transition[-_]"+sceneAlt+"[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
   const re=/(tap|ink)[-_](headFace|arm|chest|belly|legs|other)[-_]([0-2])[-_]([1-3])/i;
@@ -3166,7 +3287,9 @@ async function importAudioBulk(files){
   for(const f of files){
     if(!isAudioFile(f)){ ng++; continue; }
     let key=null, m;
-    if((m=f.name.match(reCd))){
+    if((m=f.name.match(reCdAfter))){
+      key=`countdownAfter:${Number(m[1])-1}`;
+    }else if((m=f.name.match(reCd))){
       key=`countdown:${Number(m[1])}`;
     }else if((m=f.name.match(reTrans))){
       const id=m[1].toLowerCase()+"-"+m[2].toLowerCase();
@@ -3196,7 +3319,8 @@ function exportBackup(){
       commentsEnabled:S.commentsEnabled, commentOpacity:S.commentOpacity,
       commentIntervals:S.commentIntervals, reactionEnabled:S.reactionEnabled,
       reactionLoop:S.reactionLoop, inkMode:S.inkMode, inkOpacity:S.inkOpacity, inkSize:S.inkSize },
-    lines:S.lines, transitionLines:S.transitionLines, comments:S.comments,
+    lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
+    comments:S.comments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
     assignmentsByTitle:{
@@ -3220,6 +3344,7 @@ async function importBackup(file){
     Object.assign(S,data.settings||{});
     if(data.lines&&data.lines.tap&&data.lines.ink) S.lines=data.lines;
     if(data.transitionLines) S.transitionLines=cleanTransitionLines(data.transitionLines)||S.transitionLines;
+    if(data.countdownAfterLines) S.countdownAfterLines=cleanCountdownAfterLines(data.countdownAfterLines)||S.countdownAfterLines;
     if(Array.isArray(data.comments)&&data.comments.length===4) S.comments=data.comments;
     if(data.sceneNames) S.sceneNames=cleanNameMap(data.sceneNames,SCENES);
     if(data.partNames) S.partNames=cleanNameMap(data.partNames,PARTS);
@@ -3259,7 +3384,8 @@ function exportTextPack(){
     name:S.name,
     sceneNames:Object.fromEntries(SCENES.map(sc=>[sc.id,sceneLabel(sc.id)])),
     partNames:Object.fromEntries(PARTS.map(pt=>[pt.id,partLabel(pt.id)])),
-    lines:S.lines, transitionLines:S.transitionLines, comments:S.comments,
+    lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
+    comments:S.comments,
     talkChoices:S.talkChoices, miscLines:S.miscLines
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -3299,6 +3425,10 @@ function validateTextPack(data){
     out.transitionLines=cleanTransitionLines(data.transitionLines);
     if(!out.transitionLines) throw new Error("場面遷移のセリフ (transitionLines) の形が違います（方向ごとに段階3つ分の文字列が必要です）");
   }
+  if(data.countdownAfterLines!==undefined){
+    out.countdownAfterLines=cleanCountdownAfterLines(data.countdownAfterLines);
+    if(!out.countdownAfterLines) throw new Error("カウントダウン後のセリフ (countdownAfterLines) の形が違います（文字列3つ分の配列が必要です）");
+  }
   if(data.comments!==undefined){
     out.comments=cleanComments(data.comments);
     if(!out.comments) throw new Error("コメント (comments) の形が違います（4段階分が必要です）");
@@ -3322,6 +3452,7 @@ async function importTextPack(file){
     if(pack.partNames) S.partNames=pack.partNames;
     if(pack.lines) S.lines=pack.lines;
     if(pack.transitionLines) S.transitionLines=pack.transitionLines;
+    if(pack.countdownAfterLines) S.countdownAfterLines=pack.countdownAfterLines;
     if(pack.comments) S.comments=pack.comments;
     if(pack.talkChoices) S.talkChoices=pack.talkChoices;
     if(pack.miscLines) S.miscLines=pack.miscLines;
@@ -3344,6 +3475,7 @@ function resetTexts(){
   S.miscLines=clone(DEFAULT_MISC_LINES);
   S.lines={ tap:clone(DEFAULT_TAP_LINES), ink:clone(DEFAULT_INK_LINES) };
   S.transitionLines=clone(DEFAULT_TRANSITION_LINES);
+  S.countdownAfterLines=clone(DEFAULT_COUNTDOWN_AFTER_LINES);
   S.comments=clone(DEFAULT_COMMENTS);
   saveSettings(true);
   updateGauges(); updateSceneUI(); if(guideVisible) renderGuide();
@@ -3378,9 +3510,29 @@ function closeTalk(){ const ts=$("#talkSheet"); ts.classList.remove("on");
   if(!$("#drawer").classList.contains("on")&&$("#actionSheet").hidden) $("#scrim").classList.remove("on"); }
 
 /* ---------- イベント ---------- */
+/* UIをすべて消す／戻す。消している間は自動コメントも止め、動画だけにする。
+   戻すタップではキャラ反応を起こさない (tapLayer 側で先に処理する) */
+function setUiHidden(hidden){
+  uiHidden=hidden;
+  document.body.classList.toggle("uiHidden",hidden);
+  if(hidden){
+    closeDrawer(); closeTalk(); closeActionSheet(); // 開いているシート類も閉じる
+    $("#danmaku").innerHTML=""; // 流れているコメントも消して動画だけにする
+    cancelBarrage();
+    toast("画面をタップするとUIが戻ります",2800);
+  }else{
+    restartCommentTimer();
+  }
+}
 let tapStart=null;
 $("#tapLayer").addEventListener("pointerdown",e=>{ tapStart={x:e.clientX,y:e.clientY,t:Date.now()}; });
 $("#tapLayer").addEventListener("pointerup",e=>{
+  if(uiHidden){ // UIを戻すだけ。キャラ反応・インク発射はしない
+    const moved=tapStart?Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y):0;
+    tapStart=null;
+    if(moved<=24) setUiHidden(false);
+    return;
+  }
   if(transitioning||countdownActive){ tapStart=null; return; }
   if(!tapStart) return;
   const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
@@ -3421,6 +3573,10 @@ $("#guideBtn").addEventListener("click",()=>{
   $("#guideBtn").setAttribute("aria-pressed",guideVisible?"true":"false");
   $("#guideBtn").setAttribute("aria-label",guideVisible?"部位ガイドを隠す":"部位ガイドを表示");
   renderGuide();
+});
+$("#hideUiBtn").addEventListener("click",()=>{
+  if(transitioning||countdownActive) return;
+  setUiHidden(true);
 });
 $("#openSettings").addEventListener("click",()=>openSettings("basic"));
 $("#openLibrary").addEventListener("click",()=>openSettings("video"));
@@ -3519,6 +3675,7 @@ document.addEventListener("keydown",e=>{
   if(!$("#player").hidden) closePlayer();
   else if(!$("#assignOverlay").hidden) closeAssign();
   else if(!$("#settings").hidden) closeSettings();
+  else if(uiHidden) setUiHidden(false);
   else { closeDrawer(); closeTalk(); closeActionSheet(); }
 });
 let resizeTimer=null;
