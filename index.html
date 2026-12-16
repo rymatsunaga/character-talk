@@ -69,13 +69,19 @@
   #tapLayer{position:absolute;inset:0;z-index:9}
   #transitionBlock{position:absolute;inset:0;z-index:20;background:transparent;touch-action:none}
   #transitionBlock[hidden]{display:none}
-  body.transitioning #topRight,body.counting #topRight{z-index:21;pointer-events:none}
-  body.transitioning #menuBtn,body.counting #menuBtn{pointer-events:auto}
+  body.transitioning #topRight{z-index:21;pointer-events:none}
+  body.transitioning #menuBtn{pointer-events:auto}
   body.transitioning #inkBox,body.transitioning #levelUp,
-  body.transitioning #guideBtn,body.transitioning #hideUiBtn,body.transitioning #actionBtn,
-  body.counting #inkBox,body.counting #guideBtn,body.counting #hideUiBtn,
-  body.counting #actionBtn,body.counting #countdownBtn{opacity:.55;pointer-events:none}
-  body.counting #levelUp{display:none!important} /* 上部中央はカウントダウン数字と重なるため隠す */
+  body.transitioning #guideBtn,body.transitioning #hideUiBtn,body.transitioning #actionBtn
+    {opacity:.55;pointer-events:none}
+  /* カウントダウン中はカウントダウンボタンだけ残し、他のボタン・UIは消す
+     (数字表示とピンク/♥演出は出す)。もう一度押すと中止できるよう、
+     ボタンのある下部バーはタップ遮断レイヤーより前に出す */
+  body.counting #inkBox,body.counting #topRight,body.counting #levelUp,
+  body.counting #guide,body.counting #placeholder,body.counting #bubble,
+  body.counting #actionBtn{display:none!important}
+  body.counting #bottomBar{z-index:21}
+  body.counting #countdownBtn{background:rgba(255,92,158,.85);border-color:#ffb3d1;color:#fff}
 
   /* ---------- home chrome ---------- */
   .glass{background:rgba(16,11,26,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -97,10 +103,12 @@
     color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
   .iconBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
   .iconBtn svg{width:18px;height:18px}
-  /* UIをすべて消した状態: 動画 (とインクの付着) だけが見える。画面タップで戻る */
-  body.uiHidden #inkBox,body.uiHidden #topRight,body.uiHidden #bottomBar,
-  body.uiHidden #levelUp,body.uiHidden #guide,body.uiHidden #placeholder,
-  body.uiHidden #countdownGlow,body.uiHidden #cdHearts{display:none!important}
+  /* UIを消した状態: UI非表示ボタンだけが右上に残り、他はすべて消える。
+     残ったボタンをもう一度押すと戻る。画面タップは通常の反応のまま */
+  body.uiHidden #inkBox,body.uiHidden #menuBtn,body.uiHidden #guideBtn,
+  body.uiHidden #bottomBar,body.uiHidden #levelUp,body.uiHidden #guide,
+  body.uiHidden #placeholder,body.uiHidden #countdownGlow,
+  body.uiHidden #cdHearts,body.uiHidden #danmaku{display:none!important}
   /* 画面下の一列: セリフ表示と、行動／カウントダウンの丸アイコンボタン */
   #bottomBar{position:absolute;z-index:12;left:10px;right:10px;
     bottom:calc(var(--safe-b) + 10px);max-width:640px;margin:0 auto;
@@ -423,7 +431,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <button id="guideBtn" class="iconBtn" type="button" aria-label="部位ガイドを表示" aria-pressed="false">？</button>
-    <button id="hideUiBtn" class="iconBtn" type="button" title="UIをすべて消す" aria-label="画面のUIをすべて消す">
+    <button id="hideUiBtn" class="iconBtn" type="button" title="UIを消す／戻す" aria-label="画面のUIを消す（もう一度押すと戻る）" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.7 3.7M6.6 6.9A12.4 12.4 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
     </button>
   </div>
@@ -1098,7 +1106,7 @@ let intrinsic = { w:720, h:1280 };
 let switchToken = 0;
 let barrageTimer = null, barrageSpawnTimer = null;
 let barrageMode = null;          // "max" (興奮100タップ) | "countdown" (カウントダウン終了後)
-let uiHidden = false;            // UIをすべて消した状態 (画面タップで戻る)
+let uiHidden = false;            // UIを消した状態 (右上のボタンだけ残り、もう一度押すと戻る)
 let commentTimer = null;
 let toastTimer = null;
 let importStatusMsg = "";
@@ -1608,15 +1616,24 @@ vidEls.forEach(v=>{
 
 /* ---------- セリフ・音声 ---------- */
 let voiceAudio=null;
+/* セリフ枠の選び方: 文が入っている枠だけでなく、文は空欄でも
+   音声ファイルがセットされている枠も候補にする (音声だけ再生し、
+   吹き出しは出さない)。タップ／インク・遷移・カウントダウン後・
+   終了後タップのすべての枠で同じ扱い */
 function pickLine(kind,zone,stage){
-  const slots=(S.lines[kind][zone]||[])[stage]||[];
-  const filled=slots.map((t,i)=>({t:t.trim(),i})).filter(o=>o.t);
-  if(filled.length){ const p=randOf(filled); return {text:p.t,slot:p.i}; }
+  const pickFrom=(st)=>{
+    const slots=(S.lines[kind][zone]||[])[st]||[];
+    const filled=slots.map((t,i)=>({t:String(t||"").trim(),i}))
+      .filter(o=>o.t||audios.has(`${kind}:${zone}:${st}:${o.i}`));
+    return filled.length?randOf(filled):null;
+  };
+  const p=pickFrom(stage);
+  if(p) return {text:p.t,slot:p.i};
   // 空欄なら近い段階、それも空ならセリフなし
   for(const st of [stage-1,stage+1,stage-2,stage+2]){
     if(st<0||st>2) continue;
-    const f=((S.lines[kind][zone]||[])[st]||[]).map((t,i)=>({t:t.trim(),i})).filter(o=>o.t);
-    if(f.length){ const p=randOf(f); return {text:p.t,slot:p.i,stage:st}; }
+    const q=pickFrom(st);
+    if(q) return {text:q.t,slot:q.i,stage:st};
   }
   return {text:"",slot:-1};
 }
@@ -1663,13 +1680,14 @@ function speak(kind,zone,stage,slot,text){
   speakKey(slot>=0?`${kind}:${zone}:${stage}:${slot}`:null,text);
 }
 /* 場面遷移のセリフ: その段階が空欄なら近い段階で代用し、
-   全部空欄ならセリフなし (吹き出しも出さない) */
+   全部空欄ならセリフなし (吹き出しも出さない)。
+   文が空欄でも音声がセットされている段階は候補にする */
 function pickTransitionLine(transId,stage){
   const arr=(S.transitionLines&&S.transitionLines[transId])||[];
   for(const st of [stage,stage-1,stage+1,stage-2,stage+2]){
     if(st<0||st>2) continue;
     const t=String(arr[st]||"").trim();
-    if(t) return {text:t,stage:st};
+    if(t||audios.has(`transition:${transId}:${st}`)) return {text:t,stage:st};
   }
   return {text:"",stage:stage};
 }
@@ -1677,8 +1695,9 @@ let pendingTransitionVoice=null; // カウントダウン中に遷移したと�
 function sayTransitionLine(transId,stage){
   const p=transId?pickTransitionLine(transId,stage):{text:"",stage:stage};
   showLine(p.text,stage);
-  if(!p.text) return;
+  if(!transId) return;
   const key=`transition:${transId}:${p.stage}`;
+  if(!p.text&&!audios.has(key)) return; // 文も音声もない枠は何もしない
   /* カウントダウン経由の遷移では数字の読み上げを優先し、
      セリフ音声はカウントダウン終了後に重ねず再生する */
   if(countdownActive){ pendingTransitionVoice={key:key,text:p.text}; return; }
@@ -1803,10 +1822,12 @@ function scheduleBarrage(){
 
 /* ---------- タップ反応 ---------- */
 /* カウントダウン終了後のタップセリフ (部位ごと3パターンからランダム)。
-   全部空欄の部位は null で、通常のタップセリフにフォールバックする */
+   文が空欄でも音声がセットされている枠は候補にする。
+   文も音声もない部位は null で、通常のタップセリフにフォールバックする */
 function pickTapAfterLine(zone){
   const slots=((S.tapAfterLines||{})[zone])||[];
-  const filled=slots.map((t,i)=>({text:String(t||"").trim(),slot:i})).filter(o=>o.text);
+  const filled=slots.map((t,i)=>({text:String(t||"").trim(),slot:i}))
+    .filter(o=>o.text||audios.has(`tapAfter:${zone}:${o.slot}`));
   return filled.length?randOf(filled):null;
 }
 async function doTap(x,y,zoneOverride){
@@ -1841,7 +1862,14 @@ function updateSceneUI(){
   $("#actionBtn").setAttribute("aria-label",
     "行動を選ぶ（今は"+sceneLabel(currentScene)+"の場面）");
   $("#actionBtn").title="行動（今は"+sceneLabel(currentScene)+"の場面）";
-  $("#countdownBtn").hidden = currentScene!=="upper1" || countdownActive; // 待機1-1でのみ表示
+  /* カウントダウンボタンは待機1-1でのみ表示。カウントダウン中は
+     遷移先の場面へ移っても残し、もう一度押すと中止できる */
+  const cdBtn=$("#countdownBtn");
+  cdBtn.hidden = currentScene!=="upper1" && !countdownActive;
+  cdBtn.setAttribute("aria-pressed",countdownActive?"true":"false");
+  cdBtn.setAttribute("aria-label",countdownActive
+    ?"カウントダウンを中止する":"カウントダウンを開始（遷移先を選ぶ）");
+  cdBtn.title=countdownActive?"カウントダウンを中止":"カウントダウン";
 }
 function transitionVideoFor(from,to){
   const t=TRANSITIONS.find(tr=>tr.from===from&&tr.to===to);
@@ -2101,7 +2129,8 @@ function speakKeyUnlocked(key,text){
   return new Promise(async resolve=>{
     let done=false;
     const finish=()=>{ if(done) return; done=true; resolve(); };
-    if(!S.voiceEnabled||!text){ finish(); return; }
+    /* 文が空欄でも音声ファイルがセットされていれば再生する */
+    if(!S.voiceEnabled||(!text&&!(key&&audios.has(key)))){ finish(); return; }
     /* 読み上げの上限: onend が来ない環境でも連鎖が止まらないようにする */
     const ttsCap=()=>setTimeout(finish,Math.max(5000,String(text).length*450));
     if(key&&audios.has(key)){
@@ -2252,7 +2281,8 @@ async function startCountdown(dest){
   clearInterval(commentTimer); commentTimer=null;
   cancelBarrage();
   $("#danmaku").innerHTML=""; // 自動コメント・弾幕も止める
-  updateSceneUI(); // カウントダウンボタンを隠す
+  closeDrawer(); closeTalk(); // 開いているシート類も閉じる
+  updateSceneUI(); // カウントダウンボタンは中止用に残し、他はCSSで消す
   unlockCountdownAudio(); // 遷移先を選んだタップの中で解錠する (await より前)
   stopCountdownAudio(); // 前回のカウントダウン音声が残っていたら止める
   if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
@@ -2293,6 +2323,27 @@ async function startCountdown(dest){
   };
   step();
 }
+/* カウントダウン中止 (カウントダウン中にもう一度ボタンを押したとき)。
+   数字・ピンク/♥演出を消してUIを元に戻す。「3」以降で場面遷移が
+   既に始まっていた場合は、その場面のまま中止する (遷移自体は続ける) */
+function cancelCountdown(){
+  if(!countdownActive) return;
+  countdownActive=false;
+  clearTimeout(countdownTimer); countdownTimer=null;
+  stopCountdownAudio(); // 世代番号を進めて遅れた数字の再生も捨てる
+  if("speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending))
+    speechSynthesis.cancel();
+  pendingTransitionVoice=null;
+  $("#countdownNum").hidden=true;
+  clearCdAfterglow(); // ピンクの縁と♥も消す
+  document.body.classList.remove("counting");
+  if(!transitioning){ // 遷移動画が再生中ならブロックは遷移側が外す
+    $("#transitionBlock").hidden=true;
+    $("#stage").removeAttribute("aria-busy");
+  }
+  updateSceneUI();
+  restartCommentTimer();
+}
 function endCountdown(dest){
   countdownActive=false;
   clearTimeout(countdownTimer); countdownTimer=null;
@@ -2312,10 +2363,13 @@ function endCountdown(dest){
   updateSceneUI();
   restartCommentTimer();
   fireBarrage("countdown"); // 「0」まで終わったら弾幕を流す (コメント表示オフなら流れない)
-  /* 「0」の後に続けて喋るセリフ (選んだ遷移先用の2枠、空欄は飛ばす)。
-     ある場合は遷移セリフ音声よりこちらを優先し、重ねない */
+  /* 「0」の後に続けて喋るセリフ (選んだ遷移先用の2枠)。
+     文が空欄でも音声がセットされている枠は再生する (吹き出しは出さない)。
+     文も音声もない枠だけ飛ばす。ある場合は遷移セリフ音声よりこちらを
+     優先し、重ねない */
   const after=(((S.countdownAfterLines||{})[dest])||[])
-    .map((t,i)=>({text:String(t||"").trim(),i})).filter(o=>o.text);
+    .map((t,i)=>({text:String(t||"").trim(),i}))
+    .filter(o=>o.text||(S.voiceEnabled&&audios.has(`countdownAfter:${dest}:${o.i}`)));
   if(after.length){
     pendingTransitionVoice=null;
     const token=++cdAfterToken;
@@ -3029,7 +3083,7 @@ function renderTapPanel(){
     ${audioRowHTML(`countdown:${s.n}`)}`).join("");
   p.innerHTML=`
     <h3>セリフ編集（反応6種×段階3×3パターン）</h3>
-    <p class="note">タップ時とインク着弾時、それぞれパーツ（反応6種）と興奮段階に合わせてランダムに表示されます。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。</p>
+    <p class="note">タップ時とインク着弾時、それぞれパーツ（反応6種）と興奮段階に合わせてランダムに表示されます。音声ファイルを付けるとその音声を（文が空欄でも再生されます）、付けなければ端末の読み上げで読みます。</p>
     <div class="chips">
       <button class="chip" type="button" data-kind="tap" aria-pressed="${lineKindSel==="tap"}">タップ</button>
       <button class="chip" type="button" data-kind="ink" aria-pressed="${lineKindSel==="ink"}">インク着弾</button>
@@ -3038,7 +3092,7 @@ function renderTapPanel(){
     <div class="chips">${STAGES.map((s,i)=>`<button class="chip" type="button" data-stage="${i}" aria-pressed="${lineStageSel===i}">興奮${s.range}</button>`).join("")}</div>
     <div id="lineSlots"></div>
     <h3>カウントダウン終了後のタップセリフ</h3>
-    <p class="note">カウントダウンが終わった後、その場面にいる間（ピンクと♥の演出が残っている間）にタップしたときのセリフです。部位ごとに3パターンまで設定でき、タップのたびに空欄でないものからランダムに1つ喋ります。全部空欄の部位は通常のタップセリフになります。興奮段階では分けません。部位は上のボタンで切り替えます（今は「${esc(zoneLabel(lineZoneSel))}」）。</p>
+    <p class="note">カウントダウンが終わった後、その場面にいる間（ピンクと♥の演出が残っている間）にタップしたときのセリフです。部位ごとに3パターンまで設定でき、タップのたびに、文か音声のあるものからランダムに1つ喋ります（文が空欄でも音声だけ再生されます）。文も音声もない部位は通常のタップセリフになります。興奮段階では分けません。部位は上のボタンで切り替えます（今は「${esc(zoneLabel(lineZoneSel))}」）。</p>
     <div id="tapAfterSlots">
     ${(((S.tapAfterLines||{})[lineZoneSel])||["","",""]).map((t,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
       <textarea class="textIn" rows="2" maxlength="120" data-tap-after="${i}" aria-label="${esc(zoneLabel(lineZoneSel))}・カウントダウン終了後のタップセリフ${i+1}" placeholder="カウントダウン終了後にタップしたときのセリフ${i+1}">${esc(t)}</textarea></div>
@@ -3055,13 +3109,13 @@ function renderTapPanel(){
       `).join("")}
     </details>
     <h3>場面遷移のセリフ</h3>
-    <p class="note">「行動」ボタンやカウントダウンで場面が変わるときに表示されるセリフです。方向と興奮段階ごとに設定でき、空欄の段階は近い段階で代用します。全部空欄の方向では表示されません。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。カウントダウン経由の遷移では、数字の読み上げが終わってから再生されます（その遷移先用の「カウントダウン後のセリフ」がある場合はそちらが優先され、こちらは再生されません）。</p>
+    <p class="note">「行動」ボタンやカウントダウンで場面が変わるときに表示されるセリフです。方向と興奮段階ごとに設定でき、文も音声もない段階は近い段階で代用します。全部ない方向では何も出ません。音声ファイルを付けるとその音声を（文が空欄でも再生されます）、付けなければ端末の読み上げで読みます。カウントダウン経由の遷移では、数字の読み上げが終わってから再生されます（その遷移先用の「カウントダウン後のセリフ」がある場合はそちらが優先され、こちらは再生されません）。</p>
     ${transLineGroups}
     <h3>カウントダウンの音声</h3>
     <p class="note">カウントダウンの数字（10〜0）ごとに音声ファイルを付けられます。付けた数字はその音声で、付けていない数字は端末の読み上げで数えます。数字の音声が表示時間より長くても、鳴り終わるまで次の数字へ進みません。</p>
     ${cdRows}
     <h3>カウントダウン後のセリフ（遷移先ごとに2つ）</h3>
-    <p class="note">カウントダウンの「0」の後に、続けて喋るセリフです。カウントダウンで選んだ遷移先ごとに2枠ずつあり、その場面用の1つ目が終わったら2つ目と順に吹き出しに表示されます。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。空欄の枠は飛ばします。その遷移先用にセリフがある場合は、場面遷移のセリフ音声よりこちらが優先されます。</p>
+    <p class="note">カウントダウンの「0」の後に、続けて喋るセリフです。カウントダウンで選んだ遷移先ごとに2枠ずつあり、その場面用の1つ目が終わったら2つ目と順に吹き出しに表示されます。音声ファイルを付けるとその音声を（文が空欄でも再生されます。その場合吹き出しは出ません）、付けなければ端末の読み上げで読みます。文も音声もない枠は飛ばします。その遷移先用にセリフがある場合は、場面遷移のセリフ音声よりこちらが優先されます。</p>
     ${CD_DESTS.map(dest=>`<h4 class="cdSceneHead">${esc(sceneLabel(dest))}用</h4>
       ${(((S.countdownAfterLines||{})[dest])||["",""]).map((t,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
         <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${dest}:${i}" aria-label="${esc(sceneLabel(dest))}用・カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
@@ -3925,16 +3979,20 @@ function closeTalk(){ const ts=$("#talkSheet"); ts.classList.remove("on");
   if(!$("#drawer").classList.contains("on")&&$("#actionSheet").hidden) $("#scrim").classList.remove("on"); }
 
 /* ---------- イベント ---------- */
-/* UIをすべて消す／戻す。消している間は自動コメントも止め、動画だけにする。
-   戻すタップではキャラ反応を起こさない (tapLayer 側で先に処理する) */
+/* UIを消す／戻す。消すとUI非表示ボタンだけが右上に残り、
+   もう一度そのボタンを押すと戻る。画面タップは通常の反応のまま。
+   消している間は自動コメントも止める */
 function setUiHidden(hidden){
   uiHidden=hidden;
   document.body.classList.toggle("uiHidden",hidden);
+  const btn=$("#hideUiBtn");
+  btn.setAttribute("aria-pressed",hidden?"true":"false");
+  btn.setAttribute("aria-label",hidden
+    ?"画面のUIを戻す":"画面のUIを消す（もう一度押すと戻る）");
   if(hidden){
     closeDrawer(); closeTalk(); closeActionSheet(); // 開いているシート類も閉じる
-    $("#danmaku").innerHTML=""; // 流れているコメントも消して動画だけにする
+    $("#danmaku").innerHTML=""; // 流れているコメントも消す
     cancelBarrage();
-    toast("画面をタップするとUIが戻ります",2800);
   }else{
     restartCommentTimer();
   }
@@ -3942,12 +4000,7 @@ function setUiHidden(hidden){
 let tapStart=null;
 $("#tapLayer").addEventListener("pointerdown",e=>{ tapStart={x:e.clientX,y:e.clientY,t:Date.now()}; });
 $("#tapLayer").addEventListener("pointerup",e=>{
-  if(uiHidden){ // UIを戻すだけ。キャラ反応・インク発射はしない
-    const moved=tapStart?Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y):0;
-    tapStart=null;
-    if(moved<=24) setUiHidden(false);
-    return;
-  }
+  /* UI非表示中もタップは通常の反応 (戻すのは右上のボタンだけ) */
   if(transitioning||countdownActive){ tapStart=null; return; }
   if(!tapStart) return;
   const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
@@ -3981,7 +4034,10 @@ $("#drawerClose").addEventListener("click",closeDrawer);
 $("#scrim").addEventListener("click",()=>{ closeDrawer(); closeTalk(); closeActionSheet(); });
 $("#actionClose").addEventListener("click",closeActionSheet);
 $("#actionBtn").addEventListener("click",openActionSheet);
-$("#countdownBtn").addEventListener("click",openCountdownSheet);
+$("#countdownBtn").addEventListener("click",()=>{
+  if(countdownActive) cancelCountdown(); // カウントダウン中は中止ボタン
+  else openCountdownSheet();
+});
 $("#guideBtn").addEventListener("click",()=>{
   if(transitioning||countdownActive) return;
   guideVisible=!guideVisible;
@@ -3991,7 +4047,7 @@ $("#guideBtn").addEventListener("click",()=>{
 });
 $("#hideUiBtn").addEventListener("click",()=>{
   if(transitioning||countdownActive) return;
-  setUiHidden(true);
+  setUiHidden(!uiHidden); // 押すたびに消す／戻す
 });
 $("#openSettings").addEventListener("click",()=>openSettings("basic"));
 $("#openLibrary").addEventListener("click",()=>openSettings("video"));
