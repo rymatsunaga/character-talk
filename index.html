@@ -69,10 +69,13 @@
   #tapLayer{position:absolute;inset:0;z-index:9}
   #transitionBlock{position:absolute;inset:0;z-index:20;background:transparent;touch-action:none}
   #transitionBlock[hidden]{display:none}
-  body.transitioning #topRight{z-index:21;pointer-events:none}
-  body.transitioning #menuBtn{pointer-events:auto}
+  body.transitioning #topRight,body.counting #topRight{z-index:21;pointer-events:none}
+  body.transitioning #menuBtn,body.counting #menuBtn{pointer-events:auto}
   body.transitioning #inkBox,body.transitioning #levelUp,
-  body.transitioning #guideBtn,body.transitioning #actionBtn{opacity:.55;pointer-events:none}
+  body.transitioning #guideBtn,body.transitioning #actionBtn,
+  body.counting #inkBox,body.counting #guideBtn,
+  body.counting #actionBtn,body.counting #countdownBtn{opacity:.55;pointer-events:none}
+  body.counting #levelUp{display:none!important} /* 上部中央はカウントダウン数字と重なるため隠す */
 
   /* ---------- home chrome ---------- */
   .glass{background:rgba(16,11,26,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -101,13 +104,37 @@
     color:#fff;font-weight:800;font-size:15px;display:flex;flex-direction:column;
     align-items:center;justify-content:center;line-height:1.25}
   #actionBtn #actionScene{font-size:10.5px;font-weight:700;color:var(--accent2)}
+  #countdownBtn{position:absolute;z-index:12;right:10px;bottom:calc(var(--safe-b) + 166px);
+    min-height:48px;padding:8px 16px;border-radius:999px;
+    border:1px solid rgba(232,193,90,.7);background:rgba(16,11,26,.62);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:#fff;font-weight:800;font-size:14px}
+  #countdownBtn[hidden]{display:none}
+  /* カウントダウン: 数字は進むほど大きく・赤く・強く脈打つ (興奮ゲージ自体は動かさない) */
+  #countdownGlow{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse 90% 75% at 50% 45%,transparent 52%,rgba(255,46,99,.6) 100%);
+    transition:opacity .8s linear;animation:cdGlowPulse 1.1s ease-in-out infinite alternate}
+  #countdownGlow[hidden]{display:none}
+  @keyframes cdGlowPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+  #countdownNum{position:absolute;z-index:22;left:0;right:0;top:calc(var(--safe-t) + 10px);
+    text-align:center;pointer-events:none;line-height:1}
+  #countdownNum[hidden]{display:none}
+  #countdownDigit{display:inline-block;font-weight:800;color:#fff}
+  #countdownDigit.pop{animation-name:cdPop;animation-timing-function:ease-out;animation-fill-mode:both}
+  #countdownDigit.zero.pop{animation-name:cdZero}
+  @keyframes cdPop{0%{transform:scale(1.5)}22%{transform:scale(1)}
+    45%{transform:scale(calc(1 + var(--cdAmp,.02)))}65%{transform:scale(1)}
+    85%{transform:scale(calc(1 + var(--cdAmp,.02)*1.25))}100%{transform:scale(1.01)}}
+  @keyframes cdZero{0%{transform:scale(1.75);opacity:.15}18%{transform:scale(1);opacity:1}
+    72%{transform:scale(1.06);opacity:1}100%{transform:scale(1.14);opacity:0}}
   #levelUp{position:absolute;z-index:12;left:50%;transform:translateX(-50%);
     top:calc(var(--safe-t) + 10px);min-height:38px;padding:8px 16px;border:0;border-radius:999px;
     background:linear-gradient(135deg,#ff5c8a,#ff8a5c);color:#fff;font-weight:800;font-size:13.5px;
     box-shadow:0 6px 24px rgba(255,92,138,.55);animation:pulse 1.2s ease-in-out infinite}
   #levelUp[hidden]{display:none}
   @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
-  @media (prefers-reduced-motion:reduce){#levelUp{animation:none}.vid,.vid.fastfade{transition:none}}
+  @media (prefers-reduced-motion:reduce){#levelUp{animation:none}.vid,.vid.fastfade{transition:none}
+    #countdownDigit.pop,#countdownGlow{animation:none}#countdownGlow{transition:none}}
 
   #bubble{position:absolute;z-index:11;left:10px;right:10px;pointer-events:none;
     bottom:calc(var(--safe-b) + 10px);max-width:640px;margin:0 auto;
@@ -342,6 +369,7 @@
   <div id="guide" hidden role="img" aria-label="部位判定エリアのガイド（待機）：パーツ1／パーツ2／パーツ3／パーツ4／パーツ5／パーツ6／パーツ7／パーツ8"></div>
   <div id="danmaku" aria-hidden="true"></div>
   <div id="tapLayer" role="button" aria-label="キャラクターをタップ"></div>
+  <div id="countdownGlow" hidden aria-hidden="true"></div>
 
   <div id="inkBox" class="glass">
     <div class="lab"><span>インク</span><b id="inkVal">100</b></div>
@@ -361,6 +389,8 @@
     <button id="guideBtn" class="iconBtn" type="button" aria-label="部位ガイドを表示" aria-pressed="false">？</button>
   </div>
 
+  <button id="countdownBtn" type="button" hidden aria-label="カウントダウンを開始（遷移先を選ぶ）">カウントダウン</button>
+
   <button id="actionBtn" type="button" aria-label="行動を選ぶ（今は待機の場面）">
     <span>行動</span><span id="actionScene">待機</span>
   </button>
@@ -371,6 +401,7 @@
   </div>
 
   <div id="transitionBlock" hidden role="status" aria-label="場面を遷移しています"></div>
+  <div id="countdownNum" hidden role="status" aria-label="カウントダウン"><span id="countdownDigit" class="round">10</span></div>
 </div>
 
 <div id="scrim"></div>
@@ -913,6 +944,7 @@ const brokenToasted = new Set(); // 破損の案内を出した対象 (連打で
 let currentMode = "none";        // idle | reaction | transition | none
 let currentScene = "full";       // 起動時はルート場面「待機」(full)
 let transitioning = false;       // 遷移動画の再生中 (タップ・自動コメント停止)
+let countdownActive = false;     // カウントダウン中 (遷移中と同じくタップ・自動コメント停止)
 let transitionCtx = null;        // 遷移中の移行先待機の先読み状態
 let currentVideoId = null;
 let intrinsic = { w:720, h:1280 };
@@ -1423,12 +1455,12 @@ function spawnComment(text,big,parent){
   setTimeout(()=>el.remove(),11000);
 }
 function homeVisible(){
-  return !transitioning && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
+  return !transitioning && !countdownActive && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
     !$("#drawer").classList.contains("on");
 }
 function restartCommentTimer(){
   clearInterval(commentTimer); commentTimer=null;
-  if(!S.commentsEnabled||transitioning) return;
+  if(!S.commentsEnabled||transitioning||countdownActive) return;
   const tick=()=>{
     if(!homeVisible()) return;
     const pool=commentPool(stageOf(excitement));
@@ -1443,14 +1475,14 @@ function cancelBarrage(){
 }
 function scheduleBarrage(){
   cancelBarrage();
-  if(!S.commentsEnabled||transitioning) return;
+  if(!S.commentsEnabled||transitioning||countdownActive) return;
   barrageTimer=setTimeout(()=>{
-    if(excitement<100||!S.commentsEnabled||transitioning) return;
+    if(excitement<100||!S.commentsEnabled||transitioning||countdownActive) return;
     const pool=commentPool(3);
     if(!pool.length) return;
     let n=0;
     barrageSpawnTimer=setInterval(()=>{
-      if(n>=40||excitement<100||transitioning){ clearInterval(barrageSpawnTimer); barrageSpawnTimer=null; return; }
+      if(n>=40||excitement<100||transitioning||countdownActive){ clearInterval(barrageSpawnTimer); barrageSpawnTimer=null; return; }
       spawnComment(randOf(pool),true); n++;
     },125); // 約5秒かけて40個
   },5000); // 反応動画の再生開始から5秒後
@@ -1458,7 +1490,7 @@ function scheduleBarrage(){
 
 /* ---------- タップ反応 ---------- */
 async function doTap(x,y,zoneOverride){
-  if(transitioning) return false;
+  if(transitioning||countdownActive) return false;
   const zone=zoneOverride||zoneAtPoint(x,y);
   const stage=stageOf(excitement);
   const atMax=excitement>=100;
@@ -1481,6 +1513,7 @@ function updateSceneUI(){
   $("#actionScene").textContent=sceneLabel(currentScene);
   $("#actionBtn").setAttribute("aria-label",
     "行動を選ぶ（今は"+sceneLabel(currentScene)+"の場面）");
+  $("#countdownBtn").hidden = currentScene!=="upper1" || countdownActive; // 待機1-1でのみ表示
 }
 function transitionVideoFor(from,to){
   const t=TRANSITIONS.find(tr=>tr.from===from&&tr.to===to);
@@ -1580,14 +1613,16 @@ async function switchScene(scene){
   transitionCtx=null;
   transitioning=false;
   document.body.classList.remove("transitioning");
-  $("#transitionBlock").hidden=true;
-  $("#stage").removeAttribute("aria-busy");
+  if(!countdownActive){ // カウントダウン中はブロックを維持する
+    $("#transitionBlock").hidden=true;
+    $("#stage").removeAttribute("aria-busy");
+  }
   /* 先読みから入れ替え済みなら待機はもう再生中なので、はじめに戻さない */
   if(!handedOff) playIdle(true); // 移行先場面・現在の興奮段階の待機動画をはじめから再生
   restartCommentTimer();
 }
 function openActionSheet(){
-  if(transitioning) return;
+  if(transitioning||countdownActive) return;
   $("#actionTitle").textContent="行動";
   $("#actionSub").textContent="今は「"+sceneLabel(currentScene)+"」の場面";
   const btn=(target,label,sub)=>{
@@ -1625,9 +1660,106 @@ function closeActionSheet(){
 /* パーツタップは選択肢を出さず、直接「触る」反応を再生する。
    場面の移動は右下の「行動」ボタンから行う */
 function handlePartTap(x,y){
-  if(transitioning) return;
+  if(transitioning||countdownActive) return;
   if(Date.now()-actionSheetClosedAt<400) return; // シートを閉じた同じタップで反応しない
   doTap(x,y,PART_TO_ZONE[partAtPoint(x,y)]||"other");
+}
+
+/* ---------- カウントダウン (待機1-1でのみ) ----------
+   10から0まで上部中央に表示し、数字ごとに読み上げる。
+   「3」の表示・読み上げと同時に、選んだ子場面 (待機1-1-1 / 待機1-1-2) へ
+   遷移動画を経由して移行する。演出は数字の見た目だけで、
+   興奮ゲージの値は変えない。 */
+const CD_STEPS = [
+  {n:10,d:1000},{n:9,d:1000},{n:8,d:1000},{n:7,d:1000},{n:6,d:1000},
+  {n:5,d:1500},{n:4,d:1500},{n:3,d:2000},{n:2,d:2000},{n:1,d:2500},{n:0,d:1000}
+];
+const CD_READING = {10:"じゅう",9:"きゅう",8:"はち",7:"なな",6:"ろく",
+  5:"ご",4:"よん",3:"さん",2:"に",1:"いち",0:"ゼロ"};
+let countdownTimer=null;
+function openCountdownSheet(){
+  if(transitioning||countdownActive||currentScene!=="upper1") return;
+  $("#actionTitle").textContent="カウントダウン";
+  $("#actionSub").textContent="10から数え、「3」の読み上げと同時に選んだ場面へ遷移します";
+  const btn=(target)=>{
+    const note=transitionVideoFor(currentScene,target)?"（遷移動画を再生）":"（即座に切り替え）";
+    return `<button class="choiceBtn" type="button" data-countdown-dest="${target}">${esc(sceneLabel(target))}へ<small>カウントダウン開始${note}</small></button>`;
+  };
+  $("#actionChoices").innerHTML=btn("upper11")+btn("upper12");
+  document.querySelectorAll("#actionChoices [data-countdown-dest]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      if(b.disabled) return; // 連打で二重に実行しない
+      document.querySelectorAll("#actionChoices [data-countdown-dest]").forEach(x=>x.disabled=true);
+      const dest=b.dataset.countdownDest;
+      closeActionSheet();
+      startCountdown(dest);
+    });
+  });
+  clearInterval(commentTimer); commentTimer=null; // シート表示中は自動コメントを止める
+  const sh=$("#actionSheet"); sh.hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")));
+  $("#scrim").classList.add("on");
+}
+function showCountdownDigit(s){
+  const intensity=(10-s.n)/10; // 0 (10) 〜 1 (0): 進むほど大きく・赤く・強く脈打つ
+  const digit=$("#countdownDigit");
+  digit.textContent=s.n;
+  digit.style.fontSize=Math.round(Math.min(window.innerWidth*.36,58+intensity*80))+"px";
+  digit.style.color="hsl("+Math.round(332+intensity*18)+",100%,"+Math.round(88-intensity*33)+"%)";
+  digit.style.textShadow="0 0 "+Math.round(10+intensity*40)+"px rgba(255,46,99,"+
+    (.35+intensity*.55).toFixed(2)+"),0 3px 14px rgba(0,0,0,.65)";
+  digit.style.setProperty("--cdAmp",(0.015+intensity*0.075).toFixed(3));
+  digit.classList.toggle("zero",s.n===0);
+  digit.classList.remove("pop"); void digit.offsetWidth; // 脈動アニメーションを最初から
+  digit.style.animationDuration=s.d+"ms";
+  digit.classList.add("pop");
+  $("#countdownNum").setAttribute("aria-label","カウントダウン "+s.n);
+  const glow=$("#countdownGlow");
+  glow.style.opacity=(intensity*.85).toFixed(2);
+  glow.style.animationDuration=(1.1-intensity*.65).toFixed(2)+"s";
+}
+function startCountdown(dest){
+  if(countdownActive||transitioning||currentScene!=="upper1") return;
+  countdownActive=true;
+  document.body.classList.add("counting");
+  $("#transitionBlock").hidden=false; // 遷移中と同じくタップを受け付けない
+  $("#stage").setAttribute("aria-busy","true");
+  clearInterval(commentTimer); commentTimer=null;
+  cancelBarrage();
+  $("#danmaku").innerHTML=""; // 自動コメント・弾幕も止める
+  updateSceneUI(); // カウントダウンボタンを隠す
+  if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
+  $("#countdownNum").hidden=false;
+  $("#countdownGlow").hidden=false;
+  let i=0, at=0;
+  const t0=performance.now();
+  const step=()=>{
+    if(!countdownActive) return;
+    const s=CD_STEPS[i];
+    showCountdownDigit(s);
+    if(S.voiceEnabled&&"speechSynthesis" in window){
+      speechSynthesis.cancel(); // 前の数字の読み上げが残っていたら止めて合わせる
+      tts(CD_READING[s.n]);
+    }
+    if(s.n===3) switchScene(dest); // 「3」の表示・読み上げと同時に遷移開始
+    at+=s.d; i++;
+    const delay=Math.max(0,t0+at-performance.now());
+    countdownTimer=setTimeout(i<CD_STEPS.length?step:endCountdown,delay);
+  };
+  step();
+}
+function endCountdown(){
+  countdownActive=false;
+  clearTimeout(countdownTimer); countdownTimer=null;
+  $("#countdownNum").hidden=true;
+  $("#countdownGlow").hidden=true;
+  document.body.classList.remove("counting");
+  if(!transitioning){ // 遷移動画がまだ再生中ならブロックは遷移側が外す
+    $("#transitionBlock").hidden=true;
+    $("#stage").removeAttribute("aria-busy");
+  }
+  updateSceneUI();
+  restartCommentTimer();
 }
 </script>
 <script>
@@ -1713,7 +1845,7 @@ function scheduleInkRefill(){
   },2000); // 発射後2秒間、次の発射がなければ回復開始
 }
 function fireInk(tx,ty){
-  if(transitioning) return;
+  if(transitioning||countdownActive) return;
   if(inkGauge<5){ toast("インク回復中…少し待って"); return; }
   const r=$("#stage").getBoundingClientRect();
   const ox=r.width/2, oy=r.height*.985;               // 画面下中央から発射
@@ -1772,7 +1904,7 @@ function fireInk(tx,ty){
     stainOps.push(op); inkPresent=true; updateInkUI();
     if(!landed){
       landed=true;
-      if(!transitioning){ // 遷移中に着弾してもセリフ・ゲージは動かさない
+      if(!transitioning&&!countdownActive){ // 遷移・カウントダウン中に着弾してもセリフ・ゲージは動かさない
         const zone=zoneAtPoint(lx,ly);
         sayLine("ink",zone,stageOf(excitement));
         S.tapCount++; if(S.tapCount%5===0) gainAffection(1); else saveSettings();
@@ -2783,7 +2915,7 @@ function closeTalk(){ const ts=$("#talkSheet"); ts.classList.remove("on");
 let tapStart=null;
 $("#tapLayer").addEventListener("pointerdown",e=>{ tapStart={x:e.clientX,y:e.clientY,t:Date.now()}; });
 $("#tapLayer").addEventListener("pointerup",e=>{
-  if(transitioning){ tapStart=null; return; }
+  if(transitioning||countdownActive){ tapStart=null; return; }
   if(!tapStart) return;
   const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
   tapStart=null;
@@ -2796,7 +2928,7 @@ $("#tapLayer").addEventListener("pointerup",e=>{
 });
 $("#exciteSlider").addEventListener("input",e=>setExcitement(Number(e.target.value)));
 $("#levelUp").addEventListener("click",()=>{
-  if(transitioning||unlockedLevel>=2||excitement<levelCap()) return;
+  if(transitioning||countdownActive||unlockedLevel>=2||excitement<levelCap()) return;
   unlockedLevel++;
   excitement=LEVEL_CAPS[unlockedLevel-1]+1;
   updateGauges();
@@ -2805,19 +2937,20 @@ $("#levelUp").addEventListener("click",()=>{
   playIdle(true); restartCommentTimer();
 });
 $("#inkToggle").addEventListener("click",()=>{
-  if(transitioning) return;
+  if(transitioning||countdownActive) return;
   S.inkMode=!S.inkMode; saveSettings(); updateInkUI();
   toast(S.inkMode?"インクモード ON（タップで発射）":"インクモード OFF");
 });
-$("#inkErase").addEventListener("click",()=>{ if(!transitioning) eraseInk(); });
+$("#inkErase").addEventListener("click",()=>{ if(!transitioning&&!countdownActive) eraseInk(); });
 $("#drawerErase").addEventListener("click",()=>{ eraseInk(); toast("インクを消しました"); });
 $("#menuBtn").addEventListener("click",openDrawer);
 $("#drawerClose").addEventListener("click",closeDrawer);
 $("#scrim").addEventListener("click",()=>{ closeDrawer(); closeTalk(); closeActionSheet(); });
 $("#actionClose").addEventListener("click",closeActionSheet);
 $("#actionBtn").addEventListener("click",openActionSheet);
+$("#countdownBtn").addEventListener("click",openCountdownSheet);
 $("#guideBtn").addEventListener("click",()=>{
-  if(transitioning) return;
+  if(transitioning||countdownActive) return;
   guideVisible=!guideVisible;
   $("#guideBtn").setAttribute("aria-pressed",guideVisible?"true":"false");
   $("#guideBtn").setAttribute("aria-label",guideVisible?"部位ガイドを隠す":"部位ガイドを表示");
