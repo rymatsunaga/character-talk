@@ -36,10 +36,10 @@
     radial-gradient(120% 90% at 50% 0%,#3a2547 0%,#1d1529 55%,#100b18 100%);
     touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
   .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;
-    opacity:0;transition:opacity .14s ease;pointer-events:none;background:#000}
+    opacity:0;transition:opacity .18s ease;pointer-events:none;background:#000}
   @media (min-width:768px){.vid{object-fit:contain}}
   .vid.active{opacity:1}
-  .vid.fastfade{transition-duration:.1s}
+  .vid.fastfade{transition-duration:.16s}
   #placeholder{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:14px;padding:24px;text-align:center;pointer-events:none}
   #placeholder[hidden]{display:none}
@@ -97,25 +97,34 @@
     color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
   .iconBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
   .iconBtn svg{width:18px;height:18px}
-  #actionBtn{position:absolute;z-index:12;right:10px;bottom:calc(var(--safe-b) + 104px);
-    min-height:52px;padding:8px 18px;border-radius:999px;
+  /* 画面下の一列: セリフ表示と、行動／カウントダウンの丸アイコンボタン */
+  #bottomBar{position:absolute;z-index:12;left:10px;right:10px;
+    bottom:calc(var(--safe-b) + 10px);max-width:640px;margin:0 auto;
+    display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;pointer-events:none}
+  .barBtn{flex:none;width:52px;height:52px;border-radius:50%;padding:0;
     border:1px solid rgba(255,92,138,.65);background:rgba(16,11,26,.62);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    color:#fff;font-weight:800;font-size:15px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;line-height:1.25}
-  #actionBtn #actionScene{font-size:10.5px;font-weight:700;color:var(--accent2)}
-  #countdownBtn{position:absolute;z-index:12;right:10px;bottom:calc(var(--safe-b) + 166px);
-    min-height:48px;padding:8px 16px;border-radius:999px;
-    border:1px solid rgba(232,193,90,.7);background:rgba(16,11,26,.62);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    color:#fff;font-weight:800;font-size:14px}
+    color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+  .barBtn svg{width:25px;height:25px}
+  #countdownBtn{border-color:rgba(255,143,190,.8);color:#ffd3e4}
   #countdownBtn[hidden]{display:none}
-  /* カウントダウン: 数字は進むほど大きく・赤く・強く脈打つ (興奮ゲージ自体は動かさない) */
+  /* カウントダウン: 数字は進むほど大きく・ピンクに・強く脈打つ (興奮ゲージ自体は動かさない) */
   #countdownGlow{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;
-    background:radial-gradient(ellipse 90% 75% at 50% 45%,transparent 52%,rgba(255,46,99,.6) 100%);
+    background:radial-gradient(ellipse 90% 75% at 50% 45%,transparent 50%,
+      rgba(255,140,195,.36) 78%,rgba(255,95,170,.6) 100%);
     transition:opacity .8s linear;animation:cdGlowPulse 1.1s ease-in-out infinite alternate}
   #countdownGlow[hidden]{display:none}
-  @keyframes cdGlowPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+  @keyframes cdGlowPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+  /* カウントダウンで画面の周りに段々増える♥ */
+  #cdHearts{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+  #cdHearts[hidden]{display:none}
+  .cdHeart{position:absolute;line-height:1;opacity:0;transform:translate(-50%,-50%) scale(.4);
+    transition:opacity .7s ease;text-shadow:0 0 12px rgba(255,110,180,.75),0 2px 6px rgba(0,0,0,.35)}
+  .cdHeart.on{opacity:var(--o,.85);animation-name:cdHeartFloat;
+    animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+  @keyframes cdHeartFloat{
+    0%,100%{transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(.94)}
+    50%{transform:translate(-50%,calc(-50% - 8px)) rotate(var(--rot,0deg)) scale(1.1)}}
   #countdownNum{position:absolute;z-index:22;left:0;right:0;top:calc(var(--safe-t) + 10px);
     text-align:center;pointer-events:none;line-height:1}
   #countdownNum[hidden]{display:none}
@@ -134,10 +143,11 @@
   #levelUp[hidden]{display:none}
   @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
   @media (prefers-reduced-motion:reduce){#levelUp{animation:none}.vid,.vid.fastfade{transition:none}
-    #countdownDigit.pop,#countdownGlow{animation:none}#countdownGlow{transition:none}}
+    #countdownDigit.pop,#countdownGlow,.cdHeart.on{animation:none}
+    #countdownGlow,.cdHeart{transition:none}
+    .cdHeart.on{transform:translate(-50%,-50%) rotate(var(--rot,0deg))}}
 
-  #bubble{position:absolute;z-index:11;left:10px;right:10px;pointer-events:none;
-    bottom:calc(var(--safe-b) + 10px);max-width:640px;margin:0 auto;
+  #bubble{flex:1 1 auto;min-width:0;pointer-events:none;
     background:rgba(20,14,32,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:8px 13px 10px}
   #bubble[hidden]{display:none}
@@ -275,7 +285,8 @@
   .slotGroup summary::-webkit-details-marker{display:none}
   .slotGroup summary .cnt{font-size:11.5px;color:var(--accent2);font-weight:700;
     background:rgba(255,92,138,.16);border:1px solid rgba(255,92,138,.4);padding:2px 8px;border-radius:999px}
-  .slotGroup summary .chev{margin-left:auto;color:var(--dim);font-size:13px}
+  .slotGroup summary .chev{margin-left:auto;color:var(--dim);font-size:13px;transition:transform .18s ease}
+  .slotGroup[open] summary .chev{transform:rotate(180deg)}
   .slotLine{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
   .slotLine .stageChip{flex:none;width:74px;font-size:12px;font-weight:700;color:var(--dim);line-height:1.35}
   .slotLine .stageChip b{display:block;color:var(--text);font-size:13px}
@@ -370,6 +381,7 @@
   <div id="danmaku" aria-hidden="true"></div>
   <div id="tapLayer" role="button" aria-label="キャラクターをタップ"></div>
   <div id="countdownGlow" hidden aria-hidden="true"></div>
+  <div id="cdHearts" hidden aria-hidden="true"></div>
 
   <div id="inkBox" class="glass">
     <div class="lab"><span>インク</span><b id="inkVal">100</b></div>
@@ -389,15 +401,19 @@
     <button id="guideBtn" class="iconBtn" type="button" aria-label="部位ガイドを表示" aria-pressed="false">？</button>
   </div>
 
-  <button id="countdownBtn" type="button" hidden aria-label="カウントダウンを開始（遷移先を選ぶ）">カウントダウン</button>
-
-  <button id="actionBtn" type="button" aria-label="行動を選ぶ（今は待機の場面）">
-    <span>行動</span><span id="actionScene">待機</span>
-  </button>
-
-  <div id="bubble" aria-live="polite" hidden>
-    <div class="who"><span id="moodDot"></span><span id="bubbleName">Character Talk</span></div>
-    <p id="lineText" class="round"></p>
+  <div id="bottomBar">
+    <div id="bubble" aria-live="polite" hidden>
+      <div class="who"><span id="moodDot"></span><span id="bubbleName">Character Talk</span></div>
+      <p id="lineText" class="round"></p>
+    </div>
+    <button id="countdownBtn" class="barBtn" type="button" hidden title="カウントダウン"
+      aria-label="カウントダウンを開始（遷移先を選ぶ）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h4"/><path d="M12 2.5V6"/><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8"/></svg>
+    </button>
+    <button id="actionBtn" class="barBtn" type="button" title="行動"
+      aria-label="行動を選ぶ（今は待機の場面）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4H19a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5.5"/><path d="M3 12h11"/><path d="m10 7 5 5-5 5"/></svg>
+    </button>
   </div>
 
   <div id="transitionBlock" hidden role="status" aria-label="場面を遷移しています"></div>
@@ -1111,6 +1127,8 @@ function renderGuide(){
 /* ---------- 動画再生 (2枚重ねで切り替え) ---------- */
 const vidEls=[$("#vidA"),$("#vidB")];
 let activeVid=0;
+let preparedReturnIdle=null; // 反応再生中に背面で先読みした「戻り先の待機」{id,el,ready}
+let prepareReturnSeq=0;
 async function videoURL(id){
   if(urlCache.has(id)) return urlCache.get(id);
   const meta=videos.get(id);
@@ -1126,19 +1144,50 @@ async function videoURL(id){
   urlCache.set(id,url);
   return url;
 }
+/* 先頭フレームが表示できる状態 (readyState>=2) まで待つ。
+   canplay (readyState>=3) まで待つと切り替えが遅れて空白・飛びの元になるため、
+   端末内 blob の読み込みが速いことを前提に早めに切り替える */
 function waitPlayable(v,url){
   return new Promise(resolve=>{
-    if(url&&v.currentSrc===url&&v.readyState>=3&&!v.error){ resolve(true); return; }
+    if(url&&v.currentSrc===url&&v.readyState>=2&&!v.error){ resolve(true); return; }
     let done=false;
     const finish=ok=>{ if(done) return; done=true;
-      v.removeEventListener("canplay",onOk); v.removeEventListener("error",onErr);
+      v.removeEventListener("canplay",onOk);
+      v.removeEventListener("loadeddata",onOk);
+      v.removeEventListener("error",onErr);
+      clearTimeout(timer); clearTimeout(kick); resolve(ok); };
+    const onOk=()=>{ if(v.readyState>=2&&!v.error) finish(true); };
+    const onErr=()=>finish(false);
+    const timer=setTimeout(()=>finish(v.readyState>=2&&!v.error),5000);
+    /* 一時停止のままでは読み込みが進まない端末向けに、進まなければ再生で促す
+       (進みすぎた分は切り替え前に先頭へ戻す) */
+    const kick=setTimeout(()=>{ if(!done&&v.readyState<2) v.play().catch(()=>{}); },800);
+    v.addEventListener("canplay",onOk);
+    v.addEventListener("loadeddata",onOk);
+    v.addEventListener("error",onErr);
+  });
+}
+/* シーク完了を待つ。待たずに表示すると、前の位置のフレームが一瞬見えてから
+   先頭へ飛ぶため、切り替え前に必ずここを通す */
+function waitSeeked(v,timeout){
+  return new Promise(resolve=>{
+    if(!v.seeking){ resolve(true); return; }
+    let done=false;
+    const finish=ok=>{ if(done) return; done=true;
+      v.removeEventListener("seeked",onOk); v.removeEventListener("error",onErr);
       clearTimeout(timer); resolve(ok); };
     const onOk=()=>finish(true);
     const onErr=()=>finish(false);
-    const timer=setTimeout(()=>finish(v.readyState>=2&&!v.error),5000);
-    v.addEventListener("canplay",onOk);
+    const timer=setTimeout(()=>finish(!v.error),timeout||450);
+    v.addEventListener("seeked",onOk);
     v.addEventListener("error",onErr);
   });
+}
+async function rewindToStart(v){
+  if(v.currentTime>0.04){
+    try{ v.currentTime=0; }catch(e){ return; }
+    await waitSeeked(v,450);
+  }
 }
 /* 待機動画の代用順: 自場面 → 親・子 → その先、と木の近さ順に探す */
 function sceneFallbackOrder(scene){
@@ -1171,6 +1220,7 @@ function reactionFor(zone,stage){
 }
 async function switchVideo(id, mode, restart){
   const token=++switchToken;
+  prepareReturnSeq++; preparedReturnIdle=null; // 進行中の戻り先待機の先読みを無効化する
   if(!id){
     currentMode="none"; currentVideoId=null;
     vidEls.forEach(v=>{v.pause();v.classList.remove("active");});
@@ -1190,36 +1240,49 @@ async function switchVideo(id, mode, restart){
   const next=vidEls[1-activeVid], prev=vidEls[activeVid];
   if(id===currentVideoId && restart){
     prev.loop = mode==="idle" ? true : mode==="reaction" ? S.reactionLoop : false;
-    try{ prev.currentTime=0; }catch(e){}
     currentMode=mode;
+    /* 同じ動画の再生し直しでも、先頭へのシーク完了を待ってから再生する
+       (待たないと前の位置のフレームが見えてから先頭へ飛ぶ) */
+    await rewindToStart(prev);
+    if(token!==switchToken) return false;
     prev.play().catch(()=>{});
+    if(mode==="reaction") prepareIdleBehindReaction();
     return true;
   }
   next.loop = mode==="idle" ? true : mode==="reaction" ? S.reactionLoop : false;
   next.muted=true;
-  /* 背面で先読み済み (遷移の移行先待機など) なら src を入れ直さずそのまま使う。
-     入れ直すと再読み込みで一瞬途切れるため */
+  /* 背面で先読み済み (遷移の移行先待機・反応の戻り先待機など) なら
+     src を入れ直さずそのまま使う。入れ直すと再読み込みで一瞬途切れるため */
   const alreadyLoaded = next.dataset.vidId===id && next.currentSrc===url &&
     next.readyState>=2 && !next.error;
   next.dataset.vidId=id;
-  if(!alreadyLoaded) next.src=url;
-  else if(restart){ try{ next.currentTime=0; }catch(e){} }
-  const meta=videos.get(id);
-  if(meta&&meta.w&&meta.h){ intrinsic={w:meta.w,h:meta.h}; if(guideVisible) renderGuide(); }
-  next.play().catch(()=>{}); // 読み込みを進める (成功判定は canplay / error で行う)
+  if(!alreadyLoaded){ next.pause(); next.src=url; next.load(); }
+  else next.pause(); // 表示するまでは進めない (見えない間に進むと途中から見えて飛ぶ)
   const playable=await waitPlayable(next,url);
   if(token!==switchToken) return false;
   if(!playable){
     toast("この動画を再生できませんでした。mp4 / mov 形式か確認して、必要なら取り込み直してください",8000);
     return false;
   }
-  try{ await next.play(); }catch(e){ /* 自動再生制限時はタップで再開 */ }
-  if(token!==switchToken) return false;
+  /* はじめから再生する動画は、先頭フレームに合わせてから表示する。
+     待機の途中再開 (restart=false で先読み済み) のときだけ位置を保つ */
+  if(restart||mode!=="idle"||!alreadyLoaded){
+    next.pause();
+    await rewindToStart(next);
+    if(token!==switchToken) return false;
+  }
+  const meta=videos.get(id);
+  if(meta&&meta.w&&meta.h){ intrinsic={w:meta.w,h:meta.h}; if(guideVisible) renderGuide(); }
+  /* 再生開始とクロスフェードを同時に始める。先頭フレームはもう表示できるので、
+     再生開始の遅れがあっても空白にはならない */
+  next.play().catch(()=>{ /* 自動再生制限時はタップで再開 */ });
   next.classList.add("active"); prev.classList.remove("active");
-  setTimeout(()=>{ if(!prev.classList.contains("active")) prev.pause(); },180);
+  setTimeout(()=>{ if(!prev.classList.contains("active")) prev.pause(); },280);
   activeVid=1-activeVid;
   currentMode=mode; currentVideoId=id;
   $("#placeholder").hidden=true;
+  /* 反応の再生中は、終わった瞬間に待機へ戻れるよう背面で待機を先読みしておく */
+  if(mode==="reaction") prepareIdleBehindReaction();
   return true;
 }
 function playIdle(restart){
@@ -1272,7 +1335,7 @@ async function prepareIdleBehind(destScene){
   const back=vidEls[1-activeVid];
   /* 遷移開始のクロスフェードで消えている最中の要素を書き換えると
      移行先の先頭フレームが一瞬透けるため、消え終わるまで待つ */
-  for(let i=0;i<10;i++){
+  for(let i=0;i<14;i++){
     const op=parseFloat(getComputedStyle(back).opacity||"0");
     if(!(op>0.02)) break;
     await sleep(30);
@@ -1300,7 +1363,7 @@ async function prepareIdleBehind(destScene){
   }
   return ok;
 }
-/* 先読み済みの待機動画を再生開始し、約0.1秒のクロスフェードで入れ替える */
+/* 先読み済みの待機動画を再生開始し、約0.16秒のクロスフェードで入れ替える */
 function handoffToPreparedIdle(){
   const ctx=transitionCtx;
   if(!ctx||ctx.handedOff||!ctx.ready||!ctx.idleId) return false;
@@ -1321,13 +1384,76 @@ function handoffToPreparedIdle(){
   setTimeout(()=>{
     if(!front.classList.contains("active")) front.pause();
     front.classList.remove("fastfade"); back.classList.remove("fastfade");
-  },200);
+  },280);
+  return true;
+}
+/* 反応動画の再生中に、戻り先の待機動画 (現在の場面・興奮段階) を背面の要素で
+   先頭フレームまで読み込んで待機させる。反応が終わった瞬間に読み込み・シーク
+   待ちなしで入れ替えられ、待機のはじめまでの空白や飛びがなくなる */
+async function prepareIdleBehindReaction(){
+  if(currentMode!=="reaction") return false;
+  const seq=++prepareReturnSeq;
+  const idleId=idleForStage(stageOf(excitement));
+  preparedReturnIdle=null;
+  if(!idleId||idleId===currentVideoId) return false;
+  const url=await videoURL(idleId);
+  if(!url||seq!==prepareReturnSeq||currentMode!=="reaction") return false;
+  if(idleForStage(stageOf(excitement))!==idleId) return prepareIdleBehindReaction();
+  const back=vidEls[1-activeVid];
+  /* 反応開始のクロスフェードで消えている最中の要素を書き換えると
+     待機の先頭フレームが一瞬透けるため、消え終わるまで待つ */
+  for(let i=0;i<14;i++){
+    const op=parseFloat(getComputedStyle(back).opacity||"0");
+    if(!(op>0.02)) break;
+    await sleep(30);
+    if(seq!==prepareReturnSeq||currentMode!=="reaction") return false;
+  }
+  if(idleForStage(stageOf(excitement))!==idleId) return prepareIdleBehindReaction();
+  back.loop=true; back.muted=true;
+  if(back.dataset.vidId!==idleId||back.currentSrc!==url){
+    back.dataset.vidId=idleId;
+    back.classList.remove("active");
+    back.pause();
+    back.src=url;
+    back.load();
+  }else back.pause();
+  const ok=await waitFirstFrame(back);
+  if(seq!==prepareReturnSeq||currentMode!=="reaction") return false;
+  if(idleForStage(stageOf(excitement))!==idleId) return prepareIdleBehindReaction();
+  if(!ok) return false;
+  back.pause();
+  await rewindToStart(back);
+  if(seq!==prepareReturnSeq||currentMode!=="reaction") return false;
+  back.pause();
+  preparedReturnIdle={id:idleId,el:back,ready:true};
+  return true;
+}
+/* 先読み済みの戻り先待機を、反応終了の瞬間に再生開始＋クロスフェードで入れ替える */
+function handoffReturnIdle(){
+  const p=preparedReturnIdle;
+  if(!p||!p.ready) return false;
+  if(idleForStage(stageOf(excitement))!==p.id) return false;
+  const back=vidEls[1-activeVid], front=vidEls[activeVid];
+  if(back!==p.el||back.dataset.vidId!==p.id) return false;
+  preparedReturnIdle=null;
+  ++switchToken; prepareReturnSeq++; // 進行中の切り替え・先読み待ちを無効化する
+  back.loop=true; back.muted=true;
+  const meta=videos.get(p.id);
+  if(meta&&meta.w&&meta.h){ intrinsic={w:meta.w,h:meta.h}; if(guideVisible) renderGuide(); }
+  back.play().catch(()=>{});
+  back.classList.add("active"); front.classList.remove("active");
+  activeVid=1-activeVid;
+  currentMode="idle"; currentVideoId=p.id;
+  $("#placeholder").hidden=true;
+  setTimeout(()=>{ if(!front.classList.contains("active")) front.pause(); },280);
   return true;
 }
 vidEls.forEach(v=>{
   v.addEventListener("ended",()=>{
     if(v!==vidEls[activeVid]) return;
-    if(currentMode==="reaction" && !S.reactionLoop) playIdle(true);
+    if(currentMode==="reaction" && !S.reactionLoop){
+      if(!handoffReturnIdle()) playIdle(true); // 先読み済みなら即入れ替え、なければ通常再生
+    }
   });
   v.addEventListener("loadedmetadata",()=>{
     if(v===vidEls[activeVid]&&v.videoWidth){
@@ -1423,6 +1549,7 @@ function setExcitement(v){
   if(stageOf(excitement)!==prevStage){
     if(currentMode==="idle") playIdle(false);
     else if(transitioning&&transitionCtx) prepareIdleBehind(transitionCtx.destScene); // 遷移中は移行先待機を先読みし直す
+    else if(currentMode==="reaction") prepareIdleBehindReaction(); // 反応中は戻り先待機を先読みし直す
   }
 }
 function gainAffection(n){
@@ -1510,9 +1637,9 @@ async function doTap(x,y,zoneOverride){
 /* ---------- 場面移行・行動ボタン ---------- */
 let actionSheetClosedAt=0;
 function updateSceneUI(){
-  $("#actionScene").textContent=sceneLabel(currentScene);
   $("#actionBtn").setAttribute("aria-label",
     "行動を選ぶ（今は"+sceneLabel(currentScene)+"の場面）");
+  $("#actionBtn").title="行動（今は"+sceneLabel(currentScene)+"の場面）";
   $("#countdownBtn").hidden = currentScene!=="upper1" || countdownActive; // 待機1-1でのみ表示
 }
 function transitionVideoFor(from,to){
@@ -1527,8 +1654,8 @@ function transitionVideoFor(from,to){
   }
   return null;
 }
-/* 遷移動画の終了を待つ。終わる直前 (残り約0.12秒) に背面で先読み済みの
-   移行先待機へクロスフェードで入れ替え、最後の途切れをなくす。
+/* 遷移動画の終了を待つ。終わる直前 (残り約0.2秒) に背面で先読み済みの
+   移行先待機へクロスフェードで入れ替え、最後の途切れ・飛びをなくす。
    再生できない・止まって進まない場合もここで打ち切って待機へ進める */
 function waitTransitionEnd(id){
   return new Promise(resolve=>{
@@ -1538,7 +1665,7 @@ function waitTransitionEnd(id){
     const tick=()=>{
       if(done) return;
       if(currentMode==="transition"&&currentVideoId===id&&
-         isFinite(v.duration)&&v.duration>0&&v.duration-(v.currentTime||0)<=0.12){
+         isFinite(v.duration)&&v.duration>0&&v.duration-(v.currentTime||0)<=0.2){
         if(handoffToPreparedIdle()){ finish(); return; }
         // 先読みが間に合っていない場合は ended まで毎フレーム試す
       }
@@ -1582,6 +1709,9 @@ function waitTransitionEnd(id){
 }
 async function switchScene(scene){
   if(transitioning||!SCENES.some(sc=>sc.id===scene)||scene===currentScene) return;
+  /* カウントダウン後のピンク・♥は、別の場面へ移ると消える
+     (カウントダウン自体の遷移では残す) */
+  if(!countdownActive&&cdAfterglowScene!==null&&scene!==cdAfterglowScene) clearCdAfterglow();
   const transId=transitionVideoFor(currentScene,scene);
   currentScene=scene;
   updateSceneUI();
@@ -1658,7 +1788,7 @@ function closeActionSheet(){
   restartCommentTimer();
 }
 /* パーツタップは選択肢を出さず、直接「触る」反応を再生する。
-   場面の移動は右下の「行動」ボタンから行う */
+   場面の移動は画面下の丸い「行動」ボタンから行う */
 function handlePartTap(x,y){
   if(transitioning||countdownActive) return;
   if(Date.now()-actionSheetClosedAt<400) return; // シートを閉じた同じタップで反応しない
@@ -1700,13 +1830,60 @@ function openCountdownSheet(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")));
   $("#scrim").classList.add("on");
 }
+/* カウントダウンの♥: 画面の周りに散らし、進むにつれて段々増やす。
+   終わった後もその場面にいる間はピンクの縁と♥を残し、別の場面へ
+   遷移したら消す (cdAfterglowScene が残っている場面) */
+const CD_HEART_COUNT=30;
+let cdAfterglowScene=null;
+function buildCdHearts(){
+  const box=$("#cdHearts");
+  box.innerHTML="";
+  const colors=["#ff8fbe","#ff6fae","#ffb3d1","#ff5c9e","#ffc2da"];
+  const ranks=[...Array(CD_HEART_COUNT).keys()];
+  for(let i=ranks.length-1;i>0;i--){ // 出現順は周りのあちこちからランダムに
+    const j=Math.floor(Math.random()*(i+1)); [ranks[i],ranks[j]]=[ranks[j],ranks[i]];
+  }
+  for(let i=0;i<CD_HEART_COUNT;i++){
+    /* 周囲 (上・右・下・左の辺) に沿って配置し、少し内側へばらつかせる */
+    const p=(i+Math.random()*.8)/CD_HEART_COUNT;
+    let x,y;
+    if(p<.32){ x=4+p/.32*92; y=3.5+Math.random()*5; }              // 上辺
+    else if(p<.5){ x=95.5-Math.random()*4; y=8+(p-.32)/.18*80; }  // 右辺
+    else if(p<.82){ x=96-(p-.5)/.32*92; y=94.5-Math.random()*5; } // 下辺
+    else { x=4.5+Math.random()*4; y=88-(p-.82)/.18*80; }          // 左辺
+    const h=document.createElement("span");
+    h.className="cdHeart";
+    h.textContent="♥";
+    h.dataset.rank=ranks[i];
+    h.style.left=x.toFixed(1)+"%";
+    h.style.top=y.toFixed(1)+"%";
+    h.style.fontSize=Math.round(15+Math.random()*20)+"px";
+    h.style.color=colors[i%colors.length];
+    h.style.setProperty("--rot",Math.round(-18+Math.random()*36)+"deg");
+    h.style.setProperty("--o",(.55+Math.random()*.4).toFixed(2));
+    h.style.animationDuration=(1.6+Math.random()*1.3).toFixed(2)+"s";
+    h.style.animationDelay=(-Math.random()*2).toFixed(2)+"s";
+    box.appendChild(h);
+  }
+}
+function setCdHearts(intensity){
+  const visible=Math.min(CD_HEART_COUNT,2+Math.round(intensity*(CD_HEART_COUNT-2)));
+  document.querySelectorAll("#cdHearts .cdHeart").forEach(h=>{
+    h.classList.toggle("on",Number(h.dataset.rank)<visible);
+  });
+}
+function clearCdAfterglow(){
+  cdAfterglowScene=null;
+  $("#countdownGlow").hidden=true;
+  $("#cdHearts").hidden=true;
+}
 function showCountdownDigit(s){
-  const intensity=(10-s.n)/10; // 0 (10) 〜 1 (0): 進むほど大きく・赤く・強く脈打つ
+  const intensity=(10-s.n)/10; // 0 (10) 〜 1 (0): 進むほど大きく・ピンクに・強く脈打つ
   const digit=$("#countdownDigit");
   digit.textContent=s.n;
   digit.style.fontSize=Math.round(Math.min(window.innerWidth*.36,58+intensity*80))+"px";
-  digit.style.color="hsl("+Math.round(332+intensity*18)+",100%,"+Math.round(88-intensity*33)+"%)";
-  digit.style.textShadow="0 0 "+Math.round(10+intensity*40)+"px rgba(255,46,99,"+
+  digit.style.color="hsl("+Math.round(330-intensity*6)+",100%,"+Math.round(90-intensity*22)+"%)";
+  digit.style.textShadow="0 0 "+Math.round(10+intensity*40)+"px rgba(255,110,180,"+
     (.35+intensity*.55).toFixed(2)+"),0 3px 14px rgba(0,0,0,.65)";
   digit.style.setProperty("--cdAmp",(0.015+intensity*0.075).toFixed(3));
   digit.classList.toggle("zero",s.n===0);
@@ -1715,8 +1892,9 @@ function showCountdownDigit(s){
   digit.classList.add("pop");
   $("#countdownNum").setAttribute("aria-label","カウントダウン "+s.n);
   const glow=$("#countdownGlow");
-  glow.style.opacity=(intensity*.85).toFixed(2);
+  glow.style.opacity=(intensity*.9).toFixed(2);
   glow.style.animationDuration=(1.1-intensity*.65).toFixed(2)+"s";
+  setCdHearts(intensity);
 }
 function startCountdown(dest){
   if(countdownActive||transitioning||currentScene!=="upper1") return;
@@ -1729,8 +1907,11 @@ function startCountdown(dest){
   $("#danmaku").innerHTML=""; // 自動コメント・弾幕も止める
   updateSceneUI(); // カウントダウンボタンを隠す
   if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
+  cdAfterglowScene=null;
+  buildCdHearts(); // 毎回配置を変えて、周りに段々♥を増やしていく
   $("#countdownNum").hidden=false;
   $("#countdownGlow").hidden=false;
+  $("#cdHearts").hidden=false;
   let i=0, at=0;
   const t0=performance.now();
   const step=()=>{
@@ -1752,7 +1933,13 @@ function endCountdown(){
   countdownActive=false;
   clearTimeout(countdownTimer); countdownTimer=null;
   $("#countdownNum").hidden=true;
-  $("#countdownGlow").hidden=true;
+  /* ピンクの縁と♥は消さず、その場面にいる間は最大の状態のまま残す。
+     別の場面へ遷移したときに switchScene 側で消える */
+  cdAfterglowScene=currentScene;
+  $("#countdownGlow").hidden=false;
+  $("#countdownGlow").style.opacity="0.9";
+  $("#cdHearts").hidden=false;
+  setCdHearts(1);
   document.body.classList.remove("counting");
   if(!transitioning){ // 遷移動画がまだ再生中ならブロックは遷移側が外す
     $("#transitionBlock").hidden=true;
@@ -2161,8 +2348,11 @@ function renderCommentPanel(){
   });
 }
 
+let talkGroupOpen=false; // 「話しかける選択肢」の開閉を描き直しでも保持する
 function renderTapPanel(){
   const p=$("#panel-tap");
+  const talkDetails=p.querySelector("details.slotGroup");
+  if(talkDetails) talkGroupOpen=talkDetails.open;
   p.innerHTML=`
     <h3>セリフ編集（反応6種×段階3×3パターン）</h3>
     <p class="note">タップ時とインク着弾時、それぞれパーツ（反応6種）と興奮段階に合わせてランダムに表示されます。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。</p>
@@ -2173,7 +2363,7 @@ function renderTapPanel(){
     <div class="chips">${ZONES.map(z=>`<button class="chip" type="button" data-zone="${z.id}" aria-pressed="${lineZoneSel===z.id}">${esc(zoneLabel(z.id))}</button>`).join("")}</div>
     <div class="chips">${STAGES.map((s,i)=>`<button class="chip" type="button" data-stage="${i}" aria-pressed="${lineStageSel===i}">興奮${s.range}</button>`).join("")}</div>
     <div id="lineSlots"></div>
-    <details class="slotGroup">
+    <details class="slotGroup"${talkGroupOpen?" open":""}>
       <summary>話しかける選択肢<span class="chev">▾</span></summary>
       <p class="note">メニューの「話しかける」で出る選択肢と、その返事です。文言パックでも一括で変更できます。</p>
       ${S.talkChoices.map((c,i)=>`
@@ -2274,6 +2464,17 @@ function renderInkPanel(){
 "use strict";
 /* ---------- 動画ライブラリ ---------- */
 let pendingReplaceVideoId=null; // 破損動画の「取り込み直す」対象
+/* 割り当て枠 (details) の開閉状態。割り当てを変更するたびに一覧を描き直すため、
+   描き直す前に開いている枠を控えて、描き直した後も開いたままにする。
+   初回だけ今の場面の待機枠を開いておく (それ以外はユーザーの開閉を保持) */
+const openSlotGroups={panel:new Set(),assign:new Set()};
+let videoPanelRendered=false, assignSheetRendered=false;
+function snapshotOpenGroups(root,set){
+  root.querySelectorAll("details.slotGroup[data-group]").forEach(d=>{
+    if(d.open) set.add(d.dataset.group); else set.delete(d.dataset.group);
+  });
+}
+const groupOpenAttr=(set,key)=>set.has(key)?" open":"";
 function assignmentsOf(id){
   const out=[];
   for(const sc of SCENES) (S.assignments.idle[sc.id]||[]).forEach((v,i)=>{
@@ -2310,10 +2511,13 @@ function slotLineHTML(kind,zone,stage,scene){
 }
 function renderVideoPanel(){
   const p=$("#panel-video");
+  if(videoPanelRendered) snapshotOpenGroups(p,openSlotGroups.panel);
+  else{ openSlotGroups.panel.add("idle:"+currentScene); videoPanelRendered=true; }
+  const panelScroll=p.scrollTop;
   const list=[...videos.values()].sort((a,b)=>b.created-a.created);
   const reactGroups=ZONES.map(z=>{
     const n=S.assignments.reaction[z.id].filter(Boolean).length;
-    return `<details class="slotGroup">
+    return `<details class="slotGroup" data-group="react:${z.id}"${groupOpenAttr(openSlotGroups.panel,"react:"+z.id)}>
       <summary>反応・${esc(zoneLabel(z.id))}<span class="cnt">${n}/3 設定済み</span><span class="chev">▾</span></summary>
       ${[0,1,2].map(i=>slotLineHTML("react",z.id,i)).join("")}
     </details>`;
@@ -2326,7 +2530,7 @@ function renderVideoPanel(){
       :"起動時の場面。「行動」ボタンで子場面へ移ります。")
       +(kids.length?"子場面: "+kids.map(k=>sceneLabel(k.id)).join("／")+"。":"")
       +"興奮度で低→中→高に切り替わり、未設定の段階・場面は近い段階や他場面の動画で代用されます。";
-    return `<details class="slotGroup" style="margin-left:${sceneDepth(sc.id)*14}px"${sc.id===currentScene?" open":""}>
+    return `<details class="slotGroup" data-group="idle:${sc.id}" style="margin-left:${sceneDepth(sc.id)*14}px"${groupOpenAttr(openSlotGroups.panel,"idle:"+sc.id)}>
       <summary>待機・${esc(sceneLabel(sc.id))}<span class="cnt">${n}/3 設定済み</span><span class="chev">▾</span></summary>
       <p class="note" style="margin:0 0 2px">${esc(note)}</p>
       ${[0,1,2].map(i=>slotLineHTML("idle",null,i,sc.id)).join("")}
@@ -2334,7 +2538,7 @@ function renderVideoPanel(){
   }).join("");
   const transGroups=TRANSITIONS.map(t=>{
     const n=((S.assignments.transition||{})[t.id]||[]).filter(Boolean).length;
-    return `<details class="slotGroup">
+    return `<details class="slotGroup" data-group="trans:${t.id}"${groupOpenAttr(openSlotGroups.panel,"trans:"+t.id)}>
       <summary>遷移・${esc(transitionLabel(t.id))}<span class="cnt">${n}/3 設定済み</span><span class="chev">▾</span></summary>
       ${[0,1,2].map(i=>slotLineHTML("transition",t.id,i)).join("")}
     </details>`;
@@ -2343,7 +2547,7 @@ function renderVideoPanel(){
     <h3>動画ライブラリ（端末内のみ）</h3>
     <p class="note">取り込んだ動画はこの端末の中だけに保存され、外部へ送信されません。5分程度の長尺動画も一覧から全画面プレイヤーで再生できます。アイドル・反応用は短いループ動画が滑らかです（目安: 720×1280以下・24fps・音声なし）。</p>
     ${brokenVideos.size?`<p class="note"><span class="warn">動画 ${brokenVideos.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。各動画の「取り込み直す」から同じ動画を選び直してください。割り当てやタイトルはそのまま残ります。</p>`:""}
-    <p class="note"><b>使い方：</b>①動画を取り込む → ②各動画の「割り当て」ボタンを押す → ③待機（場面ごと）・遷移・反応の枠を選ぶ。枠の側から動画を選ぶこともできます。起動時はルート場面「${esc(sceneLabel("full"))}」から始まり、場面の移動は画面右下の「行動」ボタンで行います。パーツをタップすると直接反応します。</p>
+    <p class="note"><b>使い方：</b>①動画を取り込む → ②各動画の「割り当て」ボタンを押す → ③待機（場面ごと）・遷移・反応の枠を選ぶ。枠の側から動画を選ぶこともできます。起動時はルート場面「${esc(sceneLabel("full"))}」から始まり、場面の移動は画面下の丸い「行動」ボタンで行います。パーツをタップすると直接反応します。</p>
     <div class="btnRow">
       <label class="btn primary fileLabel" for="videoInput" tabindex="0" role="button">動画を取り込む</label>
       <label class="btn fileLabel" for="videoFileInput" tabindex="0" role="button">ファイルから選ぶ</label>
@@ -2380,6 +2584,7 @@ function renderVideoPanel(){
         </div>
       </div>`;
     }).join("") : `<div class="emptyBox">まだ動画がありません。<br>「動画を取り込む」から端末内の動画を選んでください。<br>取り込んだら、各動画の「割り当て」ボタンで待機・遷移・反応の枠に設定できます（最初の1本は自動でルート場面の待機・低に割り当てられます）。</div>`}`;
+  p.scrollTop=panelScroll; // 描き直しでスクロール位置が飛ばないようにする
   p.querySelectorAll("select[data-slot]").forEach(sel=>sel.addEventListener("change",()=>{
     const parts=sel.dataset.slot.split(":");
     const val=sel.value||null;
@@ -2465,6 +2670,9 @@ function destBtnHTML(kind,zone,stage,scene){
 function renderAssignSheet(){
   const meta=videos.get(assignVideoId);
   if(!meta){ closeAssign(); return; }
+  if(assignSheetRendered) snapshotOpenGroups($("#assignBody"),openSlotGroups.assign);
+  else{ openSlotGroups.assign.add("idle:"+currentScene); assignSheetRendered=true; }
+  const sheetScroll=$("#assignSheet").scrollTop;
   $("#assignHead").innerHTML=`
     ${meta.thumb?`<img class="thumb" src="${meta.thumb}" alt="">`:`<div class="thumbPh" aria-hidden="true">▶</div>`}
     <h3>${esc(meta.title)}<small>この動画をどの枠に割り当てますか？（複数可）</small></h3>
@@ -2472,19 +2680,19 @@ function renderAssignSheet(){
   $("#assignBody").innerHTML=`
     <p class="note" style="margin-top:0">✓が付いている枠にこの動画が設定されています。枠をタップすると設定／解除が切り替わります。</p>
     ${SCENES.map(sc=>{const n=S.assignments.idle[sc.id].filter(Boolean).length;
-      return `<details class="slotGroup" style="margin-left:${sceneDepth(sc.id)*14}px"${sc.id===currentScene?" open":""}>
+      return `<details class="slotGroup" data-group="idle:${sc.id}" style="margin-left:${sceneDepth(sc.id)*14}px"${groupOpenAttr(openSlotGroups.assign,"idle:"+sc.id)}>
       <summary>待機・${esc(sceneLabel(sc.id))}<span class="cnt">${n}/3 設定済み</span><span class="chev">▾</span></summary>
       <p class="gNote">「${esc(sceneLabel(sc.id))}」の場面でループ再生される動画。興奮度で低→中→高に切り替わります。</p>
       ${[0,1,2].map(i=>destBtnHTML("idle",null,i,sc.id)).join("")}
     </details>`;}).join("")}
     <p class="note" style="margin:18px 0 0">遷移は親子間の各方向×興奮度（低／中／高）の枠です（全${TRANSITIONS.length}方向・${TRANSITIONS.length*3}枠）。「行動」ボタンで場面が変わるとき、その時点の興奮段階の動画が再生され、未設定の段階は同じ方向の近い段階で代用されます。1段階だけ設定すれば全段階で使われます。再生中はタップを受け付けません。</p>
     ${TRANSITIONS.map(t=>{const n=((S.assignments.transition||{})[t.id]||[]).filter(Boolean).length;
-      return `<details class="slotGroup">
+      return `<details class="slotGroup" data-group="trans:${t.id}"${groupOpenAttr(openSlotGroups.assign,"trans:"+t.id)}>
       <summary>遷移・${esc(transitionLabel(t.id))}<span class="cnt">${n}/3 設定済み</span><span class="chev">▾</span></summary>
       ${[0,1,2].map(i=>destBtnHTML("transition",t.id,i)).join("")}
     </details>`;}).join("")}
     ${ZONES.map(z=>{const n=S.assignments.reaction[z.id].filter(Boolean).length;
-      return `<details class="slotGroup">
+      return `<details class="slotGroup" data-group="react:${z.id}"${groupOpenAttr(openSlotGroups.assign,"react:"+z.id)}>
       <summary>反応・${esc(zoneLabel(z.id))}<span class="cnt">${n}/3 設定済み</span><span class="chev">▾</span></summary>
       <p class="gNote">${esc(zoneLabel(z.id))}をタップしたときに再生される動画（興奮段階ごと）。</p>
       ${[0,1,2].map(i=>destBtnHTML("react",z.id,i)).join("")}
@@ -2497,6 +2705,7 @@ function renderAssignSheet(){
         <span class="dCur">${fmtDur(meta.duration)}・${fmtSize(meta.size)}</span>
       </button>
     </div>`;
+  $("#assignSheet").scrollTop=sheetScroll; // 描き直しでスクロール位置が飛ばないようにする
   $("#assignClose").addEventListener("click",closeAssign);
   $("#assignPlay").addEventListener("click",()=>openPlayer(assignVideoId));
   document.querySelectorAll("#assignBody [data-dest]").forEach(b=>b.addEventListener("click",()=>{
