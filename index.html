@@ -103,12 +103,14 @@
     color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
   .iconBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
   .iconBtn svg{width:18px;height:18px}
-  /* UIを消した状態: UI非表示ボタンだけが右上に残り、他はすべて消える。
-     残ったボタンをもう一度押すと戻る。画面タップは通常の反応のまま */
+  /* UIを消した状態: UI非表示ボタンだけが右上に残り、ボタン類・ゲージ・
+     セリフ吹き出し等は消える。演出系は消さずに見せる: 流れるコメント
+     (#danmaku: 自動コメントと弾幕) と、カウントダウンのピンクの縁
+     (#countdownGlow)・♥ (#cdHearts)。残ったボタンをもう一度押すと戻る。
+     画面タップは通常の反応のまま */
   body.uiHidden #inkBox,body.uiHidden #menuBtn,body.uiHidden #guideBtn,
   body.uiHidden #bottomBar,body.uiHidden #levelUp,body.uiHidden #guide,
-  body.uiHidden #placeholder,body.uiHidden #countdownGlow,
-  body.uiHidden #cdHearts,body.uiHidden #danmaku{display:none!important}
+  body.uiHidden #placeholder{display:none!important}
   /* 画面下の一列: セリフ表示と、行動／カウントダウンの丸アイコンボタン */
   #bottomBar{position:absolute;z-index:12;left:10px;right:10px;
     bottom:calc(var(--safe-b) + 10px);max-width:640px;margin:0 auto;
@@ -1774,7 +1776,9 @@ function spawnComment(text,big,parent){
   setTimeout(()=>el.remove(),11000);
 }
 function homeVisible(){
-  return !uiHidden && !transitioning && !countdownActive && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
+  /* 自動コメントの可否判定。UI非表示中も流れるコメントは見せるので
+     uiHidden は条件に入れない (コメント表示トグルは restartCommentTimer 側) */
+  return !transitioning && !countdownActive && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
     !$("#drawer").classList.contains("on");
 }
 function restartCommentTimer(){
@@ -2363,8 +2367,9 @@ function endCountdown(dest){
   }
   /* 正常終了後はUIを戻さず、そのままUI非表示モードにする
      (右上のUI非表示ボタンだけが残り、押すとUIが戻る)。
-     弾幕・ピンク/♥・セリフ吹き出しは状態を保ったまま隠れ、
-     UIを戻したときにその時点の分が見える。音声は通常通り鳴る */
+     弾幕・自動コメントとピンクの縁/♥は演出としてUI非表示中も見える。
+     セリフ吹き出しは状態を保ったまま隠れ、UIを戻したときにその時点の
+     分が見える。音声は通常通り鳴る */
   setUiHidden(true);
   updateSceneUI();
   restartCommentTimer();
@@ -3987,7 +3992,9 @@ function closeTalk(){ const ts=$("#talkSheet"); ts.classList.remove("on");
 /* ---------- イベント ---------- */
 /* UIを消す／戻す。消すとUI非表示ボタンだけが右上に残り、
    もう一度そのボタンを押すと戻る。画面タップは通常の反応のまま。
-   消している間は自動コメントも止める */
+   演出系 (流れるコメント=自動コメント・弾幕、カウントダウンの
+   ピンクの縁と♥) は消している間も見せ続ける
+   (コメント表示トグルがオフのときは従来通り流れない) */
 function setUiHidden(hidden){
   uiHidden=hidden;
   document.body.classList.toggle("uiHidden",hidden);
@@ -3995,13 +4002,8 @@ function setUiHidden(hidden){
   btn.setAttribute("aria-pressed",hidden?"true":"false");
   btn.setAttribute("aria-label",hidden
     ?"画面のUIを戻す":"画面のUIを消す（もう一度押すと戻る）");
-  if(hidden){
-    closeDrawer(); closeTalk(); closeActionSheet(); // 開いているシート類も閉じる
-    $("#danmaku").innerHTML=""; // 流れているコメントも消す
-    cancelBarrage();
-  }else{
-    restartCommentTimer();
-  }
+  if(hidden){ closeDrawer(); closeTalk(); closeActionSheet(); } // 開いているシート類も閉じる
+  restartCommentTimer();
 }
 let tapStart=null;
 $("#tapLayer").addEventListener("pointerdown",e=>{ tapStart={x:e.clientX,y:e.clientY,t:Date.now()}; });
