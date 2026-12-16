@@ -2341,6 +2341,7 @@ function cancelCountdown(){
     $("#transitionBlock").hidden=true;
     $("#stage").removeAttribute("aria-busy");
   }
+  if(uiHidden) setUiHidden(false); // 中止した場合はUIを元に戻す
   updateSceneUI();
   restartCommentTimer();
 }
@@ -2360,6 +2361,11 @@ function endCountdown(dest){
     $("#transitionBlock").hidden=true;
     $("#stage").removeAttribute("aria-busy");
   }
+  /* 正常終了後はUIを戻さず、そのままUI非表示モードにする
+     (右上のUI非表示ボタンだけが残り、押すとUIが戻る)。
+     弾幕・ピンク/♥・セリフ吹き出しは状態を保ったまま隠れ、
+     UIを戻したときにその時点の分が見える。音声は通常通り鳴る */
+  setUiHidden(true);
   updateSceneUI();
   restartCommentTimer();
   fireBarrage("countdown"); // 「0」まで終わったら弾幕を流す (コメント表示オフなら流れない)
