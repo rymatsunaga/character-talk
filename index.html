@@ -329,6 +329,26 @@
     display:flex;align-items:center;justify-content:center;color:transparent;font-size:15px;font-weight:800}
   .destBtn[aria-pressed="true"]{background:rgba(255,92,138,.18);border-color:var(--accent)}
   .destBtn[aria-pressed="true"] .dCheck{background:var(--accent);border-color:var(--accent);color:#fff}
+  /* candidate audio sheet / list */
+  #candidateOverlay{position:fixed;inset:0;z-index:56;background:rgba(5,3,10,.62);
+    display:flex;align-items:flex-end;justify-content:center}
+  #candidateOverlay[hidden]{display:none}
+  #candidateSheet{width:min(640px,100vw);max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+    padding:0 16px calc(var(--safe-b) + 20px)}
+  @media (min-width:768px){#candidateOverlay{align-items:center}
+    #candidateSheet{border-radius:22px;border-bottom:1px solid var(--line);max-height:88dvh}}
+  #candidateHead{position:sticky;top:0;z-index:2;background:var(--panel);
+    display:flex;align-items:center;gap:10px;padding:16px 0 10px}
+  #candidateHead h3{margin:0;font-size:16px;flex:1;min-width:0;line-height:1.4}
+  #candidateHead h3 small{display:block;color:var(--dim);font-size:11.5px;font-weight:600;margin-top:2px}
+  .candRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    padding:10px 0;border-top:1px dashed var(--line)}
+  .candRow .candMain{flex:1 1 170px;min-width:0}
+  .candRow .candLabel{font-weight:700;font-size:14.5px;word-break:break-all;line-height:1.45}
+  .candRow .candSub{color:var(--dim);font-size:12px;line-height:1.55;word-break:break-all;margin-top:2px}
+  .candRow input.textIn{min-height:42px;padding:8px 10px;font-size:14px;font-weight:600}
+  .cdSceneHead{margin:16px 0 4px;font-size:14px;color:var(--accent2)}
   .emptyBox{border:1.5px dashed var(--line);border-radius:16px;padding:26px 18px;text-align:center;color:var(--dim);
     font-size:13.5px;line-height:1.75}
 
@@ -509,6 +529,23 @@
   </div>
 </div>
 
+<div id="candidateOverlay" hidden>
+  <div id="candidateSheet" role="dialog" aria-modal="true" aria-label="候補音声から選ぶ">
+    <div id="candidateHead">
+      <h3>候補音声から選ぶ<small id="candidateTarget"></small></h3>
+      <button class="closeBtn" id="candidateClose" type="button" aria-label="候補音声を閉じる">✕</button>
+    </div>
+    <p class="note" style="margin-top:0">名前で検索して、試聴してからセットできます。セットすると音声がこの枠へコピーされるので、後で候補を削除してもセット済みの音声は残ります。</p>
+    <div class="field">
+      <input class="textIn" id="candidatePickSearch" type="search" placeholder="候補の名前で検索" aria-label="候補音声を名前で検索">
+    </div>
+    <div class="btnRow">
+      <label class="btn fileLabel" for="candidateInput" tabindex="0" role="button">候補音声を取り込む</label>
+    </div>
+    <div id="candidatePickList"></div>
+  </div>
+</div>
+
 <div id="talkSheet" aria-label="話しかける" hidden>
   <h3>何て声をかける？</h3>
   <div id="talkChoices"></div>
@@ -532,6 +569,7 @@
 <input class="hiddenFile" id="videoReplaceInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="audioSlotInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="audioBulkInput" type="file" aria-hidden="true" tabindex="-1" multiple />
+<input class="hiddenFile" id="candidateInput" type="file" aria-hidden="true" tabindex="-1" multiple />
 <input class="hiddenFile" id="backupInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="textPackInput" type="file" aria-hidden="true" tabindex="-1" />
 <script>
@@ -582,6 +620,9 @@ for(const sc of SCENES){
 /* 反応動画・セリフ・音声は6種 (ZONES) にまとめるための対応付け */
 const PART_TO_ZONE = { headFace:"headFace", arm:"arm", chest:"chest", belly:"belly",
   waist:"belly", thigh:"legs", shin:"legs", other:"other" };
+/* カウントダウンの遷移先 (待機1-1の子場面)。「0」の後のセリフは
+   この遷移先ごとに2枠ずつ持つ */
+const CD_DESTS = sceneChildren("upper1").map(sc=>sc.id);
 const STAGES = [
   { label:"低", range:"0〜33" }, { label:"中", range:"34〜66" }, { label:"高", range:"67〜100" }
 ];
@@ -614,9 +655,17 @@ const DEFAULT_MISC_LINES = { greeting:"", levelUp:["",""] };
    空欄の段階は近い段階で代用し、全部空欄の方向は表示・読み上げなし */
 const emptyTransitionLines = ()=>Object.fromEntries(TRANSITIONS.map(t=>[t.id,["","",""]]));
 const DEFAULT_TRANSITION_LINES = emptyTransitionLines();
-/* カウントダウンの「0」の後に続けて喋るセリフ (最大3つ)。初期値は空欄で、
-   空欄の枠は飛ばす。音声キーは "countdownAfter:0"〜"countdownAfter:2" */
-const DEFAULT_COUNTDOWN_AFTER_LINES = ["","",""];
+/* カウントダウンの「0」の後に続けて喋るセリフ。遷移先場面ごとに2枠で、
+   初期値は空欄、空欄の枠は飛ばす。
+   音声キーは "countdownAfter:upper11:0" の形 (場面記号は遷移と同じ) */
+const emptyCountdownAfterLines = ()=>Object.fromEntries(CD_DESTS.map(id=>[id,["",""]]));
+const DEFAULT_COUNTDOWN_AFTER_LINES = emptyCountdownAfterLines();
+/* カウントダウン終了後、その場面にいる間にタップしたときのセリフ。
+   反応6種ごとに3パターン (興奮段階では分けない)。初期値は空欄で、
+   全部空欄の部位は通常のタップセリフにフォールバックする。
+   音声キーは "tapAfter:headFace:0" の形 */
+const emptyTapAfterLines = ()=>Object.fromEntries(ZONES.map(z=>[z.id,["","",""]]));
+const DEFAULT_TAP_AFTER_LINES = emptyTapAfterLines();
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 文言データの形チェック (保存値・文言パック共通) ---------- */
@@ -681,13 +730,43 @@ function cleanTransitionLines(v){
   }
   return out;
 }
+/* 新形式は遷移先場面ごとの2枠 {upper11:["",""],upper12:["",""]}。
+   旧形式 (共通の3枠の配列) は最初の2枠を最初の遷移先 (待機1-1-1) へ
+   引き継ぐ。旧3枠目の音声は起動時に候補音声へ移して残す */
 function cleanCountdownAfterLines(v){
-  if(!Array.isArray(v)) return null;
-  const out=["","",""];
-  for(let i=0;i<3;i++){
-    if(v[i]===undefined) continue;
-    if(typeof v[i]!=="string") return null;
-    out[i]=v[i].slice(0,200);
+  const out=emptyCountdownAfterLines();
+  const fill=(id,arr)=>{
+    if(!Array.isArray(arr)) return false;
+    for(let i=0;i<2;i++){
+      if(arr[i]===undefined) continue;
+      if(typeof arr[i]!=="string") return false;
+      out[id][i]=arr[i].slice(0,200);
+    }
+    return true;
+  };
+  if(Array.isArray(v)){
+    for(let i=0;i<3;i++)
+      if(v[i]!==undefined&&typeof v[i]!=="string") return null;
+    if(CD_DESTS.length) fill(CD_DESTS[0],v);
+    return out;
+  }
+  if(!v||typeof v!=="object") return null;
+  for(const id of CD_DESTS)
+    if(v[id]!==undefined&&!fill(id,v[id])) return null;
+  return out;
+}
+function cleanTapAfterLines(v){
+  if(!v||typeof v!=="object"||Array.isArray(v)) return null;
+  const out=emptyTapAfterLines();
+  for(const z of ZONES){
+    const arr=v[z.id];
+    if(arr===undefined) continue;
+    if(!Array.isArray(arr)) return null;
+    for(let i=0;i<3;i++){
+      if(arr[i]===undefined) continue;
+      if(typeof arr[i]!=="string") return null;
+      out[z.id][i]=arr[i].slice(0,200);
+    }
   }
   return out;
 }
@@ -709,6 +788,7 @@ function defaultSettings(){
     lines:{ tap:clone(DEFAULT_TAP_LINES), ink:clone(DEFAULT_INK_LINES) },
     transitionLines:clone(DEFAULT_TRANSITION_LINES),
     countdownAfterLines:clone(DEFAULT_COUNTDOWN_AFTER_LINES),
+    tapAfterLines:clone(DEFAULT_TAP_AFTER_LINES),
     comments:clone(DEFAULT_COMMENTS),
     assignments:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,[null,null,null]])),
@@ -743,7 +823,7 @@ function loadSettings(){
     if(!raw) return d;
     const s = JSON.parse(raw);
     for(const k of Object.keys(d)){
-      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="comments"||k==="assignments") continue;
+      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="tapAfterLines"||k==="comments"||k==="assignments") continue;
       if(s[k]!==undefined) d[k]=s[k];
     }
     if(s.lines && s.lines.tap && s.lines.ink) d.lines=s.lines;
@@ -751,6 +831,8 @@ function loadSettings(){
     d.transitionLines=cleanTransitionLines(s.transitionLines)||d.transitionLines;
     /* 旧保存データにはカウントダウン後のセリフが無いので、その場合は空欄のまま */
     d.countdownAfterLines=cleanCountdownAfterLines(s.countdownAfterLines)||d.countdownAfterLines;
+    /* 旧保存データにはカウントダウン終了後のタップセリフが無いので空欄のまま */
+    d.tapAfterLines=cleanTapAfterLines(s.tapAfterLines)||d.tapAfterLines;
     if(Array.isArray(s.comments) && s.comments.length===4) d.comments=s.comments;
     if(s.assignments) d.assignments=normalizeAssignments(s.assignments);
     // 形を正規化 (壊れた保存値でも落ちない)
@@ -902,7 +984,8 @@ async function fillStorageInfo(el, withCounts){
       txt=`端末内ストレージ使用量: 約${fmtSize(est.usage||0)}`+(est.quota?` / 上限 約${fmtSize(est.quota)}`:"");
     }
   }catch(e){}
-  if(withCounts) txt+=(txt?"":"端末内ストレージ")+"（動画 "+videos.size+"本・音声 "+audios.size+"本）";
+  if(withCounts) txt+=(txt?"":"端末内ストレージ")+"（動画 "+videos.size+"本・音声 "+audios.size+"本"+
+    (candidates.size?"・候補音声 "+candidates.size+"本":"")+"）";
   el.textContent=(txt||"端末内ストレージ")+"／永続ストレージ: "+persistLabel();
 }
 const idbGetAll = (store)=>idb(store,"readonly",s=>s.getAll());
@@ -999,7 +1082,8 @@ let inkGauge = 100;
 let inkPresent = false;
 let guideVisible = false;
 let videos = new Map();          // id -> meta (本体はIDB)
-let audios = new Map();          // key -> meta
+let audios = new Map();          // key -> meta (セリフ枠にセット済みの音声)
+let candidates = new Map();      // id -> meta (候補音声。audioMeta に candidate: 前置きキーで保存)
 const urlCache = new Map();      // videoId -> objectURL
 const brokenVideos = new Set();  // 保存データが壊れていて再取り込みが必要な動画id
 const brokenAudios = new Set();  // 同・音声キー
@@ -1547,7 +1631,8 @@ function showLine(text,stage){
 }
 /* 音声はキーで紐付く: タップ／インクは "tap:headFace:0:0"、
    場面遷移は "transition:full-upper:0"、カウントダウンは "countdown:10"、
-   カウントダウン後のセリフは "countdownAfter:0"〜"countdownAfter:2"。
+   カウントダウン後のセリフは "countdownAfter:upper11:0" (遷移先場面ごと)、
+   カウントダウン終了後のタップセリフは "tapAfter:headFace:0"。
    音声ファイルがあればそれを、なければ端末読み上げで代用する */
 async function speakKey(key,text){
   if(!S.voiceEnabled) return;
@@ -1717,12 +1802,27 @@ function scheduleBarrage(){
 }
 
 /* ---------- タップ反応 ---------- */
+/* カウントダウン終了後のタップセリフ (部位ごと3パターンからランダム)。
+   全部空欄の部位は null で、通常のタップセリフにフォールバックする */
+function pickTapAfterLine(zone){
+  const slots=((S.tapAfterLines||{})[zone])||[];
+  const filled=slots.map((t,i)=>({text:String(t||"").trim(),slot:i})).filter(o=>o.text);
+  return filled.length?randOf(filled):null;
+}
 async function doTap(x,y,zoneOverride){
   if(transitioning||countdownActive) return false;
   const zone=zoneOverride||zoneAtPoint(x,y);
   const stage=stageOf(excitement);
   const atMax=excitement>=100;
-  sayLine("tap",zone,stage);
+  /* カウントダウン終了後、その場面にいる間 (ピンクと♥が残っている間) は
+     通常のタップセリフではなく終了後用のセリフを喋る。
+     反応動画・興奮度・好感度は通常通り (インク着弾はここを通らない) */
+  const afterLine=(cdAfterglowScene!==null&&currentScene===cdAfterglowScene)
+    ?pickTapAfterLine(zone):null;
+  if(afterLine){
+    showLine(afterLine.text,stage);
+    speakKey(`tapAfter:${zone}:${afterLine.slot}`,afterLine.text);
+  }else sayLine("tap",zone,stage);
   S.tapCount++;
   if(S.tapCount%5===0) gainAffection(1); else saveSettings();
   setExcitement(excitement+(EXCITEMENT_GAIN[zone]||2));
@@ -2184,7 +2284,7 @@ async function startCountdown(dest){
         (!cdAudioEl.paused&&!cdAudioEl.ended&&cdAudioEl.src&&cdAudioEl.src!==CD_SILENT)||
         ("speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending)));
       if(elapsed>=s.d&&(!voicePlaying||elapsed>=s.d+6000)){
-        if(i<CD_STEPS.length) step(); else endCountdown();
+        if(i<CD_STEPS.length) step(); else endCountdown(dest);
         return;
       }
       countdownTimer=setTimeout(waitNext,50);
@@ -2193,7 +2293,7 @@ async function startCountdown(dest){
   };
   step();
 }
-function endCountdown(){
+function endCountdown(dest){
   countdownActive=false;
   clearTimeout(countdownTimer); countdownTimer=null;
   $("#countdownNum").hidden=true;
@@ -2212,9 +2312,9 @@ function endCountdown(){
   updateSceneUI();
   restartCommentTimer();
   fireBarrage("countdown"); // 「0」まで終わったら弾幕を流す (コメント表示オフなら流れない)
-  /* 「0」の後に続けて喋るセリフ (最大3つ、空欄は飛ばす)。
+  /* 「0」の後に続けて喋るセリフ (選んだ遷移先用の2枠、空欄は飛ばす)。
      ある場合は遷移セリフ音声よりこちらを優先し、重ねない */
-  const after=(S.countdownAfterLines||[])
+  const after=(((S.countdownAfterLines||{})[dest])||[])
     .map((t,i)=>({text:String(t||"").trim(),i})).filter(o=>o.text);
   if(after.length){
     pendingTransitionVoice=null;
@@ -2223,7 +2323,7 @@ function endCountdown(){
       for(const o of after){
         if(token!==cdAfterToken) return; // タップ等で割り込まれたら打ち切る
         showLine(o.text,stageOf(excitement));
-        if(S.voiceEnabled) await speakKeyUnlocked(`countdownAfter:${o.i}`,o.text);
+        if(S.voiceEnabled) await speakKeyUnlocked(`countdownAfter:${dest}:${o.i}`,o.text);
         else await sleep(1800); // 音声オフでも吹き出しを順に見せる
         if(token!==cdAfterToken) return;
         await sleep(250); // セリフとセリフの間
@@ -2527,7 +2627,7 @@ function renderBasic(){
     ${switchRowHTML("reactionLoop","反応動画ループ","オンで繰り返し、オフで待機動画をはじめから再生")}
     ${switchRowHTML("commentsEnabled","流れるコメント","自動コメントと弾幕の表示")}
     <h3>文言パック（一括書き出し・取り込み）</h3>
-    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・場面遷移のセリフ・カウントダウン後のセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
+    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・場面遷移のセリフ・カウントダウン後のセリフ・カウントダウン終了後のタップセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportTextBtn" type="button">文言を書き出す</button>
       <label class="btn fileLabel" for="textPackInput" tabindex="0" role="button">文言を読み込む</label>
@@ -2655,8 +2755,10 @@ function audioRowHTML(key){
   const broken=brokenAudios.has(key);
   return `<div class="audioRow" data-audio-key="${key}">
     <button class="smallBtn${broken?" danger":""}" type="button" data-audio-attach-key="${key}">${broken?"音声を取り込み直す":meta?"音声を差し替え":"音声を付ける"}</button>
+    <button class="smallBtn" type="button" data-audio-cand-key="${key}">候補から選ぶ</button>
     ${meta?`<span class="aname${broken?" broken":""}">${esc(meta.name)}${broken?"（再取り込みが必要）":""}</span>
       <button class="smallBtn" type="button" data-audio-play-key="${key}">再生</button>
+      <button class="smallBtn" type="button" data-audio-save-cand-key="${key}">候補へ保存</button>
       <button class="smallBtn" type="button" data-audio-del-key="${key}">音声を外す</button>`:`<span class="aname">音声なし（端末読み上げ）</span>`}
   </div>`;
 }
@@ -2664,9 +2766,245 @@ function audioRowHTML(key){
 function textForAudioKey(key){
   const p=key.split(":");
   if(p[0]==="countdown") return CD_READING[Number(p[1])]||"";
-  if(p[0]==="countdownAfter") return (S.countdownAfterLines||[])[Number(p[1])]||"";
+  if(p[0]==="countdownAfter") return p.length>2
+    ? (((S.countdownAfterLines||{})[p[1]])||[])[Number(p[2])]||""
+    : (((S.countdownAfterLines||{})[CD_DESTS[0]])||[])[Number(p[1])]||""; // 旧キー
+  if(p[0]==="tapAfter") return (((S.tapAfterLines||{})[p[1]])||[])[Number(p[2])]||"";
   if(p[0]==="transition") return ((S.transitionLines||{})[p[1]]||[])[Number(p[2])]||"";
   return (((S.lines[p[0]]||{})[p[1]]||[])[Number(p[2])]||[])[Number(p[3])]||"";
+}
+
+/* 音声キーの人間向け表示 (候補の使用先・セット先の案内に使う) */
+function audioKeyLabel(key){
+  const p=String(key).split(":");
+  const stageLab=i=>STAGES[Number(i)]?("興奮"+STAGES[Number(i)].label):"";
+  if(p[0]==="tap"||p[0]==="ink")
+    return (p[0]==="tap"?"タップ":"インク")+"・"+zoneLabel(p[1])+"・"+stageLab(p[2])+"・"+(Number(p[3])+1)+"番";
+  if(p[0]==="tapAfter") return "カウントダウン終了後タップ・"+zoneLabel(p[1])+"・"+(Number(p[2])+1)+"番";
+  if(p[0]==="transition") return "遷移・"+transitionLabel(p[1])+"・"+stageLab(p[2]);
+  if(p[0]==="countdown") return "カウントダウン「"+p[1]+"」";
+  if(p[0]==="countdownAfter") return p.length>2
+    ? sceneLabel(p[1])+"用・カウントダウン後"+(Number(p[2])+1)+"番"
+    : "カウントダウン後"+(Number(p[1])+1)+"番";
+  return key;
+}
+
+/* ---------- 候補音声 ----------
+   使うかもしれない音声を、名前 (ラベル) を付けて端末内に置いておく置き場。
+   セリフ枠へセットするときはコピーするので、候補を消してもセット済みは残る。
+   本体は既存の audioBlobs / audioMeta ストアに "candidate:<id>" キーで保存し、
+   セット済み音声 (audios) とは分けて数える。 */
+let candidateSearchQuery="";     // 管理一覧の検索語 (描き直しでも保持)
+let candidatePickKey=null;       // 候補からセットする先の音声キー
+let candidateAudioEl=null, candidatePlayingId=null, candidatePlayUrl=null;
+const candidateList=()=>[...candidates.values()]
+  .sort((a,b)=>String(a.label).localeCompare(String(b.label),"ja")||(b.created||0)-(a.created||0));
+function candidateUsedIn(id){
+  return [...audios.entries()]
+    .filter(([,m])=>m&&m.sourceCandidateId===id)
+    .map(([key])=>audioKeyLabel(key));
+}
+function candidateMatches(c,q){
+  if(!q) return true;
+  const hay=(c.label+" "+c.name+" "+candidateUsedIn(c.id).join(" ")).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function updateCandidatePlayButtons(){
+  document.querySelectorAll("[data-cand-play],[data-cand-pick-play]").forEach(b=>{
+    const id=b.dataset.candPlay||b.dataset.candPickPlay;
+    b.textContent=id===candidatePlayingId?"停止":"試聴";
+  });
+}
+function stopCandidatePlay(){
+  if(candidateAudioEl){ try{ candidateAudioEl.pause(); }catch(e){} candidateAudioEl=null; }
+  if(candidatePlayUrl){ URL.revokeObjectURL(candidatePlayUrl); candidatePlayUrl=null; }
+  candidatePlayingId=null;
+  updateCandidatePlayButtons();
+}
+async function playCandidate(id){
+  if(candidatePlayingId===id){ stopCandidatePlay(); return; }
+  const meta=candidates.get(id); if(!meta) return;
+  stopCandidatePlay();
+  if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  let r=null;
+  try{ r=await readStoredBlob("audioBlobs","key","candidate:"+id,meta.name); }
+  catch(e){ r=null; }
+  if(!r){ toast("この候補音声の保存データが壊れています。取り込み直してください",8000); return; }
+  candidatePlayUrl=URL.createObjectURL(r.blob);
+  candidateAudioEl=new Audio(candidatePlayUrl);
+  candidatePlayingId=id;
+  candidateAudioEl.addEventListener("ended",stopCandidatePlay);
+  candidateAudioEl.addEventListener("error",()=>{
+    toast("この候補音声を再生できませんでした",6000); stopCandidatePlay();
+  });
+  updateCandidatePlayButtons();
+  candidateAudioEl.play().catch(()=>{ toast("再生できませんでした",6000); stopCandidatePlay(); });
+}
+const stripExt=name=>String(name||"").replace(/\.[^.]+$/,"");
+const extOf=name=>{ const m=/\.[^.]+$/.exec(String(name||"")); return m?m[0]:".mp3"; };
+/* 候補を1本保存する。fileLike は File か {name,type,size,arrayBuffer} */
+async function createCandidate(fileLike,label){
+  const id=(window.crypto&&crypto.randomUUID?crypto.randomUUID()
+    :"c"+Date.now()+"-"+Math.random().toString(36).slice(2));
+  const key="candidate:"+id;
+  await storeBlobRecord("audioBlobs","key",key,fileLike,()=>{
+    toast("接続が切れたため自動で再試行しています…："+fileLike.name,8000);
+  });
+  const meta={ key:key, id:id, candidate:true,
+    label:(label||stripExt(fileLike.name)||"候補音声").slice(0,80),
+    name:fileLike.name, size:fileLike.size, created:Date.now(), format:"arraybuffer" };
+  await idbPut("audioMeta",meta);
+  candidates.set(id,meta);
+  return meta;
+}
+/* 候補としてまとめて取り込む。同じファイル名・同じサイズのものは
+   二重に溜まらないようスキップする。結果は呼び出し側で案内する */
+async function importCandidateFiles(files){
+  requestPersist();
+  let added=0, skipped=0; const errs=[];
+  for(const f of files){
+    if(!isAudioFile(f)||!f.size){ skipped++; continue; }
+    if([...candidates.values()].some(c=>c.name===f.name&&c.size===f.size)){ skipped++; continue; }
+    try{ await createCandidate(f); added++; }
+    catch(e){ errs.push(f.name+"："+errText(e)); }
+  }
+  return {added:added,skipped:skipped,errs:errs};
+}
+async function copyCandidateToSlot(id,key){
+  const meta=candidates.get(id); if(!meta||!key) return;
+  let r=null;
+  try{ r=await readStoredBlob("audioBlobs","key","candidate:"+id,meta.name); }
+  catch(e){ r=null; }
+  if(!r){ toast("この候補音声の保存データが壊れているためセットできません",8000); return; }
+  const blob=r.blob;
+  await storeAudio(key,{
+    name:meta.label+extOf(meta.name), type:blob.type, size:blob.size,
+    arrayBuffer:()=>blob.arrayBuffer()
+  },{sourceCandidateId:id});
+  stopCandidatePlay();
+  closeCandidatePicker();
+  renderTapPanel();
+  toast("「"+meta.label+"」を"+audioKeyLabel(key)+"にセットしました",5000);
+}
+/* セット済み音声を候補へコピーして取っておく (差し替える前の退避にも) */
+async function copySlotToCandidate(key){
+  const meta=audios.get(key); if(!meta) return;
+  const label=stripExt(meta.name)||audioKeyLabel(key);
+  if([...candidates.values()].some(c=>c.label===label&&c.size===meta.size)){
+    toast("同じ名前・サイズの候補がすでにあります（「"+label+"」）",5000); return;
+  }
+  let r=null;
+  try{ r=await readStoredBlob("audioBlobs","key",key,meta.name); }
+  catch(e){ r=null; }
+  if(!r){ toast("この音声の保存データが壊れているため候補へ保存できません",8000); return; }
+  const blob=r.blob;
+  try{
+    await createCandidate({ name:meta.name, type:blob.type, size:blob.size,
+      arrayBuffer:()=>blob.arrayBuffer() },label);
+  }catch(e){ toast("候補へ保存できませんでした："+errText(e),8000); return; }
+  renderTapPanel();
+  toast("候補音声に保存しました（「"+label+"」。下の候補一覧で名前を変えられます）",6000);
+}
+function candidateSubText(c){
+  const used=candidateUsedIn(c.id);
+  return c.name+"・"+fmtSize(c.size)+(used.length?"／使用中: "+used.join("、"):"");
+}
+/* 管理一覧 (名前の変更・試聴・削除)。検索で絞り込める */
+function candidateManageListHTML(){
+  const all=candidateList();
+  if(!all.length)
+    return `<div class="emptyBox">まだ候補音声がありません。<br>「候補音声を取り込む」から、使うかもしれない音声を選んでください。ファイル名がそのまま名前になり、後から変えられます。</div>`;
+  const list=all.filter(c=>candidateMatches(c,candidateSearchQuery));
+  if(!list.length) return `<p class="note">検索に合う候補がありません（全${all.length}本）。</p>`;
+  return list.map(c=>`<div class="candRow" data-cand-id="${c.id}">
+    <div class="candMain">
+      <input class="textIn" data-cand-label="${c.id}" maxlength="80" value="${esc(c.label)}" aria-label="候補音声の名前">
+      <div class="candSub">${esc(candidateSubText(c))}</div>
+    </div>
+    <button class="smallBtn" type="button" data-cand-play="${c.id}">${c.id===candidatePlayingId?"停止":"試聴"}</button>
+    <button class="smallBtn" type="button" data-cand-del="${c.id}">削除</button>
+  </div>`).join("");
+}
+function bindCandidateManageList(root){
+  root.querySelectorAll("[data-cand-label]").forEach(inp=>{
+    inp.addEventListener("change",async()=>{
+      const meta=candidates.get(inp.dataset.candLabel); if(!meta) return;
+      const v=inp.value.trim();
+      if(!v){ inp.value=meta.label; return; }
+      meta.label=v.slice(0,80); inp.value=meta.label;
+      try{ await idbPut("audioMeta",meta); toast("候補の名前を「"+meta.label+"」にしました"); }
+      catch(e){ toast("名前を保存できませんでした："+errText(e),8000); }
+    });
+  });
+  root.querySelectorAll("[data-cand-play]").forEach(b=>
+    b.addEventListener("click",()=>playCandidate(b.dataset.candPlay)));
+  root.querySelectorAll("[data-cand-del]").forEach(b=>{
+    let armed=false, timer=null;
+    b.addEventListener("click",async()=>{
+      const id=b.dataset.candDel, meta=candidates.get(id); if(!meta) return;
+      if(!armed){
+        armed=true; b.textContent="本当に削除（もう一度）";
+        b.classList.add("danger");
+        timer=setTimeout(()=>{ armed=false; b.textContent="削除"; b.classList.remove("danger"); },5000);
+        return;
+      }
+      clearTimeout(timer);
+      if(candidatePlayingId===id) stopCandidatePlay();
+      try{
+        await idbDel("audioMeta","candidate:"+id);
+        await idbDel("audioBlobs","candidate:"+id);
+      }catch(e){ toast("削除できませんでした："+errText(e),8000); return; }
+      candidates.delete(id);
+      renderTapPanel();
+      toast("候補「"+meta.label+"」を削除しました（セット済みの音声は残ります）",5000);
+    });
+  });
+}
+/* セリフ枠の「候補から選ぶ」シート */
+function candidatePickListHTML(){
+  const all=candidateList();
+  if(!all.length)
+    return `<div class="emptyBox">まだ候補音声がありません。<br>上の「候補音声を取り込む」から、使うかもしれない音声を選んでください。</div>`;
+  const q=$("#candidatePickSearch").value.trim();
+  const list=all.filter(c=>candidateMatches(c,q));
+  if(!list.length) return `<p class="note">検索に合う候補がありません（全${all.length}本）。</p>`;
+  const curMeta=candidatePickKey?audios.get(candidatePickKey):null;
+  return list.map(c=>{
+    const isSet=!!(curMeta&&curMeta.sourceCandidateId===c.id);
+    return `<div class="candRow">
+    <div class="candMain">
+      <div class="candLabel">${esc(c.label)}</div>
+      <div class="candSub">${esc(candidateSubText(c))}</div>
+    </div>
+    <button class="smallBtn" type="button" data-cand-pick-play="${c.id}">${c.id===candidatePlayingId?"停止":"試聴"}</button>
+    <button class="smallBtn${isSet?"":" assignBtn"}" type="button" data-cand-set="${c.id}" ${isSet?"disabled":""}>${isSet?"セット済み":"セット"}</button>
+  </div>`;}).join("");
+}
+function renderCandidatePickList(){
+  const box=$("#candidatePickList"); if(!box) return;
+  box.innerHTML=candidatePickListHTML();
+  box.querySelectorAll("[data-cand-pick-play]").forEach(b=>
+    b.addEventListener("click",()=>playCandidate(b.dataset.candPickPlay)));
+  box.querySelectorAll("[data-cand-set]").forEach(b=>
+    b.addEventListener("click",async()=>{
+      b.disabled=true;
+      try{ await copyCandidateToSlot(b.dataset.candSet,candidatePickKey); }
+      catch(e){ toast("セットできませんでした："+errText(e),8000); b.disabled=false; }
+    }));
+}
+function openCandidatePicker(key){
+  candidatePickKey=key;
+  $("#candidateTarget").textContent="セット先: "+audioKeyLabel(key);
+  $("#candidatePickSearch").value="";
+  renderCandidatePickList();
+  $("#candidateOverlay").hidden=false;
+  $("#candidateSheet").scrollTop=0;
+}
+function closeCandidatePicker(){
+  stopCandidatePlay();
+  $("#candidateOverlay").hidden=true;
+  candidatePickKey=null;
 }
 function renderTapPanel(){
   const p=$("#panel-tap");
@@ -2699,6 +3037,13 @@ function renderTapPanel(){
     <div class="chips">${ZONES.map(z=>`<button class="chip" type="button" data-zone="${z.id}" aria-pressed="${lineZoneSel===z.id}">${esc(zoneLabel(z.id))}</button>`).join("")}</div>
     <div class="chips">${STAGES.map((s,i)=>`<button class="chip" type="button" data-stage="${i}" aria-pressed="${lineStageSel===i}">興奮${s.range}</button>`).join("")}</div>
     <div id="lineSlots"></div>
+    <h3>カウントダウン終了後のタップセリフ</h3>
+    <p class="note">カウントダウンが終わった後、その場面にいる間（ピンクと♥の演出が残っている間）にタップしたときのセリフです。部位ごとに3パターンまで設定でき、タップのたびに空欄でないものからランダムに1つ喋ります。全部空欄の部位は通常のタップセリフになります。興奮段階では分けません。部位は上のボタンで切り替えます（今は「${esc(zoneLabel(lineZoneSel))}」）。</p>
+    <div id="tapAfterSlots">
+    ${(((S.tapAfterLines||{})[lineZoneSel])||["","",""]).map((t,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
+      <textarea class="textIn" rows="2" maxlength="120" data-tap-after="${i}" aria-label="${esc(zoneLabel(lineZoneSel))}・カウントダウン終了後のタップセリフ${i+1}" placeholder="カウントダウン終了後にタップしたときのセリフ${i+1}">${esc(t)}</textarea></div>
+      ${audioRowHTML(`tapAfter:${lineZoneSel}:${i}`)}`).join("")}
+    </div>
     <details class="slotGroup"${talkGroupOpen?" open":""}>
       <summary>話しかける選択肢<span class="chev">▾</span></summary>
       <p class="note">メニューの「話しかける」で出る選択肢と、その返事です。文言パックでも一括で変更できます。</p>
@@ -2710,24 +3055,34 @@ function renderTapPanel(){
       `).join("")}
     </details>
     <h3>場面遷移のセリフ</h3>
-    <p class="note">「行動」ボタンやカウントダウンで場面が変わるときに表示されるセリフです。方向と興奮段階ごとに設定でき、空欄の段階は近い段階で代用します。全部空欄の方向では表示されません。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。カウントダウン経由の遷移では、数字の読み上げが終わってから再生されます（下の「カウントダウン後のセリフ」がある場合はそちらが優先され、こちらは再生されません）。</p>
+    <p class="note">「行動」ボタンやカウントダウンで場面が変わるときに表示されるセリフです。方向と興奮段階ごとに設定でき、空欄の段階は近い段階で代用します。全部空欄の方向では表示されません。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。カウントダウン経由の遷移では、数字の読み上げが終わってから再生されます（その遷移先用の「カウントダウン後のセリフ」がある場合はそちらが優先され、こちらは再生されません）。</p>
     ${transLineGroups}
     <h3>カウントダウンの音声</h3>
     <p class="note">カウントダウンの数字（10〜0）ごとに音声ファイルを付けられます。付けた数字はその音声で、付けていない数字は端末の読み上げで数えます。数字の音声が表示時間より長くても、鳴り終わるまで次の数字へ進みません。</p>
     ${cdRows}
-    <h3>カウントダウン後のセリフ</h3>
-    <p class="note">カウントダウンの「0」の後に、続けて喋るセリフです（最大3つ）。1つ目が終わったら2つ目、3つ目と順に吹き出しに表示され、音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。空欄の枠は飛ばします。ここにセリフがある場合は、場面遷移のセリフ音声よりこちらが優先されます。</p>
-    ${(S.countdownAfterLines||["","",""]).map((t,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
-      <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${i}" aria-label="カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
-      ${audioRowHTML(`countdownAfter:${i}`)}`).join("")}
+    <h3>カウントダウン後のセリフ（遷移先ごとに2つ）</h3>
+    <p class="note">カウントダウンの「0」の後に、続けて喋るセリフです。カウントダウンで選んだ遷移先ごとに2枠ずつあり、その場面用の1つ目が終わったら2つ目と順に吹き出しに表示されます。音声ファイルを付けるとその音声を、付けなければ端末の読み上げで読みます。空欄の枠は飛ばします。その遷移先用にセリフがある場合は、場面遷移のセリフ音声よりこちらが優先されます。</p>
+    ${CD_DESTS.map(dest=>`<h4 class="cdSceneHead">${esc(sceneLabel(dest))}用</h4>
+      ${(((S.countdownAfterLines||{})[dest])||["",""]).map((t,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
+        <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${dest}:${i}" aria-label="${esc(sceneLabel(dest))}用・カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
+        ${audioRowHTML(`countdownAfter:${dest}:${i}`)}`).join("")}`).join("")}
+    <h3>候補音声（${candidates.size}本）</h3>
+    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。名前は一覧で直接変えられます。</p>
+    <div class="field">
+      <input class="textIn" id="candidateSearch" type="search" value="${esc(candidateSearchQuery)}" placeholder="候補の名前で検索" aria-label="候補音声を名前で検索">
+    </div>
+    <div class="btnRow">
+      <label class="btn fileLabel" for="candidateInput" tabindex="0" role="button">候補音声を取り込む</label>
+    </div>
+    <div id="candidateManageList">${candidateManageListHTML()}</div>
     <h3>音声ファイルの一括取り込み・削除</h3>
-    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper3 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-1.mp3</b>（countdown-after-番号1〜3）の形にしてください（mp3 / m4a / wav）。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
+    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper3 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
       <button class="btn danger" id="audioBulkDelete" type="button" ${audios.size?"":"disabled"}>音声ファイルをすべて削除（${audios.size}本）</button>
     </div>
-    <p class="note">取り込み済み音声: ${audios.size}本（端末内のみに保存）。一括削除してもセリフ文は消えません。</p>`;
+    <p class="note">取り込み済み音声: ${audios.size}本（端末内のみに保存）。一括削除してもセリフ文と候補音声（${candidates.size}本）は消えません。</p>`;
   p.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{ lineKindSel=b.dataset.kind; renderTapPanel(); }));
   p.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",()=>{ lineZoneSel=b.dataset.zone; renderTapPanel(); }));
   p.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{ lineStageSel=Number(b.dataset.stage); renderTapPanel(); }));
@@ -2741,12 +3096,18 @@ function renderTapPanel(){
   p.querySelectorAll("#lineSlots textarea").forEach(t=>{
     t.addEventListener("input",()=>{ S.lines[lineKindSel][lineZoneSel][lineStageSel][Number(t.dataset.slot)]=t.value; saveSettings(); });
   });
+  p.querySelectorAll("[data-tap-after]").forEach(t=>t.addEventListener("input",()=>{
+    if(!S.tapAfterLines[lineZoneSel]) S.tapAfterLines[lineZoneSel]=["","",""];
+    S.tapAfterLines[lineZoneSel][Number(t.dataset.tapAfter)]=t.value; saveSettings();
+  }));
   p.querySelectorAll("[data-trans-line]").forEach(t=>t.addEventListener("input",()=>{
     const [id,st]=t.dataset.transLine.split(":");
     S.transitionLines[id][Number(st)]=t.value; saveSettings();
   }));
   p.querySelectorAll("[data-cd-after]").forEach(t=>t.addEventListener("input",()=>{
-    S.countdownAfterLines[Number(t.dataset.cdAfter)]=t.value; saveSettings();
+    const [dest,i]=t.dataset.cdAfter.split(":");
+    if(!S.countdownAfterLines[dest]) S.countdownAfterLines[dest]=["",""];
+    S.countdownAfterLines[dest][Number(i)]=t.value; saveSettings();
   }));
   p.querySelectorAll("[data-audio-attach-key]").forEach(b=>b.addEventListener("click",()=>{
     pendingAudioKey=b.dataset.audioAttachKey;
@@ -2764,6 +3125,20 @@ function renderTapPanel(){
     audios.delete(key); brokenAudios.delete(key); invalidateCdAudio(key);
     renderTapPanel(); toast("音声を外しました");
   }));
+  p.querySelectorAll("[data-audio-cand-key]").forEach(b=>b.addEventListener("click",()=>{
+    openCandidatePicker(b.dataset.audioCandKey);
+  }));
+  p.querySelectorAll("[data-audio-save-cand-key]").forEach(b=>b.addEventListener("click",()=>{
+    copySlotToCandidate(b.dataset.audioSaveCandKey);
+  }));
+  const candSearch=$("#candidateSearch");
+  if(candSearch) candSearch.addEventListener("input",()=>{
+    candidateSearchQuery=candSearch.value;
+    const box=$("#candidateManageList");
+    box.innerHTML=candidateManageListHTML();
+    bindCandidateManageList(box);
+  });
+  bindCandidateManageList(p);
   p.querySelectorAll("[data-talk-label]").forEach(inp=>inp.addEventListener("input",()=>{
     S.talkChoices[Number(inp.dataset.talkLabel)].label=inp.value; saveSettings();
   }));
@@ -2784,14 +3159,19 @@ function renderTapPanel(){
     clearTimeout(bulkDelTimer);
     const n=audios.size;
     try{
-      await idbClear("audioMeta"); await idbClear("audioBlobs");
+      /* 候補音声は同じストアに candidate: キーで入っているので、
+         セット済み音声のキーだけを消して候補は残す */
+      for(const key of [...audios.keys()]){
+        await idbDel("audioMeta",key);
+        await idbDel("audioBlobs",key);
+      }
     }catch(err){ toast("音声を削除できませんでした："+errText(err),8000); renderTapPanel(); return; }
     audios.clear(); brokenAudios.clear();
     stopCountdownAudio();
     for(const url of cdAudioCache.values()) if(url) URL.revokeObjectURL(url);
     cdAudioCache.clear();
     renderTapPanel();
-    toast(`音声ファイル${n}本をすべて削除しました（セリフ文は残っています）`,5000);
+    toast(`音声ファイル${n}本をすべて削除しました（セリフ文と候補音声は残っています）`,5000);
   });
   p.scrollTop=panelScroll; // 描き直しでスクロール位置が飛ばないようにする
 }
@@ -3250,7 +3630,7 @@ function isAudioFile(file){
   const ext=(file.name.split(".").pop()||"").toLowerCase();
   return AUDIO_EXTS.indexOf(ext)>=0;
 }
-async function storeAudio(key,file){
+async function storeAudio(key,file,extraMeta){
   requestPersist();
   let lastErr=null, saved=false;
   for(let attempt=0; attempt<3 && !saved; attempt++){
@@ -3258,7 +3638,7 @@ async function storeAudio(key,file){
       await storeBlobRecord("audioBlobs","key",key,file,()=>{
         toast("接続が切れたため自動で再試行しています…："+file.name,8000);
       });
-      const meta={key,name:file.name,size:file.size,format:"arraybuffer"};
+      const meta=Object.assign({key,name:file.name,size:file.size,format:"arraybuffer"},extraMeta||{});
       await idbPut("audioMeta",meta);
       audios.set(key,meta);
       saved=true;
@@ -3274,39 +3654,65 @@ async function storeAudio(key,file){
 }
 async function importAudioBulk(files){
   /* ファイル名の規則:
-     tap-headFace-0-1.mp3          タップ／インクのセリフ (種類-反応-段階-番号)
-     transition-full-upper-0.mp3   場面遷移のセリフ (transition-移動元-移動先-段階)
-     countdown-10.mp3              カウントダウン (countdown-数字0〜10)
-     countdown-after-1.mp3         カウントダウン後のセリフ (countdown-after-番号1〜3) */
+     tap-headFace-0-1.mp3              タップ／インクのセリフ (種類-反応-段階-番号)
+     transition-full-upper-0.mp3       場面遷移のセリフ (transition-移動元-移動先-段階)
+     countdown-10.mp3                  カウントダウン (countdown-数字0〜10)
+     countdown-after-upper11-1.mp3     カウントダウン後のセリフ
+                                       (countdown-after-遷移先の場面記号-番号1〜2。
+                                        upper111 / upper112 の書き方も受ける)
+     countdown-after-1.mp3             旧形式 (最初の遷移先の番号1〜2として扱う)
+     tap-after-headFace-1.mp3          カウントダウン終了後のタップセリフ
+                                       (tap-after-反応-番号1〜3)
+     規則に合わない音声は捨てずに候補音声へ保存する */
   const sceneAlt="(upper11|upper12|upper1|upper2|upper3|full|upper|lower|scene3|scene4)";
-  const reCdAfter=/countdown[-_]after[-_]([1-3])(?![0-9])/i;
+  const reCdAfterScene=/countdown[-_]after[-_](upper111|upper112|upper11|upper12)[-_]([1-2])(?![0-9])/i;
+  const reCdAfter=/countdown[-_]after[-_]([1-2])(?![0-9])/i;
   const reCd=/countdown[-_](10|[0-9])(?![0-9])/i;
   const reTrans=new RegExp("transition[-_]"+sceneAlt+"[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
+  const reTapAfter=/tap[-_]after[-_](headFace|arm|chest|belly|legs|other)[-_]([1-3])(?![0-9])/i;
   const re=/(tap|ink)[-_](headFace|arm|chest|belly|legs|other)[-_]([0-2])[-_]([1-3])/i;
-  let ok=0, ng=0; const errs=[];
+  const cdDestOf=sym=>({upper111:"upper11",upper112:"upper12"}[sym]||sym);
+  let ok=0, ng=0; const errs=[]; const unmatched=[];
   for(const f of files){
     if(!isAudioFile(f)){ ng++; continue; }
     let key=null, m;
-    if((m=f.name.match(reCdAfter))){
-      key=`countdownAfter:${Number(m[1])-1}`;
+    if((m=f.name.match(reCdAfterScene))){
+      const dest=cdDestOf(m[1].toLowerCase());
+      if(CD_DESTS.includes(dest)) key=`countdownAfter:${dest}:${Number(m[2])-1}`;
+    }else if((m=f.name.match(reCdAfter))){
+      if(CD_DESTS.length) key=`countdownAfter:${CD_DESTS[0]}:${Number(m[1])-1}`;
     }else if((m=f.name.match(reCd))){
       key=`countdown:${Number(m[1])}`;
     }else if((m=f.name.match(reTrans))){
       const id=m[1].toLowerCase()+"-"+m[2].toLowerCase();
       if(TRANSITIONS.some(t=>t.id===id)) key=`transition:${id}:${m[3]}`;
+    }else if((m=f.name.match(reTapAfter))){
+      const zone=ZONES.find(z=>z.id.toLowerCase()===m[1].toLowerCase()).id;
+      key=`tapAfter:${zone}:${Number(m[2])-1}`;
     }else if((m=f.name.match(re))){
       const zone=ZONES.find(z=>z.id.toLowerCase()===m[2].toLowerCase()).id;
       key=`${m[1].toLowerCase()}:${zone}:${m[3]}:${Number(m[4])-1}`;
     }
-    if(!key){ ng++; continue; }
+    if(!key){ unmatched.push(f); continue; }
     try{
       await storeAudio(key,f);
       ok++;
     }catch(e){ errs.push(f.name+"："+errText(e)); }
   }
+  /* 規則に合わなかった音声は候補音声として取っておく (後から名前で探してセットできる) */
+  let candAdded=0, candSkipped=0;
+  if(unmatched.length){
+    const r=await importCandidateFiles(unmatched);
+    candAdded=r.added; candSkipped=r.skipped;
+    for(const e of r.errs) errs.push(e);
+  }
   if(settingsTab==="tap"&&!$("#settings").hidden) renderTapPanel();
-  toast(ok+"本を紐付けました"+(ng?`（名前が合わない ${ng}本はスキップ）`:"")+(errs.length?"／失敗："+errs.join(" ／ "):""),
-        errs.length?12000:2600);
+  toast(ok+"本を紐付けました"
+    +(candAdded?`／名前が合わない ${candAdded}本は候補音声に保存しました`:"")
+    +(candSkipped?`（候補と重複等で ${candSkipped}本スキップ）`:"")
+    +(ng?`（音声でない ${ng}本はスキップ）`:"")
+    +(errs.length?"／失敗："+errs.join(" ／ "):""),
+        errs.length||candAdded?9000:2600);
 }
 
 /* ---------- バックアップ ---------- */
@@ -3320,6 +3726,7 @@ function exportBackup(){
       commentIntervals:S.commentIntervals, reactionEnabled:S.reactionEnabled,
       reactionLoop:S.reactionLoop, inkMode:S.inkMode, inkOpacity:S.inkOpacity, inkSize:S.inkSize },
     lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
+    tapAfterLines:S.tapAfterLines,
     comments:S.comments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
@@ -3345,6 +3752,7 @@ async function importBackup(file){
     if(data.lines&&data.lines.tap&&data.lines.ink) S.lines=data.lines;
     if(data.transitionLines) S.transitionLines=cleanTransitionLines(data.transitionLines)||S.transitionLines;
     if(data.countdownAfterLines) S.countdownAfterLines=cleanCountdownAfterLines(data.countdownAfterLines)||S.countdownAfterLines;
+    if(data.tapAfterLines) S.tapAfterLines=cleanTapAfterLines(data.tapAfterLines)||S.tapAfterLines;
     if(Array.isArray(data.comments)&&data.comments.length===4) S.comments=data.comments;
     if(data.sceneNames) S.sceneNames=cleanNameMap(data.sceneNames,SCENES);
     if(data.partNames) S.partNames=cleanNameMap(data.partNames,PARTS);
@@ -3385,6 +3793,7 @@ function exportTextPack(){
     sceneNames:Object.fromEntries(SCENES.map(sc=>[sc.id,sceneLabel(sc.id)])),
     partNames:Object.fromEntries(PARTS.map(pt=>[pt.id,partLabel(pt.id)])),
     lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
+    tapAfterLines:S.tapAfterLines,
     comments:S.comments,
     talkChoices:S.talkChoices, miscLines:S.miscLines
   };
@@ -3427,7 +3836,11 @@ function validateTextPack(data){
   }
   if(data.countdownAfterLines!==undefined){
     out.countdownAfterLines=cleanCountdownAfterLines(data.countdownAfterLines);
-    if(!out.countdownAfterLines) throw new Error("カウントダウン後のセリフ (countdownAfterLines) の形が違います（文字列3つ分の配列が必要です）");
+    if(!out.countdownAfterLines) throw new Error("カウントダウン後のセリフ (countdownAfterLines) の形が違います（遷移先場面ごとに文字列2つ分が必要です。旧形式の配列3つも受け付けます）");
+  }
+  if(data.tapAfterLines!==undefined){
+    out.tapAfterLines=cleanTapAfterLines(data.tapAfterLines);
+    if(!out.tapAfterLines) throw new Error("カウントダウン終了後のタップセリフ (tapAfterLines) の形が違います（反応6種ごとに文字列3つ分が必要です）");
   }
   if(data.comments!==undefined){
     out.comments=cleanComments(data.comments);
@@ -3453,6 +3866,7 @@ async function importTextPack(file){
     if(pack.lines) S.lines=pack.lines;
     if(pack.transitionLines) S.transitionLines=pack.transitionLines;
     if(pack.countdownAfterLines) S.countdownAfterLines=pack.countdownAfterLines;
+    if(pack.tapAfterLines) S.tapAfterLines=pack.tapAfterLines;
     if(pack.comments) S.comments=pack.comments;
     if(pack.talkChoices) S.talkChoices=pack.talkChoices;
     if(pack.miscLines) S.miscLines=pack.miscLines;
@@ -3476,6 +3890,7 @@ function resetTexts(){
   S.lines={ tap:clone(DEFAULT_TAP_LINES), ink:clone(DEFAULT_INK_LINES) };
   S.transitionLines=clone(DEFAULT_TRANSITION_LINES);
   S.countdownAfterLines=clone(DEFAULT_COUNTDOWN_AFTER_LINES);
+  S.tapAfterLines=clone(DEFAULT_TAP_AFTER_LINES);
   S.comments=clone(DEFAULT_COMMENTS);
   saveSettings(true);
   updateGauges(); updateSceneUI(); if(guideVisible) renderGuide();
@@ -3652,6 +4067,25 @@ $("#audioBulkInput").addEventListener("change",async e=>{
   catch(err){ toast("音声を取り込めませんでした："+errText(err),8000); }
   e.target.value="";
 });
+$("#candidateInput").addEventListener("change",async e=>{
+  const files=[...e.target.files];
+  e.target.value="";
+  if(!files.length){ toast("音声が選択されませんでした。もう一度選んでください",7000); return; }
+  try{
+    const r=await importCandidateFiles(files);
+    if(settingsTab==="tap"&&!$("#settings").hidden) renderTapPanel();
+    if(!$("#candidateOverlay").hidden) renderCandidatePickList();
+    toast("候補音声を"+r.added+"本取り込みました"
+      +(r.skipped?`（重複・音声でない ${r.skipped}本はスキップ）`:"")
+      +(r.errs.length?"／失敗："+r.errs.join(" ／ "):""),
+      r.errs.length?12000:5000);
+  }catch(err){ toast("候補音声を取り込めませんでした："+errText(err),8000); }
+});
+$("#candidateClose").addEventListener("click",closeCandidatePicker);
+$("#candidateOverlay").addEventListener("click",e=>{
+  if(e.target.id==="candidateOverlay") closeCandidatePicker();
+});
+$("#candidatePickSearch").addEventListener("input",renderCandidatePickList);
 $("#backupInput").addEventListener("change",async e=>{
   const f=e.target.files[0];
   if(f) await importBackup(f);
@@ -3673,6 +4107,7 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape") return;
   if(!$("#player").hidden) closePlayer();
+  else if(!$("#candidateOverlay").hidden) closeCandidatePicker();
   else if(!$("#assignOverlay").hidden) closeAssign();
   else if(!$("#settings").hidden) closeSettings();
   else if(uiHidden) setUiHidden(false);
@@ -3715,6 +4150,46 @@ async function validateLegacyRecords(){
   }
 }
 
+
+/* audioMeta の中身を、セット済み音声と候補音声に振り分ける */
+function splitAudioMetas(ametas){
+  audios.clear(); candidates.clear();
+  for(const m of (ametas||[])){
+    if(m.candidate||String(m.key).startsWith("candidate:")){
+      m.id=m.id||String(m.key).slice("candidate:".length);
+      if(!m.label) m.label=stripExt(m.name)||"候補音声";
+      candidates.set(m.id,m);
+    }else audios.set(m.key,m);
+  }
+}
+/* 旧形式のカウントダウン後音声 ("countdownAfter:0"〜"2") を移す。
+   最初の2本は最初の遷移先 (待機1-1-1) の枠へ、3本目と、移し先に
+   すでに音声がある分は候補音声へ退避して、失われないようにする */
+async function migrateLegacyCountdownAfterAudio(){
+  for(let i=0;i<3;i++){
+    const legacy="countdownAfter:"+i;
+    const meta=audios.get(legacy);
+    if(!meta) continue;
+    let target=(i<2&&CD_DESTS.length)?`countdownAfter:${CD_DESTS[0]}:${i}`:null;
+    if(target&&audios.has(target)) target=null;
+    let r=null;
+    try{ r=await readStoredBlob("audioBlobs","key",legacy,meta.name); }
+    catch(e){ r=null; }
+    if(!r) continue; // 壊れている分はそのまま残し、再取り込み案内に任せる
+    const blob=r.blob;
+    const fileLike={ name:meta.name, type:blob.type, size:blob.size,
+      arrayBuffer:()=>blob.arrayBuffer() };
+    try{
+      if(target) await storeAudio(target,fileLike);
+      else if(![...candidates.values()].some(c=>c.name===meta.name&&c.size===meta.size))
+        await createCandidate(fileLike,stripExt(meta.name)||"カウントダウン後のセリフ"+(i+1));
+      await idbDel("audioMeta",legacy);
+      await idbDel("audioBlobs",legacy);
+      audios.delete(legacy); brokenAudios.delete(legacy);
+    }catch(e){ /* 移せなかった分は旧キーのまま残し、次回起動で再試行する */ }
+  }
+}
+
 /* しばらく放置して戻ってきたときに接続を開き直し、保存内容を読み直す。
    接続が切れていただけなら動画はここで復活し、本当に消えていた場合も
    一覧・表示を実態に合わせて案内する。 */
@@ -3729,13 +4204,15 @@ async function refreshFromDB(force){
     const [vmetas,ametas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta")]);
     const vIds=new Set((vmetas||[]).map(m=>m.id));
     const aKeys=new Set((ametas||[]).map(m=>m.key));
-    const changed = vIds.size!==videos.size || aKeys.size!==audios.size ||
-      [...vIds].some(id=>!videos.has(id)) || [...aKeys].some(k=>!audios.has(k));
+    const curAKeys=new Set([...audios.keys(),
+      ...[...candidates.values()].map(m=>m.key)]);
+    const changed = vIds.size!==videos.size || aKeys.size!==curAKeys.size ||
+      [...vIds].some(id=>!videos.has(id)) || [...aKeys].some(k=>!curAKeys.has(k));
     if(changed){
-      const prevVideos=videos.size, prevAudios=audios.size;
+      const prevVideos=videos.size, prevAudios=audios.size+candidates.size;
       const hadCurrent=currentVideoId;
       videos.clear(); (vmetas||[]).forEach(m=>videos.set(m.id,m));
-      audios.clear(); (ametas||[]).forEach(m=>audios.set(m.key,m));
+      splitAudioMetas(ametas);
       for(const id of [...urlCache.keys()]){
         if(!videos.has(id)){ URL.revokeObjectURL(urlCache.get(id)); urlCache.delete(id); }
       }
@@ -3745,7 +4222,7 @@ async function refreshFromDB(force){
       const editing=ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT");
       if(!editing && !$("#settings").hidden && (settingsTab==="video"||settingsTab==="tap")) selectTab(settingsTab);
       if(!hadCurrent || !videos.has(hadCurrent) || currentMode==="none") playIdle(true);
-      if(videos.size<prevVideos || audios.size<prevAudios){
+      if(videos.size<prevVideos || audios.size+candidates.size<prevAudios){
         toast("端末内ストレージから一部の動画・音声が見つかりませんでした。ブラウザに消された可能性があります。動画ライブラリから取り込み直してください",12000);
       }else if(videos.size>prevVideos){
         toast("端末内の動画を再接続して読み直しました（"+videos.size+"本）",6000);
@@ -3770,7 +4247,8 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
   try{
     const [vmetas,ametas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta")]);
     (vmetas||[]).forEach(m=>videos.set(m.id,m));
-    (ametas||[]).forEach(m=>audios.set(m.key,m));
+    splitAudioMetas(ametas);
+    await migrateLegacyCountdownAfterAudio();
     dbLoaded=true;
   }catch(e){ toast("端末内ストレージを開けませんでした："+errText(e)+"（プライベートブラウズでは保存できません）。画面に戻るか再読み込みすると自動で再接続を試みます",12000); }
   lastDbCheck=Date.now();
