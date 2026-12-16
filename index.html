@@ -1062,7 +1062,9 @@ async function noteFormat(kind,id,format){
 /* ---------- パーツ判定 (場面ごと) ---------- */
 /* 行ごとに「中央の範囲とパーツ／左右のパーツ」を持つ。
    ルート場面は頭が上部・足が最下部にある縦長画像の比率に合わせている。
-   待機3・待機4・待機1-1以降は、ひとまずルートと同じ8パーツ判定を使う。 */
+   待機1-1は上2/3がパーツ1・下1/3が胸、待機1-1-1と待機1-1-2は
+   画面全体がパーツ1。待機1-2・待機1-3・待機3・待機4は
+   ひとまずルートと同じ8パーツ判定を使う。 */
 const FULL_ROWS = [
   {to:.19, l:.30, r:.70, c:"headFace", s:"other"},
   {to:.27, l:.36, r:.64, c:"chest",    s:"arm"},
@@ -1085,8 +1087,15 @@ const LOWER_ROWS = [
   {to:.58, l:.20, r:.80, c:"thigh",    s:"other"},
   {to:1.01,l:.22, r:.78, c:"shin",     s:"other"}
 ];
+const UPPER1_ROWS = [ // 待機1-1: 上2/3がパーツ1、下1/3が胸 (左右の区別なし)
+  {to:2/3, l:0, r:1, c:"headFace", s:"headFace"},
+  {to:1.01,l:0, r:1, c:"chest",    s:"chest"}
+];
+const ALL_HEAD_ROWS = [ // 待機1-1-1・待機1-1-2: 画面全体がパーツ1
+  {to:1.01,l:0, r:1, c:"headFace", s:"headFace"}
+];
 const SCENE_ROWS = { full:FULL_ROWS, upper:UPPER_ROWS, lower:LOWER_ROWS,
-  upper1:FULL_ROWS, upper11:FULL_ROWS, upper12:FULL_ROWS,
+  upper1:UPPER1_ROWS, upper11:ALL_HEAD_ROWS, upper12:ALL_HEAD_ROWS,
   upper2:FULL_ROWS, upper3:FULL_ROWS, scene3:FULL_ROWS, scene4:FULL_ROWS };
 const sceneRows = ()=>SCENE_ROWS[currentScene]||FULL_ROWS;
 function mediaDisplayRect(w,h){
@@ -1140,7 +1149,8 @@ function renderGuide(){
         const lab=document.createElement("span");
         lab.textContent=partLabel(col.part);
         if(col.rightCol){ lab.style.left="auto"; lab.style.right="6px"; }
-        if(col.part==="headFace"||col.part==="other"){ lab.style.top="auto"; lab.style.bottom="6px"; }
+        if(h>r.height*.4){ lab.style.top=(top<100?"104px":"6px"); } // 大きいエリアは上部に (左上のインク表示を避ける)
+        else if(col.part==="headFace"||col.part==="other"){ lab.style.top="auto"; lab.style.bottom="6px"; }
         d.appendChild(lab);
       }
       g.appendChild(d);
@@ -1861,45 +1871,115 @@ const CD_READING = {10:"じゅう",9:"きゅう",8:"はち",7:"なな",6:"ろく
 let countdownTimer=null;
 /* カウントダウン音声: 数字ごとに音声ファイル ("countdown:10" 等) を
    紐付けられ、あればそれを、なければ端末読み上げ。表示とずれないよう
-   開始前に11個ぶん先読みして object URL を保持する (小さいファイルのみ) */
-let cdAudio=null;
+   開始前に11個ぶん先読みして object URL を保持する (小さいファイルのみ)。
+   再生は使い回しの1要素で行う: iOS Safari はタップから数秒たつと
+   新しい Audio 要素の play() を自動再生制限で拒否するため、数字ごとに
+   要素を作ると後半 (5〜1) が鳴らなくなる。タップの瞬間に無音で
+   再生して解錠した要素なら、src を差し替えて最後まで再生できる。 */
+const cdAudioEl=new Audio();
+cdAudioEl.preload="auto";
+let cdAudioUnlocked=false;
+const CD_SILENT="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+function unlockCountdownAudio(){ // 必ずタップ処理の中で同期的に呼ぶ
+  if(cdAudioUnlocked||!S.voiceEnabled) return;
+  try{
+    cdAudioEl.muted=true;
+    cdAudioEl.src=CD_SILENT;
+    const pr=cdAudioEl.play();
+    if(pr&&pr.then) pr.then(()=>{
+      cdAudioUnlocked=true;
+      cdAudioEl.muted=false;
+      if(cdAudioEl.src===CD_SILENT) cdAudioEl.pause(); // 数字の再生が始まっていたら止めない
+    }).catch(()=>{ cdAudioEl.muted=false; });
+  }catch(e){ cdAudioEl.muted=false; }
+}
+let cdToken=0; // 数字が進んだ後の遅れた再生・読み上げを捨てるための世代番号
+function stopCountdownAudio(){
+  cdToken++;
+  try{ cdAudioEl.pause(); }catch(e){}
+}
 const cdAudioCache=new Map(); // 数字 -> object URL (音声なし・破損は null)
 function invalidateCdAudio(key){
   const m=/^countdown:(\d+)$/.exec(key||"");
   if(!m) return;
   const url=cdAudioCache.get(Number(m[1]));
+  if(url&&cdAudioEl.src===url) stopCountdownAudio();
   if(url) URL.revokeObjectURL(url);
   cdAudioCache.delete(Number(m[1]));
 }
+async function loadCountdownAudio(n){
+  if(cdAudioCache.has(n)) return cdAudioCache.get(n);
+  const key=`countdown:${n}`;
+  if(!audios.has(key)){ cdAudioCache.set(n,null); return null; }
+  let r=null, connErr=false;
+  try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
+  catch(e){ if(isConnError(e)) connErr=true; r=null; }
+  if(connErr) return null; // 接続切れはキャッシュせず、次回に読み直す
+  if(r){ noteFormat("audio",key,r.format);
+    const url=URL.createObjectURL(r.blob); cdAudioCache.set(n,url); return url; }
+  markBroken("audio",key);
+  toastBrokenOnce("audio",key,"カウントダウン音声の保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
+  cdAudioCache.set(n,null);
+  return null;
+}
 async function preloadCountdownAudio(){
-  await Promise.all(CD_STEPS.map(async s=>{
-    if(cdAudioCache.has(s.n)) return;
-    const key=`countdown:${s.n}`;
-    if(!audios.has(key)){ cdAudioCache.set(s.n,null); return; }
-    let r=null, connErr=false;
-    try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
-    catch(e){ if(isConnError(e)) connErr=true; r=null; }
-    if(connErr) return; // 接続切れはキャッシュせず、次回に読み直す
-    if(r){ noteFormat("audio",key,r.format); cdAudioCache.set(s.n,URL.createObjectURL(r.blob)); return; }
-    markBroken("audio",key);
-    toastBrokenOnce("audio",key,"カウントダウン音声の保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
-    cdAudioCache.set(s.n,null);
-  }));
+  await Promise.all(CD_STEPS.map(s=>loadCountdownAudio(s.n)));
+}
+function playCdUrl(url,n,token){
+  const fallback=()=>{ if(token===cdToken) tts(CD_READING[n]); };
+  cdAudioEl.onerror=fallback; // 壊れたファイル等で play() が拒否されない場合も読み上げへ
+  cdAudioEl.muted=false;
+  try{
+    if(cdAudioEl.src===url) cdAudioEl.currentTime=0; // 前の数字が残っていたら止めて頭から
+    else cdAudioEl.src=url;
+  }catch(e){ fallback(); return; }
+  const pr=cdAudioEl.play();
+  if(pr&&pr.catch) pr.catch(fallback);
 }
 function playCountdownDigit(n){
   if(!S.voiceEnabled) return;
-  if(cdAudio){ cdAudio.pause(); cdAudio=null; }
-  if("speechSynthesis" in window) speechSynthesis.cancel(); // 前の数字が残っていたら止めて合わせる
+  const token=++cdToken;
+  if("speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending))
+    speechSynthesis.cancel(); // 前の数字の読み上げが残っていたら止めて合わせる
   const url=cdAudioCache.get(n);
-  if(url){
-    cdAudio=new Audio(url);
-    cdAudio.play().catch(()=>tts(CD_READING[n]));
-    return;
+  if(url){ playCdUrl(url,n,token); return; }
+  if(url===null){ tts(CD_READING[n]); return; } // 音声なし・破損は読み上げ
+  /* 先読みが間に合っていない数字は、その場で読み込んで再生する
+     (次の数字に進んでいたら捨てる) */
+  loadCountdownAudio(n).then(u=>{
+    if(token!==cdToken) return;
+    if(u) playCdUrl(u,n,token); else tts(CD_READING[n]);
+  }).catch(()=>{ if(token===cdToken) tts(CD_READING[n]); });
+}
+/* カウントダウン終了後の遷移セリフも、解錠済みの同じ要素で再生する
+   (新しい Audio 要素だとタップから時間がたっていて拒否されることがある) */
+async function speakKeyUnlocked(key,text){
+  if(!S.voiceEnabled||!text) return;
+  if(key&&audios.has(key)){
+    let r=null;
+    try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
+    catch(e){ r=null; }
+    if(r){
+      noteFormat("audio",key,r.format);
+      const url=URL.createObjectURL(r.blob);
+      const token=++cdToken;
+      cdAudioEl.onerror=()=>{ if(token===cdToken) tts(text); };
+      cdAudioEl.addEventListener("ended",()=>URL.revokeObjectURL(url),{once:true});
+      cdAudioEl.muted=false;
+      cdAudioEl.src=url;
+      const pr=cdAudioEl.play();
+      if(pr&&pr.catch) pr.catch(()=>{ if(token===cdToken) tts(text); });
+      return;
+    }
+    markBroken("audio",key);
+    toastBrokenOnce("audio",key,"音声ファイルの保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
   }
-  tts(CD_READING[n]);
+  tts(text);
 }
 function openCountdownSheet(){
   if(transitioning||countdownActive||currentScene!=="upper1") return;
+  unlockCountdownAudio(); // タップの瞬間に再生要素を解錠しておく
+  preloadCountdownAudio(); // 遷移先を選んでいる間に音声を先読みする
   $("#actionTitle").textContent="カウントダウン";
   $("#actionSub").textContent="10から数え、「3」の読み上げと同時に選んだ場面へ遷移します";
   const btn=(target)=>{
@@ -1998,6 +2078,8 @@ async function startCountdown(dest){
   cancelBarrage();
   $("#danmaku").innerHTML=""; // 自動コメント・弾幕も止める
   updateSceneUI(); // カウントダウンボタンを隠す
+  unlockCountdownAudio(); // 遷移先を選んだタップの中で解錠する (await より前)
+  stopCountdownAudio(); // 前回のカウントダウン音声が残っていたら止める
   if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
   cdAfterglowScene=null;
   buildCdHearts(); // 毎回配置を変えて、周りに段々♥を増やしていく
@@ -2040,11 +2122,18 @@ function endCountdown(){
   }
   updateSceneUI();
   restartCommentTimer();
-  /* 遷移セリフの音声は数字の読み上げと重ねず、ここで再生する */
+  /* 遷移セリフの音声は数字の読み上げと重ねず、「0」が鳴り終わってから
+     再生する (長引く場合は最大1.6秒待って切り替える) */
   if(pendingTransitionVoice){
     const p=pendingTransitionVoice; pendingTransitionVoice=null;
-    if(cdAudio){ cdAudio.pause(); cdAudio=null; } // 「0」の音声が残っていたら止める
-    speakKey(p.key,p.text);
+    const speak=()=>{ stopCountdownAudio(); speakKeyUnlocked(p.key,p.text); };
+    if(!cdAudioEl.paused&&!cdAudioEl.ended&&cdAudioEl.src&&cdAudioEl.src!==CD_SILENT){
+      let done=false;
+      const go=()=>{ if(done) return; done=true;
+        cdAudioEl.removeEventListener("ended",go); speak(); };
+      cdAudioEl.addEventListener("ended",go);
+      setTimeout(go,1600);
+    }else speak();
   }
 }
 </script>
@@ -2232,6 +2321,7 @@ function applyToggleSideEffects(key){
   if(key==="reactionLoop"&&currentMode==="reaction") vidEls[activeVid].loop=S.reactionLoop;
   if(key==="voiceEnabled"&&!S.voiceEnabled){
     if(voiceAudio) voiceAudio.pause();
+    stopCountdownAudio();
     if("speechSynthesis" in window) speechSynthesis.cancel();
   }
 }
@@ -2578,6 +2668,7 @@ function renderTapPanel(){
       await idbClear("audioMeta"); await idbClear("audioBlobs");
     }catch(err){ toast("音声を削除できませんでした："+errText(err),8000); renderTapPanel(); return; }
     audios.clear(); brokenAudios.clear();
+    stopCountdownAudio();
     for(const url of cdAudioCache.values()) if(url) URL.revokeObjectURL(url);
     cdAudioCache.clear();
     renderTapPanel();
