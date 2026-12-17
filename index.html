@@ -1126,6 +1126,24 @@ const stageOf = (v)=> v>=67?2 : v>=34?1 : 0;
 const levelCap = ()=> LEVEL_CAPS[unlockedLevel];
 const esc = (s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const randOf = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+/* ランダム抽選で直前と同じものが連続しないようにする。
+   key ごとに直前に選んだものを覚え、候補が2つ以上あって
+   直前と違う候補が残る場合は直前を除外して抽選する。
+   候補が1つだけ・全部が直前と同じときはそのまま選ぶ。
+   recordOf は覚える形、isSame は候補と直前が同じものかの判定 */
+const lastPicked = new Map();
+function pickNoRepeat(key,arr,recordOf,isSame){
+  if(!arr.length) return undefined;
+  const last=lastPicked.get(key);
+  let pool=arr;
+  if(arr.length>1&&last!==undefined){
+    const filtered=arr.filter(o=>!isSame(o,last));
+    if(filtered.length) pool=filtered;
+  }
+  const picked=randOf(pool);
+  lastPicked.set(key,recordOf(picked));
+  return picked;
+}
 function toast(msg, ms){
   const t=$("#toast"); t.textContent=msg; t.classList.add("on");
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),ms||2600);
@@ -1639,12 +1657,18 @@ let voiceAudio=null;
 function pickLine(kind,zone,stage){
   const pickFrom=(st)=>{
     const slots=(S.lines[kind][zone]||[])[st]||[];
-    const filled=slots.map((t,i)=>({t:String(t||"").trim(),i}))
+    const filled=slots.map((t,i)=>({t:String(t||"").trim(),i,st}))
       .filter(o=>o.t||audios.has(`${kind}:${zone}:${st}:${o.i}`));
-    return filled.length?randOf(filled):null;
+    if(!filled.length) return null;
+    /* 直前は種類×部位ごとに覚える。段階代用で別段階の枠が
+       選ばれる場合も、同じ枠・同じ文の連続を避ける
+       (文が空欄の音声のみ枠は枠の一致だけで判定する) */
+    return pickNoRepeat(`line:${kind}:${zone}`,filled,
+      o=>({st:o.st,slot:o.i,text:o.t}),
+      (o,last)=>(o.st===last.st&&o.i===last.slot)||(o.t!==""&&o.t===last.text));
   };
   const p=pickFrom(stage);
-  if(p) return {text:p.t,slot:p.i};
+  if(p) return {text:p.t,slot:p.i,stage:stage};
   // 空欄なら近い段階、それも空ならセリフなし
   for(const st of [stage-1,stage+1,stage-2,stage+2]){
     if(st<0||st>2) continue;
@@ -1805,7 +1829,7 @@ function restartCommentTimer(){
   const tick=()=>{
     if(!homeVisible()) return;
     const pool=commentPool(stageOf(excitement));
-    if(pool.length) spawnComment(randOf(pool),false);
+    if(pool.length) spawnComment(pickNoRepeat("comment",pool,t=>t,(t,last)=>t===last),false);
   };
   const sec=S.commentIntervals[stageOf(excitement)]||1;
   commentTimer=setInterval(tick,Math.max(100,sec*1000));
@@ -1833,7 +1857,7 @@ function fireBarrage(mode){
       if(barrageMode===mode) barrageMode=null;
       return;
     }
-    spawnComment(randOf(pool),true); n++;
+    spawnComment(pickNoRepeat("barrage",pool,t=>t,(t,last)=>t===last),true); n++;
   },125); // 約5秒かけて40個
 }
 function scheduleBarrage(){
@@ -1850,7 +1874,12 @@ function pickTapAfterLine(zone){
   const slots=((S.tapAfterLines||{})[zone])||[];
   const filled=slots.map((t,i)=>({text:String(t||"").trim(),slot:i}))
     .filter(o=>o.text||audios.has(`tapAfter:${zone}:${o.slot}`));
-  return filled.length?randOf(filled):null;
+  if(!filled.length) return null;
+  /* 直前は部位ごとに覚え、同じ枠・同じ文の連続を避ける
+     (文が空欄の音声のみ枠は枠の一致だけで判定する) */
+  return pickNoRepeat(`tapAfter:${zone}`,filled,
+    o=>({slot:o.slot,text:o.text}),
+    (o,last)=>o.slot===last.slot||(o.text!==""&&o.text===last.text));
 }
 async function doTap(x,y,zoneOverride){
   if(transitioning||countdownActive) return false;
@@ -2832,7 +2861,7 @@ function renderCommentPanel(){
   $("#commentPreviewBtn").addEventListener("click",()=>{
     const pool=(S.comments[commentStageSel]||[]).map(c=>c.trim()).filter(Boolean);
     if(!pool.length){ toast("この段階のコメントが空欄です"); return; }
-    for(let i=0;i<5;i++) setTimeout(()=>spawnComment(randOf(pool),commentStageSel===3,$("#commentPreview")),i*420);
+    for(let i=0;i<5;i++) setTimeout(()=>spawnComment(pickNoRepeat("commentPreview",pool,t=>t,(t,last)=>t===last),commentStageSel===3,$("#commentPreview")),i*420);
   });
   $("#commentSlots").innerHTML=S.comments[commentStageSel].map((c,i)=>`
     <div class="slotRow"><span class="num">${i+1}</span>
@@ -4011,10 +4040,12 @@ function openTalk(){
   const ts=$("#talkSheet"); ts.hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>ts.classList.add("on"))); $("#scrim").classList.add("on");
   document.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>{
-    const c=S.talkChoices[Number(b.dataset.choice)];
+    const choiceIdx=Number(b.dataset.choice);
+    const c=S.talkChoices[choiceIdx];
     if(!c){ closeTalk(); return; }
     closeTalk();
-    const text=randOf(c.replies.filter(r=>r.trim()))||"";
+    /* 返事の直前は選択肢ごとに覚え、同じ文の連続を避ける */
+    const text=pickNoRepeat(`talk:${choiceIdx}`,c.replies.filter(r=>r.trim()),t=>t,(t,last)=>t===last)||"";
     showLine(text,stageOf(excitement));
     speak("talk","other",stageOf(excitement),-1,text);
     gainAffection(c.aff);
