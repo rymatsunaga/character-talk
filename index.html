@@ -1812,6 +1812,32 @@ let voiceUnlocked=false, voiceUnlocking=false;
 let voiceToken=0;          // 遅れて届いた再生・読み上げを捨てる世代番号
 let voiceUrl=null;         // 再生中セリフの object URL (差し替え時に解放)
 let pendingVoiceRetry=null; // 自動再生制限で拒否されたセリフ (次のタップで再試行)
+/* セリフ音声・読み上げの再生状態。待機セリフの間隔は「無言の間隔」
+   として数えるため、再生中 (読み込み中を含む) は数えず、再生が
+   終わった時点から数え直す。owner は世代番号で、割り込まれた古い
+   セリフの終了通知が新しいセリフの状態を消さないようにする。
+   capAt は終了イベントを取りこぼした場合の保険の期限で、これを
+   過ぎたら再生終了とみなして数え直す (voicePlayingNow 参照) */
+let voiceLineBusy=false, voiceBusyOwner=null, voiceBusySeq=0;
+let voiceBusyCapAt=0, lastVoiceEndedAt=0;
+function beginVoiceBusy(capMs){
+  voiceLineBusy=true; voiceBusyOwner=++voiceBusySeq;
+  voiceBusyCapAt=Date.now()+(capMs||20000);
+  return voiceBusyOwner;
+}
+function extendVoiceBusyCap(owner,capMs){
+  if(voiceLineBusy&&voiceBusyOwner===owner)
+    voiceBusyCapAt=Math.max(voiceBusyCapAt,Date.now()+capMs);
+}
+function noteVoiceEnded(){
+  lastVoiceEndedAt=Date.now();
+  syncIdleAudio(); // 終了した瞬間から待機セリフの無言間隔を数え始める
+}
+function endVoiceBusy(owner){
+  if(!voiceLineBusy||voiceBusyOwner!==owner) return;
+  voiceLineBusy=false; voiceBusyOwner=null;
+  noteVoiceEnded();
+}
 /* 起動直後は音声の割り当て (audioMeta) の読み込みが終わっていない
    ことがある。その間に「音声なし」と判定して読み上げにしないよう、
    読み込み完了を待てるようにしておく */
@@ -1845,7 +1871,8 @@ function unlockVoiceAudio(){ // ジェスチャの中で同期的に呼ぶ
      !voiceAudioEl.paused&&!voiceAudioEl.ended){ voiceUnlocked=true; return; }
   voiceUnlocking=true;
   try{
-    voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+    /* 読み込み中のセリフがある場合は、その終了検知を消さない */
+    if(!voiceLineBusy){ voiceAudioEl.onerror=null; voiceAudioEl.onended=null; }
     voiceAudioEl.muted=true;
     voiceAudioEl.src=VOICE_SILENT;
     const pr=voiceAudioEl.play();
@@ -1864,7 +1891,10 @@ document.addEventListener("click",unlockVoiceAudio,true);
 function stopVoiceAudio(){
   voiceToken++; pendingVoiceRetry=null;
   voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+  voiceAudioEl.onloadedmetadata=null;
   try{ voiceAudioEl.pause(); }catch(e){}
+  /* 止めた時点を再生終了とみなし、待機セリフの無言間隔を数え直す */
+  if(voiceLineBusy){ voiceLineBusy=false; voiceBusyOwner=null; noteVoiceEnded(); }
 }
 /* セリフ枠の選び方: 文が入っている枠だけでなく、文は空欄でも
    音声ファイルがセットされている枠も候補にする (音声だけ再生し、
@@ -1915,44 +1945,60 @@ async function speakKey(key,text){
   const token=++voiceToken;
   pendingVoiceRetry=null;
   if(!S.voiceEnabled) return;
+  /* 読み込み中から再生終了までを「再生中」とし、待機セリフの
+     無言間隔はこのセリフが終わってから数える */
+  const owner=beginVoiceBusy(20000);
+  const endHere=()=>endVoiceBusy(owner);
   if(candidatePlayingId) stopCandidatePlay(); // 候補音声の試聴中なら止める
   voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+  voiceAudioEl.onloadedmetadata=null;
   try{ voiceAudioEl.pause(); }catch(e){}
   if("speechSynthesis" in window) speechSynthesis.cancel();
   /* 起動直後で割り当てがまだ読み込めていない場合は、少し待って
      から判定する (音声ファイルがあるのに読み上げにしない) */
   if(key&&!audios.has(key)&&!audioMetasLoaded){
     await Promise.race([audioMetasReady,sleep(2500)]);
-    if(token!==voiceToken||!S.voiceEnabled) return;
+    if(token!==voiceToken||!S.voiceEnabled){ endHere(); return; }
   }
   if(key&&audios.has(key)){
     let r=null, connErr=false;
     try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
     catch(e){ if(isConnError(e)) connErr=true; r=null; }
-    if(token!==voiceToken) return; // 読み込み中に次のセリフが来たら捨てる
-    if(connErr){ tts(text); return; } // 接続切れは破損扱いにしない
+    if(token!==voiceToken){ endHere(); return; } // 読み込み中に次のセリフが来たら捨てる
+    if(connErr){ tts(text,endHere); return; } // 接続切れは破損扱いにしない
     if(r){
       noteFormat("audio",key,r.format);
       const url=URL.createObjectURL(r.blob);
       let fellBack=false;
       const fallback=()=>{ // 壊れたファイル等は端末読み上げへ (1回だけ)
         if(fellBack||token!==voiceToken) return;
-        fellBack=true; tts(text);
+        fellBack=true; tts(text,endHere);
       };
       voiceAudioEl.onerror=fallback;
+      voiceAudioEl.onended=endHere; // 再生終了から待機セリフの無言間隔を数える
+      /* 長い音声でも終了を取りこぼす保険の期限が先に来ないよう、
+         音声の長さが分かったら期限を延ばす */
+      voiceAudioEl.onloadedmetadata=()=>{
+        if(voiceAudioEl.src!==url) return;
+        const d=voiceAudioEl.duration;
+        if(Number.isFinite(d)&&d>0) extendVoiceBusyCap(owner,d*1000+5000);
+      };
       voiceAudioEl.muted=false;
       voiceAudioEl.src=url;
       if(voiceUrl) URL.revokeObjectURL(voiceUrl);
       voiceUrl=url;
+      extendVoiceBusyCap(owner,90000); // 長さ不明でも90秒は再生中とみなす
       const pr=voiceAudioEl.play();
       if(pr&&pr.then) pr.then(()=>{ voiceUnlocked=true; }).catch(err=>{
         if(token!==voiceToken) return; // 次のセリフに割り込まれただけ。読み上げに化けさせない
         if(err&&err.name==="NotAllowedError"){
           /* 自動再生制限で拒否された (まだ一度もタップしていない等)。
              音声ファイルがあるのに端末読み上げにはせず、次のタップで
-             解錠して同じセリフを鳴らし直す */
+             解錠して同じセリフを鳴らし直す。鳴っていないので、
+             待機セリフの無言間隔はここから数える */
           voiceUnlocked=false;
           pendingVoiceRetry={key:key,text:text,token:token,at:Date.now(),scheduled:false};
+          endHere();
           return;
         }
         fallback();
@@ -1963,7 +2009,7 @@ async function speakKey(key,text){
     markBroken("audio",key);
     toastBrokenOnce("audio",key,"音声ファイルの保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
   }
-  tts(text);
+  tts(text,endHere);
 }
 function speak(kind,zone,stage,slot,text){
   speakKey(slot>=0?`${kind}:${zone}:${stage}:${slot}`:null,text);
@@ -1999,7 +2045,18 @@ function tts(text,onEnd){
   u.lang="ja-JP"; u.pitch=S.voicePitch; u.rate=S.voiceRate;
   const ja=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ja"));
   if(ja) u.voice=ja;
-  if(onEnd){ u.onend=onEnd; u.onerror=onEnd; }
+  /* 読み上げ中も待機セリフの無言間隔を数えず、onend/onerror で
+     終了を通知する。終了イベントが来ない環境向けに、文の長さと
+     読み上げ速度から十分長い保険の期限も付ける */
+  const rate=Math.max(.5,Number(S.voiceRate)||1);
+  const owner=beginVoiceBusy(Math.max(6000,String(text).length*450/rate)+5000);
+  let done=false;
+  const finish=()=>{
+    if(done) return; done=true;
+    endVoiceBusy(owner);
+    if(onEnd) onEnd();
+  };
+  u.onend=finish; u.onerror=finish;
   speechSynthesis.speak(u);
 }
 function sayLine(kind,zone,stage){
@@ -2011,12 +2068,14 @@ function sayLine(kind,zone,stage){
 /* ---------- 待機セリフ・背景音 ----------
    待機セリフ: 待機ホーム表示中だけ間隔 (初期10秒・3〜60秒) を数え、
    場面×興奮段階の3枠からランダムに喋る (直前と同じ枠・文は連続しない)。
-   その段階が全部空欄なら同じ場面の近い段階で代用し、場面全体が
-   空欄なら何も言わない。文が空欄でも音声があれば再生し、音声が
-   なければ端末読み上げ。吹き出しは既存トグルに従う。
+   間隔は「無言の間隔」で、セリフ音声・読み上げの再生中は数えず、
+   再生が終わった時点から数える (待機セリフ自身も、タップ／インク等
+   で鳴ったセリフも同じ)。音声が無い・再生に失敗した場合は、その
+   時点から数える。その段階が全部空欄なら同じ場面の近い段階で代用し、
+   場面全体が空欄なら何も言わない。文が空欄でも音声があれば再生し、
+   音声がなければ端末読み上げ。吹き出しは既存トグルに従う。
    反応動画・遷移・カウントダウン・設定・プレイヤー・シート表示中は
-   数えず、タップ／インク等でセリフが鳴ったら数え直す。場面・段階が
-   変わっても数え直す。
+   数えず、場面・段階が変わっても数え直す。
    背景音: 場面×興奮段階の1枠を待機中にループ再生する (吐息など)。
    セリフ音声とは別系統で、待機セリフやタップセリフと同時でも
    背景として鳴り続ける。反応・遷移・カウントダウン・設定・
@@ -2025,6 +2084,7 @@ function sayLine(kind,zone,stage){
    両方を現在の状態に合わせ続ける */
 let idleAudioReady=false; // 起動時の読み込みが終わるまでは鳴らさない
 let idleLineDueAt=null, idleLineCtx=null;
+let idleWaitingVoice=false, idleWaitingSince=0; // セリフ再生中で無言間隔を数えていない状態
 let bgmAudioEl=null, bgmWantedKey=null, bgmLoadedKey=null, bgmLoadingKey=null;
 let bgmUrl=null, bgmLoadSeq=0, bgmUnlocked=false, bgmLastPlayTry=0;
 let bgmBlockedKey=null, bgmRetryAt=0; // 破損・接続切れで読み直しを繰り返さない
@@ -2040,10 +2100,23 @@ function idleSheetOpen(){
 }
 const idleLineEligible=()=>idleBaseEligible()&&!idleSheetOpen();
 function voicePlayingNow(){
-  if(voiceAudioEl.src&&voiceAudioEl.src!==VOICE_SILENT&&
-     !voiceAudioEl.paused&&!voiceAudioEl.ended) return true;
-  if(cdAudioEl&&cdAudioEl.src&&!cdAudioEl.paused&&!cdAudioEl.ended) return true;
-  return "speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending);
+  const elPlaying=
+    (voiceAudioEl.src&&voiceAudioEl.src!==VOICE_SILENT&&
+     !voiceAudioEl.paused&&!voiceAudioEl.ended)||
+    (cdAudioEl&&cdAudioEl.src&&cdAudioEl.src!==CD_SILENT&&
+     !cdAudioEl.paused&&!cdAudioEl.ended);
+  const ttsPlaying="speechSynthesis" in window&&
+    (speechSynthesis.speaking||speechSynthesis.pending);
+  if(voiceLineBusy&&Date.now()<voiceBusyCapAt) return true; // 読み込み中も含む
+  if(elPlaying) return true; // 長い音声は保険の期限を過ぎても再生中とみなす
+  if(ttsPlaying&&!voiceLineBusy) return true;
+  /* 終了イベントを取りこぼした・読み込みが止まった場合の保険:
+     期限を過ぎたら再生終了とみなして、無言間隔のカウントを再開する */
+  if(voiceLineBusy){
+    voiceLineBusy=false; voiceBusyOwner=null;
+    lastVoiceEndedAt=Date.now();
+  }
+  return false;
 }
 function pickIdleLine(scene,stage){
   const rows=(S.idleLines||{})[scene]||[];
@@ -2075,9 +2148,10 @@ function fireIdleLine(){
   showLine(p.text,stage);
   speakKey(`idleLine:${currentScene}:${p.st}:${p.slot}`,p.text);
 }
-/* タップ等でセリフが鳴った・場面や段階が変わったときに数え直す */
+/* タップ等でセリフが鳴った・場面や段階が変わったときに数え直す。
+   セリフが再生中なら、その再生が終わってから無言間隔を数える */
 function resetIdleLineTimer(){
-  idleLineDueAt=null; idleLineCtx=null;
+  idleLineDueAt=null; idleLineCtx=null; idleWaitingVoice=false;
   syncIdleAudio();
 }
 function ensureBgmEl(){
@@ -2167,20 +2241,38 @@ async function syncIdleBgm(desiredKey){
   bgmLoadedKey=desiredKey; bgmBlockedKey=null;
   tryPlayBgm(true);
 }
-/* 現在の状態に合わせて待機セリフのタイマーと背景音をそろえる */
+/* 現在の状態に合わせて待機セリフのタイマーと背景音をそろえる。
+   間隔は無言の間隔: セリフ音声・読み上げの再生中は数えず、
+   再生が終わった時点 (lastVoiceEndedAt) から数え始める */
 function syncIdleAudio(){
   const stage=stageOf(excitement);
   if(S.idleLineEnabled&&idleLineEligible()){
     const ctx=currentScene+":"+stage;
     const intervalMs=Math.min(60,Math.max(3,Number(S.idleLineInterval)||10))*1000;
     const now=Date.now();
-    if(idleLineDueAt===null||ctx!==idleLineCtx){
-      idleLineCtx=ctx; idleLineDueAt=now+intervalMs;
+    if(voicePlayingNow()){
+      /* 再生中はカウントを止める。終わったら終了時点から数える */
+      if(!idleWaitingVoice||ctx!==idleLineCtx) idleWaitingSince=now;
+      idleWaitingVoice=true; idleLineCtx=ctx; idleLineDueAt=null;
+    }else if(idleLineDueAt===null||ctx!==idleLineCtx){
+      /* 数え始め。再生終了を待っていた場合は終了時点から、
+         終了通知を取りこぼしていた場合は今から数える */
+      const start=(idleWaitingVoice&&ctx===idleLineCtx&&
+        lastVoiceEndedAt>=idleWaitingSince)?lastVoiceEndedAt:now;
+      idleWaitingVoice=false; idleLineCtx=ctx;
+      idleLineDueAt=start+intervalMs;
+    }else if(lastVoiceEndedAt>idleLineDueAt-intervalMs){
+      /* 数えている途中で別のセリフが鳴って終わっていたら
+         (連続セリフの合間など)、その終了時点から数え直す */
+      idleLineDueAt=lastVoiceEndedAt+intervalMs;
     }else if(now>=idleLineDueAt){
-      if(voicePlayingNow()) idleLineDueAt=now+1500; // 声に被せない。終わってから少し置く
-      else{ fireIdleLine(); idleLineCtx=ctx; idleLineDueAt=Date.now()+intervalMs; }
+      idleLineDueAt=null; idleWaitingVoice=false;
+      fireIdleLine();
+      /* 音声が鳴る場合は再生終了から数え直すので、ここでは期限を
+         置かない。空欄・音声オフ等で鳴らない場合は発火時点から数える */
+      if(!voicePlayingNow()){ idleLineCtx=ctx; idleLineDueAt=Date.now()+intervalMs; }
     }
-  }else{ idleLineDueAt=null; idleLineCtx=null; }
+  }else{ idleLineDueAt=null; idleLineCtx=null; idleWaitingVoice=false; }
   syncIdleBgm(S.idleBgmEnabled&&idleBaseEligible()
     ? pickIdleBgmKey(currentScene,stage) : null);
 }
@@ -2655,10 +2747,17 @@ function playCountdownDigit(n){
    返し、セリフを続けて喋る連鎖に使う。途中で止められた場合も解決する */
 function speakKeyUnlocked(key,text){
   return new Promise(async resolve=>{
-    let done=false;
-    const finish=()=>{ if(done) return; done=true; resolve(); };
+    let done=false, owner=null;
+    const finish=()=>{
+      if(done) return; done=true;
+      /* 再生終了から待機セリフの無言間隔を数える (読み上げに
+         切り替わった場合は読み上げ側の終了通知が優先される) */
+      if(owner!==null) endVoiceBusy(owner);
+      resolve();
+    };
     /* 文が空欄でも音声ファイルがセットされていれば再生する */
     if(!S.voiceEnabled||(!text&&!(key&&audios.has(key)))){ finish(); return; }
+    owner=beginVoiceBusy(95000); // 読み込み中〜再生終了まで再生中とみなす
     /* 読み上げの上限: onend が来ない環境でも連鎖が止まらないようにする */
     const ttsCap=()=>setTimeout(finish,Math.max(5000,String(text).length*450));
     if(key&&audios.has(key)){
@@ -3878,7 +3977,7 @@ function renderTapPanel(){
     <h3>待機セリフ（場面×段階×3パターン）</h3>
     <p class="note">待機中、設定した間隔ごとに専用のセリフをランダムに言います（直前と同じものは連続しません）。場面と興奮段階ごとに3枠あり、その段階が全部空欄（文も音声もない）なら同じ場面の近い段階で代用し、場面全体が空欄なら何も言いません。音声ファイルを付けるとその音声を（文が空欄でも再生されます）、付けなければ端末の読み上げで読みます。反応動画・遷移・カウントダウン・設定・シート表示中は数えず、タップやインクでセリフが鳴ったら数え直します。場面・段階が変わっても数え直します。</p>
     ${switchRowHTML("idleLineEnabled","待機セリフ","待機中に間隔をあけて専用のセリフを言う")}
-    ${sliderField("idleLineInterval","間隔",3,60,1,S.idleLineInterval,"秒")}
+    ${sliderField("idleLineInterval","無言の間隔",3,60,1,S.idleLineInterval,"秒")}
     <div class="chips">${SCENES.map(sc=>`<button class="chip" type="button" data-idle-scene="${sc.id}" aria-pressed="${idleSceneSel===sc.id}">${esc(sceneLabel(sc.id))}</button>`).join("")}</div>
     <div class="chips">${STAGES.map((s,i)=>`<button class="chip" type="button" data-idle-stage="${i}" aria-pressed="${idleStageSel===i}">興奮${s.range}</button>`).join("")}</div>
     <p class="note">「${esc(sceneLabel(idleSceneSel))}」の待機セリフは文 ${idleTextCount}/9・音声 ${idleAudioCount}/9、背景音は ${idleBgmCount}/3 設定済みです。下の背景音も同じ場面・段階の枠です。</p>
