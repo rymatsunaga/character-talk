@@ -83,6 +83,19 @@
   @media (prefers-reduced-motion:reduce){.ditem.bottom{animation-name:dbottomStill}
     @keyframes dbottomStill{0%{opacity:0}8%,82%{opacity:var(--cop,1)}100%{opacity:0}}}
   #tapLayer{position:absolute;inset:0;z-index:9}
+  /* 起動直後、最初のキャラタップ前だけ出す薄い挨拶ヒント。
+     キャラの邪魔をしないよう下部に小さく半透明で出す */
+  #greetingHint{position:absolute;z-index:11;left:50%;transform:translateX(-50%);
+    bottom:calc(var(--safe-b) + 78px);max-width:88%;padding:7px 15px;border-radius:999px;
+    background:rgba(16,11,26,.45);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    color:rgba(255,255,255,.85);font-size:13px;font-weight:600;letter-spacing:.03em;
+    text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    animation:greetingHintPulse 2.4s ease-in-out infinite}
+  #greetingHint[hidden]{display:none}
+  @keyframes greetingHintPulse{0%,100%{opacity:.72}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){#greetingHint{animation:none}}
+  body.uiHidden #greetingHint,body.counting #greetingHint{display:none!important}
   #transitionBlock{position:absolute;inset:0;z-index:20;background:transparent;touch-action:none}
   #transitionBlock[hidden]{display:none}
   body.transitioning #topRight{z-index:21;pointer-events:none}
@@ -466,6 +479,7 @@
   <div id="guide" hidden role="img" aria-label="部位判定エリアのガイド（待機）：パーツ1／パーツ2／パーツ3／パーツ4／パーツ5／パーツ6／パーツ7／パーツ8"></div>
   <div id="danmaku" aria-hidden="true"></div>
   <div id="tapLayer" role="button" aria-label="キャラクターをタップ"></div>
+  <div id="greetingHint" hidden aria-hidden="true"></div>
   <div id="countdownGlow" hidden aria-hidden="true"></div>
   <div id="cdHearts" hidden aria-hidden="true"></div>
 
@@ -1847,6 +1861,34 @@ function markAudioMetasLoaded(){
   if(audioMetasLoaded) return;
   audioMetasLoaded=true; resolveAudioMetas();
 }
+/* 起動時セリフは自動再生制限で開いた直後には鳴らせないため、起動後の
+   最初のキャラタップで、通常のタップ反応 (反応動画・タップセリフ・
+   興奮度増加・インク発射) の代わりに再生する。2回目以降は通常どおり。
+   メニュー等のUI操作では消費せず、文も音声も空欄なら最初のタップから
+   通常反応にする。待機セリフは、起動時セリフが未再生の間は数えず、
+   再生が終わった時点から数え始める (idleLineEligible 参照) */
+let greetingPending=true;
+const greetingWaitStart=Date.now();
+const greetingHasContent=()=>!!miscLine("greeting")||audios.has("misc:greeting");
+/* 音声の割り当て読み込み中は音声の有無がまだ分からないので、文が
+   空欄でも「あるかもしれない」として待つ (読み込みが長引く場合は
+   待機セリフを止め続けないよう10秒で打ち切る) */
+const greetingWaiting=()=>greetingPending&&(greetingHasContent()||
+  (!audioMetasLoaded&&Date.now()-greetingWaitStart<10000));
+/* 最初のキャラタップ前だけ「タップで{キャラ名}に挨拶」を薄く出す。
+   文も音声も空欄なら出さず、UI非表示中・設定表示中・シート表示中・
+   遷移／カウントダウン中も出さない。状態の変化は syncIdleAudio の
+   見回り (400ms) で拾い、タップで消えるときはその場で消す */
+function updateGreetingHint(){
+  const el=$("#greetingHint");
+  const show=greetingPending&&greetingHasContent()&&!uiHidden&&homeVisible()&&
+    !$("#talkSheet").classList.contains("on");
+  if(show){
+    const txt="タップで"+(S.name||"Character Talk")+"に挨拶";
+    if(el.textContent!==txt) el.textContent=txt;
+  }
+  el.hidden=!show;
+}
 /* 拒否されたセリフを次のジェスチャで鳴らし直す。ただし、そのタップ
    自体が新しいセリフを喋る場合はそちらを優先して捨てる (少し待って
    新しいセリフが来ていないか確認してから再生する) */
@@ -1943,7 +1985,7 @@ function showLine(text,stage){
    起動時は "misc:greeting"、興奮度UP時は "misc:levelUp:0" (低→中)／
    "misc:levelUp:1" (中→高)。
    音声ファイルがあればそれを、なければ端末読み上げで代用する */
-async function speakKey(key,text){
+async function speakKey(key,text,isGreetingTap){
   const token=++voiceToken;
   pendingVoiceRetry=null;
   if(!S.voiceEnabled) return;
@@ -1999,7 +2041,11 @@ async function speakKey(key,text){
              解錠して同じセリフを鳴らし直す。鳴っていないので、
              待機セリフの無言間隔はここから数える */
           voiceUnlocked=false;
-          pendingVoiceRetry={key:key,text:text,token:token,at:Date.now(),scheduled:false};
+          /* 最初のキャラタップで鳴らす起動時セリフが拒否された場合は、
+             次のキャラタップで改めて起動時セリフとして鳴らし直す
+             (通常の再試行だと次のタップセリフ優先で消えてしまう) */
+          if(isGreetingTap){ greetingPending=true; updateGreetingHint(); }
+          else pendingVoiceRetry={key:key,text:text,token:token,at:Date.now(),scheduled:false};
           endHere();
           return;
         }
@@ -2100,7 +2146,9 @@ function idleSheetOpen(){
   return $("#drawer").classList.contains("on") || $("#talkSheet").classList.contains("on") ||
     !$("#actionSheet").hidden || !$("#candidateOverlay").hidden || !$("#assignOverlay").hidden;
 }
-const idleLineEligible=()=>idleBaseEligible()&&!idleSheetOpen();
+/* 起動時セリフが未再生の間は待機セリフを数えない (最初のキャラタップで
+   鳴らし、その再生終了後から無言間隔を数える)。背景音は従来どおり */
+const idleLineEligible=()=>idleBaseEligible()&&!idleSheetOpen()&&!greetingWaiting();
 function voicePlayingNow(){
   const elPlaying=
     (voiceAudioEl.src&&voiceAudioEl.src!==VOICE_SILENT&&
@@ -2247,6 +2295,7 @@ async function syncIdleBgm(desiredKey){
    間隔は無言の間隔: セリフ音声・読み上げの再生中は数えず、
    再生が終わった時点 (lastVoiceEndedAt) から数え始める */
 function syncIdleAudio(){
+  updateGreetingHint(); // 挨拶ヒントの表示も現在の状態に合わせ続ける
   const stage=stageOf(excitement);
   if(S.idleLineEnabled&&idleLineEligible()){
     const ctx=currentScene+":"+stage;
@@ -2645,6 +2694,35 @@ function handlePartTap(x,y){
   cancelCdAfterLines(); // カウントダウン後のセリフが喋っていたら止めて反応を優先
   if(Date.now()-actionSheetClosedAt<400) return; // シートを閉じた同じタップで反応しない
   doTap(x,y,PART_TO_ZONE[partAtPoint(x,y)]||"other");
+}
+/* ホーム画面のキャラタップ。起動後最初の1回だけ、通常のタップ反応
+   (反応動画・タップセリフ・興奮度増加・インク発射) の代わりに
+   起動時セリフを再生する (音声があればそれを、なければ読み上げ。
+   吹き出しは既存トグルに従う)。2回目以降は通常どおりで、メニュー等の
+   UI操作では消費しない。文も音声も空欄なら最初のタップから通常反応。
+   待機セリフのカウントは起動時セリフの再生終了後から数える */
+async function handleHomeTap(x,y){
+  if(greetingPending){
+    if(!audioMetasLoaded&&!miscLine("greeting")){
+      /* 文が空欄で音声の有無がまだ分からない場合は、判定できるまで
+         少し待つ (音声だけの起動時セリフを取りこぼさないため) */
+      await Promise.race([audioMetasReady,sleep(2500)]);
+      if(transitioning||countdownActive) return; // その間に遷移等が始まったら未再生のまま
+    }
+    if(greetingHasContent()){
+      if(Date.now()-actionSheetClosedAt<400) return; // シートを閉じた同じタップでは消費しない
+      greetingPending=false;
+      updateGreetingHint(); // 鳴ると同時にヒントを消す
+      cancelCdAfterLines();
+      showLine(miscLine("greeting"),stageOf(excitement));
+      speakKey("misc:greeting",miscLine("greeting"),true);
+      resetIdleLineTimer(); // 再生中は数えず、終了後から数える
+      return;
+    }
+    greetingPending=false; // 文も音声も空欄: 以後は通常反応
+    updateGreetingHint();
+  }
+  if(S.inkMode) fireInk(x,y); else handlePartTap(x,y);
 }
 
 /* ---------- カウントダウン (待機1-1・待機1-2・待機1-3) ----------
@@ -3316,7 +3394,7 @@ function renderBasic(){
     <div class="field"><label for="levelUp1In">興奮度UP時のセリフ（中→高）</label>
       <input class="textIn" id="levelUp1In" maxlength="120" value="${esc(S.miscLines.levelUp[1])}" placeholder="${esc(DEFAULT_MISC_LINES.levelUp[1])}"></div>
     ${audioRowHTML("misc:levelUp:1")}
-    <p class="note">起動時・興奮度UP時のセリフにも音声ファイルを付けられます（候補音声から選ぶ・候補へ保存・試聴も同じです）。音声があればそれを（文が空欄でも再生されます）、なければ端末の読み上げで読みます。起動時の音声は自動再生制限のため、開いた直後ではなく最初のタップで鳴ります。一括取り込み（「セリフ」タブ）では <b>greeting.mp3</b>（起動時）・<b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の名前で紐付きます。</p>
+    <p class="note">起動時・興奮度UP時のセリフにも音声ファイルを付けられます（候補音声から選ぶ・候補へ保存・試聴も同じです）。音声があればそれを（文が空欄でも再生されます）、なければ端末の読み上げで読みます。起動時のセリフは自動再生制限のため開いた直後には鳴らず、起動後最初のキャラタップで、通常のタップ反応の代わりに鳴ります（2回目以降は通常どおり。メニュー等の操作では消費されません。文も音声も空欄なら最初のタップから通常反応です）。一括取り込み（「セリフ」タブ）では <b>greeting.mp3</b>（起動時）・<b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の名前で紐付きます。</p>
     <h3>場面名</h3>
     <p class="note">場面は木構造です（ルート「待機」の下に待機1〜4、その下にさらに子場面）。名前を変えると「行動」ボタン・動画割り当てなどの表示に反映されます。空欄にすると既定の機能名に戻ります。</p>
     ${SCENES.map(sc=>`<div class="field" style="margin-left:${sceneDepth(sc.id)*18}px">
@@ -5015,6 +5093,7 @@ function setUiHidden(hidden){
   btn.setAttribute("aria-label",hidden
     ?"画面のUIを戻す":"画面のUIを消す（もう一度押すと戻る）");
   if(hidden){ closeDrawer(); closeTalk(); closeActionSheet(); } // 開いているシート類も閉じる
+  updateGreetingHint(); // UI非表示中は挨拶ヒントも出さない
   restartCommentTimer();
 }
 let tapStart=null;
@@ -5030,7 +5109,7 @@ $("#tapLayer").addEventListener("pointerup",e=>{
   const x=e.clientX-r.left, y=e.clientY-r.top;
   // 自動再生制限で止まっていたら再開
   if(currentMode!=="none"&&vidEls[activeVid].paused) vidEls[activeVid].play().catch(()=>{});
-  if(S.inkMode) fireInk(x,y); else handlePartTap(x,y);
+  handleHomeTap(x,y); // 最初の1回は起動時セリフ、以降は通常のタップ反応／インク
 });
 $("#exciteSlider").addEventListener("input",e=>setExcitement(Number(e.target.value)));
 $("#levelUp").addEventListener("click",()=>{
@@ -5370,12 +5449,11 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
   await playIdle(true);
   clearTimeout(readyFallback);
   idleAudioReady=true; // 読み込みが終わってから待機セリフ・背景音を始める
-  /* 起動時セリフに音声が付いている場合だけ鳴らす。自動再生制限で
-     拒否されても読み上げには化けさせず、speakKey の仕組みで次の
-     タップで鳴らし直す (そのタップで別のセリフが鳴ればそちら優先で
-     無言になる)。読み込み中にすでにタップ等で喋っていたら出さない */
-  if(dbLoaded&&audios.has("misc:greeting")&&voiceToken===0&&!document.hidden)
-    speakKey("misc:greeting",miscLine("greeting"));
+  /* 起動時セリフはここでは鳴らさない (自動再生制限で拒否されるため)。
+     起動後最初のキャラタップで、通常のタップ反応の代わりに再生する
+     (handleHomeTap)。それまでは「タップで{キャラ名}に挨拶」の
+     ヒントを薄く出し、待機セリフのカウントも始めない */
+  updateGreetingHint();
   resetIdleLineTimer();
   restartCommentTimer();
   validateLegacyRecords().catch(()=>{});
