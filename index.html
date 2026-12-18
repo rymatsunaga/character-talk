@@ -575,7 +575,8 @@
 <input class="hiddenFile" id="videoFileInput" type="file" aria-hidden="true" tabindex="-1" multiple />
 <!-- 音声・バックアップは accept を付けない: iOS Safari のファイル選択で
      accept="audio/*" だと mp3 が灰色になって選べないことがあるため。
-     形式の判定は取り込み側の JS (isAudioFile 等) で行う -->
+     背景音枠の mp4 も灰色にしないよう、形式の判定は取り込み側の
+     JS (isAudioFile / isMp4File 等) で行う -->
 <input class="hiddenFile" id="videoReplaceInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="audioSlotInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="audioBulkInput" type="file" aria-hidden="true" tabindex="-1" multiple />
@@ -681,6 +682,15 @@ const DEFAULT_COUNTDOWN_AFTER_LINES = emptyCountdownAfterLines();
    音声キーは "tapAfter:headFace:0" の形 */
 const emptyTapAfterLines = ()=>Object.fromEntries(ZONES.map(z=>[z.id,["","",""]]));
 const DEFAULT_TAP_AFTER_LINES = emptyTapAfterLines();
+/* 待機中に間隔をあけて喋るセリフ。場面12 × 興奮3段階 × 3枠で、
+   初期値は空欄。その段階が全部空欄 (文も音声もない) なら同じ場面の
+   近い段階で代用し、場面全体が空欄なら何も言わない。
+   音声キーは "idleLine:upper11:0:0" の形。
+   背景音は場面12 × 興奮3段階 × 1枠で音声ファイルのみ
+   (キーは "idleBgm:upper11:0")。こちらも近い段階で代用する */
+const emptyIdleLines = ()=>Object.fromEntries(SCENES.map(sc=>[sc.id,
+  [["","",""],["","",""],["","",""]]]));
+const DEFAULT_IDLE_LINES = emptyIdleLines();
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 文言データの形チェック (保存値・文言パック共通) ---------- */
@@ -786,6 +796,25 @@ function cleanTapAfterLines(v){
   }
   return out;
 }
+function cleanIdleLines(v){
+  if(!v||typeof v!=="object"||Array.isArray(v)) return null;
+  const out=emptyIdleLines();
+  for(const sc of SCENES){
+    const arr=v[sc.id];
+    if(arr===undefined) continue;
+    if(!Array.isArray(arr)) return null;
+    for(let st=0;st<3;st++){
+      if(arr[st]===undefined) continue;
+      if(!Array.isArray(arr[st])) return null;
+      for(let i=0;i<3;i++){
+        if(arr[st][i]===undefined) continue;
+        if(typeof arr[st][i]!=="string") return null;
+        out[sc.id][st][i]=arr[st][i].slice(0,200);
+      }
+    }
+  }
+  return out;
+}
 function cleanComments(v){
   if(!Array.isArray(v)||v.length<4) return null;
   const out=[0,1,2,3].map(st=>Array.isArray(v[st])
@@ -798,6 +827,8 @@ function defaultSettings(){
     voiceEnabled:true, voicePitch:1.1, voiceRate:1.0,
     bubbleEnabled:false, // セリフ吹き出しは初期オフ (旧保存データに無ければオフ)
     commentsEnabled:true, commentOpacity:100, commentIntervals:[2,1,0.5],
+    idleLineEnabled:true, idleLineInterval:10, // 待機セリフのオン/オフと間隔 (秒)
+    idleBgmEnabled:true, idleBgmVolume:50,     // 背景音のオン/オフと音量 (%)
     reactionEnabled:true, reactionLoop:false,
     inkMode:false, inkOpacity:70, inkSize:100,
     sceneNames:{}, partNames:{},
@@ -806,6 +837,7 @@ function defaultSettings(){
     transitionLines:clone(DEFAULT_TRANSITION_LINES),
     countdownAfterLines:clone(DEFAULT_COUNTDOWN_AFTER_LINES),
     tapAfterLines:clone(DEFAULT_TAP_AFTER_LINES),
+    idleLines:clone(DEFAULT_IDLE_LINES),
     comments:clone(DEFAULT_COMMENTS),
     assignments:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,[null,null,null]])),
@@ -840,7 +872,7 @@ function loadSettings(){
     if(!raw) return d;
     const s = JSON.parse(raw);
     for(const k of Object.keys(d)){
-      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="tapAfterLines"||k==="comments"||k==="assignments") continue;
+      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="tapAfterLines"||k==="idleLines"||k==="comments"||k==="assignments") continue;
       if(s[k]!==undefined) d[k]=s[k];
     }
     if(s.lines && s.lines.tap && s.lines.ink) d.lines=s.lines;
@@ -850,6 +882,8 @@ function loadSettings(){
     d.countdownAfterLines=cleanCountdownAfterLines(s.countdownAfterLines)||d.countdownAfterLines;
     /* 旧保存データにはカウントダウン終了後のタップセリフが無いので空欄のまま */
     d.tapAfterLines=cleanTapAfterLines(s.tapAfterLines)||d.tapAfterLines;
+    /* 旧保存データには待機セリフが無いので、その場合は空欄のまま */
+    d.idleLines=cleanIdleLines(s.idleLines)||d.idleLines;
     if(Array.isArray(s.comments) && s.comments.length===4) d.comments=s.comments;
     if(s.assignments) d.assignments=normalizeAssignments(s.assignments);
     // 形を正規化 (壊れた保存値でも落ちない)
@@ -860,6 +894,10 @@ function loadSettings(){
     d.comments = [0,1,2,3].map(st=>Array.from({length:10},(_,i)=>String((d.comments[st]||[])[i]||"")));
     d.commentIntervals = [0,1,2].map(i=>Math.min(10,Math.max(.1,Number(d.commentIntervals[i])||[2,1,.5][i])));
     d.bubbleEnabled = d.bubbleEnabled===true; // true のときだけオン (項目が無い旧データはオフ)
+    d.idleLineEnabled = d.idleLineEnabled!==false; // 項目が無い旧データはオン
+    d.idleBgmEnabled = d.idleBgmEnabled!==false;
+    d.idleLineInterval = Math.min(60,Math.max(3,Math.round(Number(d.idleLineInterval)||10)));
+    d.idleBgmVolume = Math.min(100,Math.max(0,Math.round(Number.isFinite(Number(d.idleBgmVolume))?Number(d.idleBgmVolume):50)));
     d.sceneNames=cleanNameMap(d.sceneNames,SCENES);
     d.partNames=cleanNameMap(d.partNames,PARTS);
     d.talkChoices=cleanTalkChoices(d.talkChoices)||clone(DEFAULT_TALK_CHOICES);
@@ -1410,6 +1448,7 @@ async function switchVideo(id, mode, restart){
     currentMode="none"; currentVideoId=null;
     vidEls.forEach(v=>{v.pause();v.classList.remove("active");});
     $("#placeholder").hidden=false;
+    syncIdleAudio();
     return false;
   }
   if(id===currentVideoId && currentMode===mode && !restart){
@@ -1432,6 +1471,7 @@ async function switchVideo(id, mode, restart){
     if(token!==switchToken) return false;
     prev.play().catch(()=>{});
     if(mode==="reaction") prepareIdleBehindReaction();
+    syncIdleAudio(); // 反応中は背景音を止め、待機では再開する
     return true;
   }
   next.loop = mode==="idle" ? true : mode==="reaction" ? S.reactionLoop : false;
@@ -1468,6 +1508,7 @@ async function switchVideo(id, mode, restart){
   $("#placeholder").hidden=true;
   /* 反応の再生中は、終わった瞬間に待機へ戻れるよう背面で待機を先読みしておく */
   if(mode==="reaction") prepareIdleBehindReaction();
+  syncIdleAudio();
   return true;
 }
 function playIdle(restart){
@@ -1566,6 +1607,7 @@ function handoffToPreparedIdle(){
   activeVid=1-activeVid;
   currentMode="idle"; currentVideoId=ctx.idleId;
   $("#placeholder").hidden=true;
+  syncIdleAudio();
   setTimeout(()=>{
     if(!front.classList.contains("active")) front.pause();
     front.classList.remove("fastfade"); back.classList.remove("fastfade");
@@ -1630,6 +1672,7 @@ function handoffReturnIdle(){
   activeVid=1-activeVid;
   currentMode="idle"; currentVideoId=p.id;
   $("#placeholder").hidden=true;
+  syncIdleAudio(); // 反応が終わって待機に戻ったら背景音を再開する
   setTimeout(()=>{ if(!front.classList.contains("active")) front.pause(); },280);
   return true;
 }
@@ -1763,6 +1806,183 @@ function sayLine(kind,zone,stage){
   speak(kind,zone,p.stage!==undefined?p.stage:stage,p.slot,p.text);
   return p;
 }
+/* ---------- 待機セリフ・背景音 ----------
+   待機セリフ: 待機ホーム表示中だけ間隔 (初期10秒・3〜60秒) を数え、
+   場面×興奮段階の3枠からランダムに喋る (直前と同じ枠・文は連続しない)。
+   その段階が全部空欄なら同じ場面の近い段階で代用し、場面全体が
+   空欄なら何も言わない。文が空欄でも音声があれば再生し、音声が
+   なければ端末読み上げ。吹き出しは既存トグルに従う。
+   反応動画・遷移・カウントダウン・設定・プレイヤー・シート表示中は
+   数えず、タップ／インク等でセリフが鳴ったら数え直す。場面・段階が
+   変わっても数え直す。
+   背景音: 場面×興奮段階の1枠を待機中にループ再生する (吐息など)。
+   セリフ音声とは別系統で、待機セリフやタップセリフと同時でも
+   背景として鳴り続ける。反応・遷移・カウントダウン・設定・
+   プレイヤー表示中は止め、待機に戻ったら再開する。
+   状態の変化を取りこぼさないよう、短い間隔の見回り (poll) で
+   両方を現在の状態に合わせ続ける */
+let idleAudioReady=false; // 起動時の読み込みが終わるまでは鳴らさない
+let idleLineDueAt=null, idleLineCtx=null;
+let bgmAudioEl=null, bgmWantedKey=null, bgmLoadedKey=null, bgmLoadingKey=null;
+let bgmUrl=null, bgmLoadSeq=0, bgmUnlocked=false, bgmLastPlayTry=0;
+let bgmBlockedKey=null, bgmRetryAt=0; // 破損・接続切れで読み直しを繰り返さない
+const BGM_SILENT="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+function idleBaseEligible(){
+  return idleAudioReady && !document.hidden && !transitioning && !countdownActive &&
+    currentMode!=="reaction" && currentMode!=="transition" &&
+    $("#settings").hidden && $("#player").hidden;
+}
+function idleSheetOpen(){
+  return $("#drawer").classList.contains("on") || $("#talkSheet").classList.contains("on") ||
+    !$("#actionSheet").hidden || !$("#candidateOverlay").hidden || !$("#assignOverlay").hidden;
+}
+const idleLineEligible=()=>idleBaseEligible()&&!idleSheetOpen();
+function voicePlayingNow(){
+  if(voiceAudio&&!voiceAudio.paused&&!voiceAudio.ended) return true;
+  if(cdAudioEl&&cdAudioEl.src&&!cdAudioEl.paused&&!cdAudioEl.ended) return true;
+  return "speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending);
+}
+function pickIdleLine(scene,stage){
+  const rows=(S.idleLines||{})[scene]||[];
+  for(const st of [stage,stage-1,stage+1,stage-2,stage+2]){
+    if(st<0||st>2) continue;
+    const slots=rows[st]||[];
+    const filled=slots.map((tx,i)=>({text:String(tx||"").trim(),slot:i,st:st}))
+      .filter(o=>o.text||audios.has(`idleLine:${scene}:${st}:${o.slot}`));
+    if(!filled.length) continue;
+    /* 直前は場面ごとに覚え、段階代用でも同じ枠・同じ文の連続を避ける */
+    return pickNoRepeat(`idleLine:${scene}`,filled,
+      o=>({st:o.st,slot:o.slot,text:o.text}),
+      (o,last)=>(o.st===last.st&&o.slot===last.slot)||(o.text!==""&&o.text===last.text));
+  }
+  return null;
+}
+function pickIdleBgmKey(scene,stage){
+  for(const st of [stage,stage-1,stage+1,stage-2,stage+2]){
+    if(st<0||st>2) continue;
+    const key=`idleBgm:${scene}:${st}`;
+    if(audios.has(key)) return key;
+  }
+  return null;
+}
+function fireIdleLine(){
+  const stage=stageOf(excitement);
+  const p=pickIdleLine(currentScene,stage);
+  if(!p) return; // 場面全体が空欄なら何も言わない
+  showLine(p.text,stage);
+  speakKey(`idleLine:${currentScene}:${p.st}:${p.slot}`,p.text);
+}
+/* タップ等でセリフが鳴った・場面や段階が変わったときに数え直す */
+function resetIdleLineTimer(){
+  idleLineDueAt=null; idleLineCtx=null;
+  syncIdleAudio();
+}
+function ensureBgmEl(){
+  if(!bgmAudioEl){
+    bgmAudioEl=new Audio(); bgmAudioEl.loop=true; bgmAudioEl.preload="auto";
+    bgmAudioEl.addEventListener("error",()=>{
+      if(!bgmLoadedKey||bgmLoadedKey!==bgmWantedKey) return;
+      if(bgmAudioEl.src===BGM_SILENT) return;
+      /* mp4のまま保存した背景音が再生できない場合など。繰り返し試さず理由を案内する */
+      bgmBlockedKey=bgmLoadedKey; bgmRetryAt=Date.now()+60000;
+      const meta=audios.get(bgmLoadedKey)||{};
+      toast("背景音を再生できませんでした（"+(meta.name||"音声ファイル")+
+        "）。mp4の音声形式に対応していない可能性があります。mp3 / m4a / wav で取り込み直してください",10000);
+    });
+  }
+  bgmAudioEl.volume=Math.min(1,Math.max(0,(Number(S.idleBgmVolume)||0)/100));
+  return bgmAudioEl;
+}
+function tryPlayBgm(force){
+  const el=ensureBgmEl();
+  if(document.hidden||!bgmWantedKey||bgmLoadedKey!==bgmWantedKey||!el.paused) return;
+  const now=Date.now();
+  if(!force&&now-bgmLastPlayTry<2000) return; // 自動再生制限で拒否されても連打しない
+  bgmLastPlayTry=now;
+  const pr=el.play();
+  if(pr&&pr.then) pr.then(()=>{ bgmUnlocked=true; }).catch(()=>{ /* 次のタップで再試行 */ });
+}
+/* iOS自動再生制限対策: ユーザー操作の中で再生要素を解錠しておく。
+   すでに背景音が読み込まれていて止まっている場合はそのまま再生する */
+function unlockOrResumeBgm(){
+  const el=ensureBgmEl();
+  if(bgmWantedKey&&bgmLoadedKey===bgmWantedKey&&bgmBlockedKey!==bgmWantedKey){
+    tryPlayBgm(true); return;
+  }
+  if(bgmUnlocked||bgmLoadedKey) return;
+  try{
+    el.muted=true;
+    el.src=BGM_SILENT;
+    const pr=el.play();
+    if(pr&&pr.then) pr.then(()=>{
+      bgmUnlocked=true;
+      el.muted=false;
+      if(el.src===BGM_SILENT) el.pause(); // 背景音の再生が始まっていたら止めない
+    }).catch(()=>{ el.muted=false; });
+  }catch(e){ el.muted=false; }
+}
+document.addEventListener("pointerdown",unlockOrResumeBgm,true);
+/* 背景音の差し替え・削除を次回再生に反映する (key 省略で全部) */
+function invalidateIdleBgm(key){
+  if(key&&key!==bgmLoadedKey&&key!==bgmWantedKey&&key!==bgmBlockedKey&&key!==bgmLoadingKey) return;
+  bgmLoadSeq++; bgmLoadingKey=null; bgmLoadedKey=null; bgmBlockedKey=null; bgmRetryAt=0;
+  if(bgmAudioEl&&!bgmAudioEl.paused) bgmAudioEl.pause();
+  if(bgmUrl){ URL.revokeObjectURL(bgmUrl); bgmUrl=null; }
+}
+async function syncIdleBgm(desiredKey){
+  bgmWantedKey=desiredKey;
+  const el=ensureBgmEl();
+  if(!desiredKey){ if(!el.paused) el.pause(); return; }
+  if(bgmLoadedKey===desiredKey){
+    if(bgmBlockedKey!==desiredKey) tryPlayBgm(false);
+    return;
+  }
+  if(bgmLoadingKey===desiredKey) return;
+  if(bgmBlockedKey===desiredKey&&Date.now()<bgmRetryAt) return;
+  const seq=++bgmLoadSeq;
+  bgmLoadingKey=desiredKey;
+  let r=null, connErr=false;
+  try{ r=await readStoredBlob("audioBlobs","key",desiredKey,(audios.get(desiredKey)||{}).name); }
+  catch(e){ if(isConnError(e)) connErr=true; r=null; }
+  if(seq!==bgmLoadSeq) return; // 差し替え・削除で無効化された
+  bgmLoadingKey=null;
+  if(bgmWantedKey!==desiredKey){ syncIdleAudio(); return; } // 場面・段階が変わっていた
+  if(!r){
+    bgmLoadedKey=desiredKey; bgmBlockedKey=desiredKey;
+    bgmRetryAt=Date.now()+(connErr?10000:60000);
+    if(!connErr){ // 接続切れは破損扱いにしない
+      markBroken("audio",desiredKey);
+      toastBrokenOnce("audio",desiredKey,"背景音の保存データが壊れています。設定→「セリフ」タブから取り込み直してください");
+    }
+    return;
+  }
+  noteFormat("audio",desiredKey,r.format);
+  if(bgmUrl) URL.revokeObjectURL(bgmUrl);
+  bgmUrl=URL.createObjectURL(r.blob);
+  el.muted=false; el.loop=true;
+  el.src=bgmUrl;
+  bgmLoadedKey=desiredKey; bgmBlockedKey=null;
+  tryPlayBgm(true);
+}
+/* 現在の状態に合わせて待機セリフのタイマーと背景音をそろえる */
+function syncIdleAudio(){
+  const stage=stageOf(excitement);
+  if(S.idleLineEnabled&&idleLineEligible()){
+    const ctx=currentScene+":"+stage;
+    const intervalMs=Math.min(60,Math.max(3,Number(S.idleLineInterval)||10))*1000;
+    const now=Date.now();
+    if(idleLineDueAt===null||ctx!==idleLineCtx){
+      idleLineCtx=ctx; idleLineDueAt=now+intervalMs;
+    }else if(now>=idleLineDueAt){
+      if(voicePlayingNow()) idleLineDueAt=now+1500; // 声に被せない。終わってから少し置く
+      else{ fireIdleLine(); idleLineCtx=ctx; idleLineDueAt=Date.now()+intervalMs; }
+    }
+  }else{ idleLineDueAt=null; idleLineCtx=null; }
+  syncIdleBgm(S.idleBgmEnabled&&idleBaseEligible()
+    ? pickIdleBgmKey(currentScene,stage) : null);
+}
+setInterval(syncIdleAudio,400);
+
 
 /* ---------- ゲージUI ---------- */
 function updateGauges(){
@@ -1783,6 +2003,7 @@ function setExcitement(v){
   updateGauges();
   if(excitement<100&&barrageMode==="max") cancelBarrage(); // カウントダウン弾幕は興奮度と無関係に流し切る
   if(stageOf(excitement)!==prevStage){
+    resetIdleLineTimer(); // 段階が変わったら待機セリフを数え直し、背景音も切り替える
     if(currentMode==="idle") playIdle(false);
     else if(transitioning&&transitionCtx) prepareIdleBehind(transitionCtx.destScene); // 遷移中は移行先待機を先読みし直す
     else if(currentMode==="reaction") prepareIdleBehindReaction(); // 反応中は戻り先待機を先読みし直す
@@ -1895,6 +2116,7 @@ async function doTap(x,y,zoneOverride){
     showLine(afterLine.text,stage);
     speakKey(`tapAfter:${zone}:${afterLine.slot}`,afterLine.text);
   }else sayLine("tap",zone,stage);
+  resetIdleLineTimer(); // タップのセリフに待機セリフを被せない
   S.tapCount++;
   if(S.tapCount%5===0) gainAffection(1); else saveSettings();
   setExcitement(excitement+(EXCITEMENT_GAIN[zone]||2));
@@ -2002,8 +2224,10 @@ async function switchScene(scene){
   updateSceneUI();
   if(guideVisible) renderGuide();
   sayTransitionLine(trans?trans.id:null,stageOf(excitement));
-  if(!transId){ playIdle(true); return; } // 未割り当ては従来どおり即座に移行
+  resetIdleLineTimer(); // 場面が変わったら待機セリフを数え直す
+  if(!transId){ playIdle(true); syncIdleAudio(); return; } // 未割り当ては従来どおり即座に移行
   transitioning=true;
+  syncIdleAudio(); // 遷移中は背景音を止める
   document.body.classList.add("transitioning");
   $("#transitionBlock").hidden=false; // メニュー以外のタップを一切受け付けない
   $("#stage").setAttribute("aria-busy","true");
@@ -2034,6 +2258,7 @@ async function switchScene(scene){
   }
   /* 先読みから入れ替え済みなら待機はもう再生中なので、はじめに戻さない */
   if(!handedOff) playIdle(true); // 移行先場面・現在の興奮段階の待機動画をはじめから再生
+  resetIdleLineTimer(); // 移行先の待機に入ってから数える
   restartCommentTimer();
 }
 function openActionSheet(){
@@ -2332,6 +2557,7 @@ function showCountdownDigit(s){
 async function startCountdown(dest){
   if(countdownActive||transitioning||!cdDestsForScene(currentScene).includes(dest)) return;
   countdownActive=true;
+  resetIdleLineTimer(); // カウントダウン中は待機セリフを数えず、背景音も止める
   pendingTransitionVoice=null;
   document.body.classList.add("counting");
   $("#transitionBlock").hidden=false; // 遷移中と同じくタップを受け付けない
@@ -2401,6 +2627,7 @@ function cancelCountdown(){
   }
   if(uiHidden) setUiHidden(false); // 中止した場合はUIを元に戻す
   updateSceneUI();
+  resetIdleLineTimer(); // 待機に戻ったら数え直し、背景音も再開する
   restartCommentTimer();
 }
 function endCountdown(dest){
@@ -2426,6 +2653,7 @@ function endCountdown(dest){
      分が見える。音声は通常通り鳴る */
   setUiHidden(true);
   updateSceneUI();
+  resetIdleLineTimer(); // 終了後のセリフに被せないよう、ここから数え直す
   restartCommentTimer();
   fireBarrage("countdown"); // 「0」まで終わったら弾幕を流す (コメント表示オフなら流れない)
   /* 「0」の後に続けて喋るセリフ (選んだ遷移先用の2枠)。
@@ -2611,6 +2839,7 @@ function fireInk(tx,ty){
       if(!transitioning&&!countdownActive){ // 遷移・カウントダウン中に着弾してもセリフ・ゲージは動かさない
         const zone=zoneAtPoint(lx,ly);
         sayLine("ink",zone,stageOf(excitement));
+        resetIdleLineTimer(); // インクのセリフに待機セリフを被せない
         S.tapCount++; if(S.tapCount%5===0) gainAffection(1); else saveSettings();
         setExcitement(excitement+2);
       }
@@ -2631,7 +2860,9 @@ const SWITCH_DEFS=[
   {key:"reactionEnabled",label:"反応動画",hint:"タップでパーツ×段階の動画を再生"},
   {key:"reactionLoop",label:"反応動画ループ",hint:"オンで繰り返し、オフで待機動画へ戻る"},
   {key:"voiceEnabled",label:"音声",hint:"セリフ音声ファイル、なければ端末読み上げ"},
-  {key:"bubbleEnabled",label:"セリフ吹き出し",hint:"画面下にセリフを表示（音声はそのまま）"}
+  {key:"bubbleEnabled",label:"セリフ吹き出し",hint:"画面下にセリフを表示（音声はそのまま）"},
+  {key:"idleLineEnabled",label:"待機セリフ",hint:"待機中に間隔をあけて専用のセリフを言う"},
+  {key:"idleBgmEnabled",label:"背景音",hint:"待機中に吐息などの音をループ再生"}
 ];
 function renderDrawerSwitches(){
   $("#drawerSwitches").innerHTML=SWITCH_DEFS.map(d=>`
@@ -2653,6 +2884,7 @@ function applyToggleSideEffects(key){
     $("#bubble").hidden=!S.bubbleEnabled||!$("#lineText").textContent.trim();
   if(key==="commentsEnabled"){ restartCommentTimer(); if(!S.commentsEnabled){ $("#danmaku").innerHTML=""; cancelBarrage(); } }
   if(key==="reactionLoop"&&currentMode==="reaction") vidEls[activeVid].loop=S.reactionLoop;
+  if(key==="idleLineEnabled"||key==="idleBgmEnabled") resetIdleLineTimer();
   if(key==="voiceEnabled"&&!S.voiceEnabled){
     if(voiceAudio) voiceAudio.pause();
     stopCountdownAudio();
@@ -2668,12 +2900,15 @@ function closeDrawer(){ const d=$("#drawer"); d.classList.remove("on");
 /* ---------- 設定画面 ---------- */
 let settingsTab="basic";
 let commentStageSel=0, lineKindSel="tap", lineZoneSel="headFace", lineStageSel=0;
+let idleSceneSel="full", idleStageSel=0; // 待機セリフ・背景音の編集対象
 function openSettings(tab){
   closeDrawer();
+  idleSceneSel=currentScene; idleStageSel=stageOf(excitement); // 今の場面・段階から編集を始める
   $("#settings").hidden=false;
+  syncIdleAudio(); // 設定表示中は背景音を止める
   selectTab(tab||settingsTab);
 }
-function closeSettings(){ $("#settings").hidden=true; playIdle(false); restartCommentTimer(); }
+function closeSettings(){ $("#settings").hidden=true; playIdle(false); resetIdleLineTimer(); restartCommentTimer(); }
 function selectTab(tab){
   settingsTab=tab;
   document.querySelectorAll("#tabs .tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab?"true":"false"));
@@ -2751,7 +2986,7 @@ function renderBasic(){
     ${switchRowHTML("reactionLoop","反応動画ループ","オンで繰り返し、オフで待機動画をはじめから再生")}
     ${switchRowHTML("commentsEnabled","流れるコメント","自動コメントと弾幕の表示")}
     <h3>文言パック（一括書き出し・取り込み）</h3>
-    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・場面遷移のセリフ・カウントダウン後のセリフ・カウントダウン終了後のタップセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
+    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・待機セリフ・場面遷移のセリフ・カウントダウン後のセリフ・カウントダウン終了後のタップセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportTextBtn" type="button">文言を書き出す</button>
       <label class="btn fileLabel" for="textPackInput" tabindex="0" role="button">文言を読み込む</label>
@@ -2874,7 +3109,7 @@ function renderCommentPanel(){
 let talkGroupOpen=false; // 「話しかける選択肢」の開閉を描き直しでも保持する
 const transLineGroupsOpen=new Set(); // 場面遷移セリフの方向ごとの開閉も保持する
 /* セリフ1つ分の音声行 (付ける／差し替え／再生／外す)。キーで紐付く */
-function audioRowHTML(key){
+function audioRowHTML(key,emptyLabel){
   const meta=audios.get(key);
   const broken=brokenAudios.has(key);
   return `<div class="audioRow" data-audio-key="${key}">
@@ -2883,7 +3118,7 @@ function audioRowHTML(key){
     ${meta?`<span class="aname${broken?" broken":""}">${esc(meta.name)}${broken?"（再取り込みが必要）":""}</span>
       <button class="smallBtn" type="button" data-audio-play-key="${key}">再生</button>
       <button class="smallBtn" type="button" data-audio-save-cand-key="${key}">候補へ保存</button>
-      <button class="smallBtn" type="button" data-audio-del-key="${key}">音声を外す</button>`:`<span class="aname">音声なし（端末読み上げ）</span>`}
+      <button class="smallBtn" type="button" data-audio-del-key="${key}">音声を外す</button>`:`<span class="aname">${emptyLabel||"音声なし（端末読み上げ）"}</span>`}
   </div>`;
 }
 /* 音声キーのセリフ文 (再生テストで音声が無いときの読み上げ用) */
@@ -2895,6 +3130,8 @@ function textForAudioKey(key){
     : (((S.countdownAfterLines||{})[CD_DESTS[0]])||[])[Number(p[1])]||""; // 旧キー
   if(p[0]==="tapAfter") return (((S.tapAfterLines||{})[p[1]])||[])[Number(p[2])]||"";
   if(p[0]==="transition") return ((S.transitionLines||{})[p[1]]||[])[Number(p[2])]||"";
+  if(p[0]==="idleLine") return ((((S.idleLines||{})[p[1]]||[])[Number(p[2])])||[])[Number(p[3])]||"";
+  if(p[0]==="idleBgm") return ""; // 背景音は音声のみ (読み上げなし)
   return (((S.lines[p[0]]||{})[p[1]]||[])[Number(p[2])]||[])[Number(p[3])]||"";
 }
 
@@ -2907,10 +3144,70 @@ function audioKeyLabel(key){
   if(p[0]==="tapAfter") return "カウントダウン終了後タップ・"+zoneLabel(p[1])+"・"+(Number(p[2])+1)+"番";
   if(p[0]==="transition") return "遷移・"+transitionLabel(p[1])+"・"+stageLab(p[2]);
   if(p[0]==="countdown") return "カウントダウン「"+p[1]+"」";
+  if(p[0]==="idleLine") return "待機セリフ・"+sceneLabel(p[1])+"・"+stageLab(p[2])+"・"+(Number(p[3])+1)+"番";
+  if(p[0]==="idleBgm") return "背景音・"+sceneLabel(p[1])+"・"+stageLab(p[2]);
   if(p[0]==="countdownAfter") return p.length>2
     ? sceneLabel(p[1])+"用・カウントダウン後"+(Number(p[2])+1)+"番"
     : "カウントダウン後"+(Number(p[1])+1)+"番";
   return key;
+}
+
+/* ---------- 背景音の mp4 対応 ----------
+   背景音枠だけ mp4 も取り込める。WebAudio でデコードできれば
+   音声トラックだけを WAV 化して保存し、できなければ元の mp4 を
+   保存して Audio 要素での再生を試みる (再生できない場合は
+   背景音の再生時に理由をトーストで案内する)。
+   候補音声へ取り込む mp4 も同じ形にして、後から背景音枠へ
+   セットしても再生できるようにする。他のセリフ音声枠は従来通り */
+function isMp4File(file){
+  if(!file) return false;
+  const ext=(String(file.name||"").split(".").pop()||"").toLowerCase();
+  return ext==="mp4"||file.type==="video/mp4";
+}
+function audioBufferToWav(buffer){
+  const channels=Math.min(2,buffer.numberOfChannels||1);
+  const rate=buffer.sampleRate, len=buffer.length;
+  const bytes=44+len*channels*2;
+  const ab=new ArrayBuffer(bytes), dv=new DataView(ab);
+  const wstr=(off,s)=>{ for(let i=0;i<s.length;i++) dv.setUint8(off+i,s.charCodeAt(i)); };
+  wstr(0,"RIFF"); dv.setUint32(4,bytes-8,true); wstr(8,"WAVE");
+  wstr(12,"fmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true);
+  dv.setUint16(22,channels,true); dv.setUint32(24,rate,true);
+  dv.setUint32(28,rate*channels*2,true); dv.setUint16(32,channels*2,true);
+  dv.setUint16(34,16,true); wstr(36,"data"); dv.setUint32(40,len*channels*2,true);
+  const chans=[];
+  for(let c=0;c<channels;c++) chans.push(buffer.getChannelData(c));
+  let off=44;
+  for(let i=0;i<len;i++) for(let c=0;c<channels;c++){
+    const v=Math.max(-1,Math.min(1,chans[c][i]||0));
+    dv.setInt16(off,Math.round(v<0?v*32768:v*32767),true); off+=2;
+  }
+  return ab;
+}
+async function prepareMp4Audio(file){
+  if(!isMp4File(file)) return { file:file, converted:false, decodeFailed:false };
+  const original={ name:file.name, type:"video/mp4", size:file.size,
+    arrayBuffer:()=>file.arrayBuffer() };
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return { file:original, converted:false, decodeFailed:true };
+  let ctx=null;
+  try{
+    ctx=new AC();
+    const buf=await file.arrayBuffer();
+    const decoded=await new Promise((resolve,reject)=>{
+      const pr=ctx.decodeAudioData(buf,resolve,reject);
+      if(pr&&pr.catch) pr.catch(reject);
+    });
+    if(!decoded||!decoded.duration||!decoded.length) throw new Error("音声を読み取れませんでした");
+    const wav=audioBufferToWav(decoded);
+    return { converted:true, decodeFailed:false,
+      file:{ name:String(file.name||"bgm").replace(/\.[^.]+$/,"")+".wav",
+        type:"audio/wav", size:wav.byteLength, arrayBuffer:()=>Promise.resolve(wav) } };
+  }catch(e){
+    return { file:original, converted:false, decodeFailed:true };
+  }finally{
+    if(ctx&&ctx.close) ctx.close().catch(()=>{});
+  }
 }
 
 /* ---------- 候補音声 ----------
@@ -2968,16 +3265,17 @@ async function playCandidate(id){
 const stripExt=name=>String(name||"").replace(/\.[^.]+$/,"");
 const extOf=name=>{ const m=/\.[^.]+$/.exec(String(name||"")); return m?m[0]:".mp3"; };
 /* 候補を1本保存する。fileLike は File か {name,type,size,arrayBuffer} */
-async function createCandidate(fileLike,label){
+async function createCandidate(fileLike,label,extraMeta){
   const id=(window.crypto&&crypto.randomUUID?crypto.randomUUID()
     :"c"+Date.now()+"-"+Math.random().toString(36).slice(2));
   const key="candidate:"+id;
   await storeBlobRecord("audioBlobs","key",key,fileLike,()=>{
     toast("接続が切れたため自動で再試行しています…："+fileLike.name,8000);
   });
-  const meta={ key:key, id:id, candidate:true,
+  const meta=Object.assign({ key:key, id:id, candidate:true,
     label:(label||stripExt(fileLike.name)||"候補音声").slice(0,80),
-    name:fileLike.name, size:fileLike.size, created:Date.now(), format:"arraybuffer" };
+    name:fileLike.name, size:fileLike.size, created:Date.now(), format:"arraybuffer" },
+    extraMeta||{});
   await idbPut("audioMeta",meta);
   candidates.set(id,meta);
   return meta;
@@ -2986,14 +3284,26 @@ async function createCandidate(fileLike,label){
    二重に溜まらないようスキップする。結果は呼び出し側で案内する */
 async function importCandidateFiles(files){
   requestPersist();
-  let added=0, skipped=0; const errs=[];
+  let added=0, skipped=0, converted=0, decodeFailed=0; const errs=[];
   for(const f of files){
-    if(!isAudioFile(f)||!f.size){ skipped++; continue; }
-    if([...candidates.values()].some(c=>c.name===f.name&&c.size===f.size)){ skipped++; continue; }
-    try{ await createCandidate(f); added++; }
+    /* 候補音声は mp4 も受け付ける (背景音枠へ後からセットできるよう、
+       音声だけ取り出して保存する。できなければ mp4 のまま保存する) */
+    if((!isAudioFile(f)&&!isMp4File(f))||!f.size){ skipped++; continue; }
+    if([...candidates.values()].some(c=>(c.name===f.name&&c.size===f.size)||
+        (c.sourceName===f.name&&c.sourceSize===f.size))){ skipped++; continue; }
+    try{
+      const prep=await prepareMp4Audio(f);
+      await createCandidate(prep.file,stripExt(f.name),
+        isMp4File(f)?{sourceName:f.name,sourceSize:f.size,
+          convertedFromMp4:prep.converted}:null);
+      added++;
+      if(prep.converted) converted++;
+      if(prep.decodeFailed) decodeFailed++;
+    }
     catch(e){ errs.push(f.name+"："+errText(e)); }
   }
-  return {added:added,skipped:skipped,errs:errs};
+  return {added:added,skipped:skipped,converted:converted,
+    decodeFailed:decodeFailed,errs:errs};
 }
 async function copyCandidateToSlot(id,key){
   const meta=candidates.get(id); if(!meta||!key) return;
@@ -3002,14 +3312,22 @@ async function copyCandidateToSlot(id,key){
   catch(e){ r=null; }
   if(!r){ toast("この候補音声の保存データが壊れているためセットできません",8000); return; }
   const blob=r.blob;
-  await storeAudio(key,{
-    name:meta.label+extOf(meta.name), type:blob.type, size:blob.size,
-    arrayBuffer:()=>blob.arrayBuffer()
-  },{sourceCandidateId:id});
+  let fileLike={ name:meta.label+extOf(meta.name), type:blob.type, size:blob.size,
+    arrayBuffer:()=>blob.arrayBuffer() };
+  let prepNote="";
+  if(key.startsWith("idleBgm:")&&isMp4File(fileLike)){
+    /* mp4のまま候補に残っているものは、背景音へセットするときに
+       音声だけ取り出せるかもう一度試す */
+    const prep=await prepareMp4Audio(fileLike);
+    fileLike=prep.file;
+    if(prep.converted) prepNote="（mp4から音声だけ取り出して保存しました）";
+    else if(prep.decodeFailed) prepNote="（mp4のまま保存しました。再生できない場合はmp3等で取り込み直してください）";
+  }
+  await storeAudio(key,fileLike,{sourceCandidateId:id});
   stopCandidatePlay();
   closeCandidatePicker();
   renderTapPanel();
-  toast("「"+meta.label+"」を"+audioKeyLabel(key)+"にセットしました",5000);
+  toast("「"+meta.label+"」を"+audioKeyLabel(key)+"にセットしました"+prepNote,prepNote?8000:5000);
 }
 /* セット済み音声を候補へコピーして取っておく (差し替える前の退避にも) */
 async function copySlotToCandidate(key){
@@ -3151,6 +3469,12 @@ function renderTapPanel(){
   const cdRows=CD_STEPS.map(s=>`<div class="slotRow"><span class="num">${s.n}</span>
       <span style="align-self:center;color:var(--dim);font-size:13px">「${CD_READING[s.n]}」</span></div>
     ${audioRowHTML(`countdown:${s.n}`)}`).join("");
+  if(!SCENES.some(sc=>sc.id===idleSceneSel)) idleSceneSel="full";
+  const idleRows=(S.idleLines||{})[idleSceneSel]||[["","",""],["","",""],["","",""]];
+  const idleTextCount=idleRows.flat().filter(x=>String(x||"").trim()).length;
+  const idleAudioCount=[0,1,2].reduce((n,st)=>n+[0,1,2]
+    .filter(i=>audios.has(`idleLine:${idleSceneSel}:${st}:${i}`)).length,0);
+  const idleBgmCount=[0,1,2].filter(st=>audios.has(`idleBgm:${idleSceneSel}:${st}`)).length;
   p.innerHTML=`
     <h3>セリフ編集（反応6種×段階3×3パターン）</h3>
     <p class="note">タップ時とインク着弾時、それぞれパーツ（反応6種）と興奮段階に合わせてランダムに表示されます。音声ファイルを付けるとその音声を（文が空欄でも再生されます）、付けなければ端末の読み上げで読みます。</p>
@@ -3161,6 +3485,23 @@ function renderTapPanel(){
     <div class="chips">${ZONES.map(z=>`<button class="chip" type="button" data-zone="${z.id}" aria-pressed="${lineZoneSel===z.id}">${esc(zoneLabel(z.id))}</button>`).join("")}</div>
     <div class="chips">${STAGES.map((s,i)=>`<button class="chip" type="button" data-stage="${i}" aria-pressed="${lineStageSel===i}">興奮${s.range}</button>`).join("")}</div>
     <div id="lineSlots"></div>
+    <h3>待機セリフ（場面×段階×3パターン）</h3>
+    <p class="note">待機中、設定した間隔ごとに専用のセリフをランダムに言います（直前と同じものは連続しません）。場面と興奮段階ごとに3枠あり、その段階が全部空欄（文も音声もない）なら同じ場面の近い段階で代用し、場面全体が空欄なら何も言いません。音声ファイルを付けるとその音声を（文が空欄でも再生されます）、付けなければ端末の読み上げで読みます。反応動画・遷移・カウントダウン・設定・シート表示中は数えず、タップやインクでセリフが鳴ったら数え直します。場面・段階が変わっても数え直します。</p>
+    ${switchRowHTML("idleLineEnabled","待機セリフ","待機中に間隔をあけて専用のセリフを言う")}
+    ${sliderField("idleLineInterval","間隔",3,60,1,S.idleLineInterval,"秒")}
+    <div class="chips">${SCENES.map(sc=>`<button class="chip" type="button" data-idle-scene="${sc.id}" aria-pressed="${idleSceneSel===sc.id}">${esc(sceneLabel(sc.id))}</button>`).join("")}</div>
+    <div class="chips">${STAGES.map((s,i)=>`<button class="chip" type="button" data-idle-stage="${i}" aria-pressed="${idleStageSel===i}">興奮${s.range}</button>`).join("")}</div>
+    <p class="note">「${esc(sceneLabel(idleSceneSel))}」の待機セリフは文 ${idleTextCount}/9・音声 ${idleAudioCount}/9、背景音は ${idleBgmCount}/3 設定済みです。下の背景音も同じ場面・段階の枠です。</p>
+    <div id="idleLineSlots">
+    ${(idleRows[idleStageSel]||["","",""]).map((tx,i)=>`<div class="slotRow"><span class="num">${i+1}</span>
+      <textarea class="textIn" rows="2" maxlength="120" data-idle-line="${i}" aria-label="${esc(sceneLabel(idleSceneSel))}・興奮${STAGES[idleStageSel].range}の待機セリフ${i+1}" placeholder="待機中に言うセリフ${i+1}">${esc(tx)}</textarea></div>
+      ${audioRowHTML(`idleLine:${idleSceneSel}:${idleStageSel}:${i}`)}`).join("")}
+    </div>
+    <h3>背景音（待機中・場面×段階×1つ）</h3>
+    <p class="note">吐息などの音声ファイルを付けると、待機中にループ再生します。場面と興奮段階ごとに1枠で、その段階が空欄なら同じ場面の近い段階で代用し、場面全体が空欄なら無音です。セリフとは別系統なので、待機セリフやタップセリフと同時でも背景として鳴り続けます。反応動画・遷移・カウントダウン・設定・プレイヤー表示中は止まり、待機に戻ると再開します。自動再生制限で鳴らない場合は、画面を一度タップすると始まります。背景音だけ mp4 も取り込めます（音声だけ取り出して保存し、取り出せない場合は mp4 のまま再生を試みます）。</p>
+    ${switchRowHTML("idleBgmEnabled","背景音","待機中に吐息などの音をループ再生")}
+    ${sliderField("idleBgmVolume","背景音の音量",0,100,1,S.idleBgmVolume,"%")}
+    ${audioRowHTML(`idleBgm:${idleSceneSel}:${idleStageSel}`,"音声なし（無音）")}
     <h3>カウントダウン終了後のタップセリフ</h3>
     <p class="note">カウントダウンが終わった後、その場面にいる間（ピンクと♥の演出が残っている間）にタップしたときのセリフです。部位ごとに3パターンまで設定でき、タップのたびに、文か音声のあるものからランダムに1つ喋ります（文が空欄でも音声だけ再生されます）。文も音声もない部位は通常のタップセリフになります。興奮段階では分けません。部位は上のボタンで切り替えます（今は「${esc(zoneLabel(lineZoneSel))}」）。</p>
     <div id="tapAfterSlots">
@@ -3191,7 +3532,7 @@ function renderTapPanel(){
         <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${dest}:${i}" aria-label="${esc(sceneLabel(dest))}用・カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
         ${audioRowHTML(`countdownAfter:${dest}:${i}`)}`).join("")}`).join("")}
     <h3>候補音声（${candidates.size}本）</h3>
-    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。名前は一覧で直接変えられます。</p>
+    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。名前は一覧で直接変えられます。mp4 も候補に取り込めて、背景音枠へセットできます（音声だけ取り出して保存する場合があります）。</p>
     <div class="field">
       <input class="textIn" id="candidateSearch" type="search" value="${esc(candidateSearchQuery)}" placeholder="候補の名前で検索" aria-label="候補音声を名前で検索">
     </div>
@@ -3200,7 +3541,7 @@ function renderTapPanel(){
     </div>
     <div id="candidateManageList">${candidateManageListHTML()}</div>
     <h3>音声ファイルの一括取り込み・削除</h3>
-    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / upper3 / upper31 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21 / upper31）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
+    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / upper3 / upper31 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21 / upper31）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
@@ -3210,6 +3551,15 @@ function renderTapPanel(){
   p.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{ lineKindSel=b.dataset.kind; renderTapPanel(); }));
   p.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",()=>{ lineZoneSel=b.dataset.zone; renderTapPanel(); }));
   p.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{ lineStageSel=Number(b.dataset.stage); renderTapPanel(); }));
+  bindSwitches(p);
+  bindSlider("idleLineInterval","秒",v=>{ S.idleLineInterval=v; saveSettings(); resetIdleLineTimer(); });
+  bindSlider("idleBgmVolume","%",v=>{ S.idleBgmVolume=v; saveSettings(); ensureBgmEl(); });
+  p.querySelectorAll("[data-idle-scene]").forEach(b=>b.addEventListener("click",()=>{ idleSceneSel=b.dataset.idleScene; renderTapPanel(); }));
+  p.querySelectorAll("[data-idle-stage]").forEach(b=>b.addEventListener("click",()=>{ idleStageSel=Number(b.dataset.idleStage); renderTapPanel(); }));
+  p.querySelectorAll("[data-idle-line]").forEach(tx=>tx.addEventListener("input",()=>{
+    if(!S.idleLines[idleSceneSel]) S.idleLines[idleSceneSel]=[["","",""],["","",""],["","",""]];
+    S.idleLines[idleSceneSel][idleStageSel][Number(tx.dataset.idleLine)]=tx.value; saveSettings();
+  }));
   const slots=S.lines[lineKindSel][lineZoneSel][lineStageSel];
   $("#lineSlots").innerHTML=slots.map((t,i)=>{
     const key=`${lineKindSel}:${lineZoneSel}:${lineStageSel}:${i}`;
@@ -3247,6 +3597,7 @@ function renderTapPanel(){
     const key=b.dataset.audioDelKey;
     await idbDel("audioMeta",key); await idbDel("audioBlobs",key);
     audios.delete(key); brokenAudios.delete(key); invalidateCdAudio(key);
+    if(key.startsWith("idleBgm:")) invalidateIdleBgm(key);
     renderTapPanel(); toast("音声を外しました");
   }));
   p.querySelectorAll("[data-audio-cand-key]").forEach(b=>b.addEventListener("click",()=>{
@@ -3291,6 +3642,7 @@ function renderTapPanel(){
       }
     }catch(err){ toast("音声を削除できませんでした："+errText(err),8000); renderTapPanel(); return; }
     audios.clear(); brokenAudios.clear();
+    invalidateIdleBgm(); // 背景音も止める
     stopCountdownAudio();
     for(const url of cdAudioCache.values()) if(url) URL.revokeObjectURL(url);
     cdAudioCache.clear();
@@ -3731,6 +4083,7 @@ async function openPlayer(id){
   v.dataset.url=url; v.dataset.vidId=id;
   v.src=url;
   $("#player").hidden=false;
+  syncIdleAudio(); // プレイヤー表示中は背景音を止める
   v.play().catch(()=>{ /* 音声付き自動再生が止められた場合は再生ボタンで開始 */ });
 }
 $("#playerVid").addEventListener("error",()=>{
@@ -3745,6 +4098,7 @@ function closePlayer(){
   if(v.dataset.url&&v.dataset.url!==urlCache.get(v.dataset.vidId)) URL.revokeObjectURL(v.dataset.url);
   delete v.dataset.url; delete v.dataset.vidId;
   $("#player").hidden=true;
+  syncIdleAudio();
 }
 
 /* ---------- 音声取り込み ---------- */
@@ -3775,6 +4129,7 @@ async function storeAudio(key,file,extraMeta){
   if(!saved) throw lastErr||new Error("保存に失敗しました");
   brokenAudios.delete(key); brokenToasted.delete("audio:"+key);
   invalidateCdAudio(key); // カウントダウン音声の差し替えを次回に反映する
+  if(key.startsWith("idleBgm:")) invalidateIdleBgm(key); // 背景音の差し替えも反映する
 }
 async function importAudioBulk(files){
   /* ファイル名の規則:
@@ -3788,7 +4143,11 @@ async function importAudioBulk(files){
      countdown-after-1.mp3             旧形式 (最初の遷移先の番号1〜2として扱う)
      tap-after-headFace-1.mp3          カウントダウン終了後のタップセリフ
                                        (tap-after-反応-番号1〜3)
-     規則に合わない音声は捨てずに候補音声へ保存する */
+     idle-line-upper11-2-1.mp3         待機セリフ (idle-line-場面記号-段階-番号)
+     idle-bgm-upper11-2.mp3            背景音 (idle-bgm-場面記号-段階。
+                                       背景音だけ mp4 も可で、音声だけ
+                                       取り出して保存する)
+     規則に合わない音声 (mp4含む) は捨てずに候補音声へ保存する */
   const sceneAlt="(upper11|upper12|upper21|upper31|upper1|upper2|upper3|full|upper|lower|scene3|scene4)";
   const reCdAfterScene=/countdown[-_]after[-_](upper111|upper112|upper121|upper131|upper11|upper12|upper21|upper31)[-_]([1-2])(?![0-9])/i;
   const reCdAfter=/countdown[-_]after[-_]([1-2])(?![0-9])/i;
@@ -3796,13 +4155,19 @@ async function importAudioBulk(files){
   const reTrans=new RegExp("transition[-_]"+sceneAlt+"[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
   const reTapAfter=/tap[-_]after[-_](headFace|arm|chest|belly|legs|other)[-_]([1-3])(?![0-9])/i;
   const re=/(tap|ink)[-_](headFace|arm|chest|belly|legs|other)[-_]([0-2])[-_]([1-3])/i;
+  const reIdleLine=new RegExp("idle[-_]line[-_]"+sceneAlt+"[-_]([0-2])[-_]([1-3])(?![0-9])","i");
+  const reIdleBgm=new RegExp("idle[-_]bgm[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
   const cdDestOf=sym=>({upper111:"upper11",upper112:"upper12",
     upper121:"upper21",upper131:"upper31"}[sym]||sym);
-  let ok=0, ng=0; const errs=[]; const unmatched=[];
+  let ok=0, ng=0, bgmConverted=0, bgmDecodeFailed=0;
+  const errs=[]; const unmatched=[];
   for(const f of files){
-    if(!isAudioFile(f)){ ng++; continue; }
     let key=null, m;
-    if((m=f.name.match(reCdAfterScene))){
+    if((m=f.name.match(reIdleLine))){
+      key=`idleLine:${m[1].toLowerCase()}:${m[2]}:${Number(m[3])-1}`;
+    }else if((m=f.name.match(reIdleBgm))){
+      key=`idleBgm:${m[1].toLowerCase()}:${m[2]}`;
+    }else if((m=f.name.match(reCdAfterScene))){
       const dest=cdDestOf(m[1].toLowerCase());
       if(CD_DESTS.includes(dest)) key=`countdownAfter:${dest}:${Number(m[2])-1}`;
     }else if((m=f.name.match(reCdAfter))){
@@ -3819,9 +4184,21 @@ async function importAudioBulk(files){
       const zone=ZONES.find(z=>z.id.toLowerCase()===m[2].toLowerCase()).id;
       key=`${m[1].toLowerCase()}:${zone}:${m[3]}:${Number(m[4])-1}`;
     }
-    if(!key){ unmatched.push(f); continue; }
+    if(!key){
+      /* 規則に合わない音声・mp4は候補音声へ (mp4は背景音へ後からセットできる) */
+      if(isAudioFile(f)||isMp4File(f)) unmatched.push(f); else ng++;
+      continue;
+    }
+    if(key.startsWith("idleBgm:")){
+      if(!isAudioFile(f)&&!isMp4File(f)){ ng++; continue; }
+    }else if(!isAudioFile(f)){ ng++; continue; } // 他のセリフ音声枠は mp4 不可 (従来通り)
     try{
-      await storeAudio(key,f);
+      if(key.startsWith("idleBgm:")&&isMp4File(f)){
+        const prep=await prepareMp4Audio(f);
+        await storeAudio(key,prep.file,{convertedFromMp4:prep.converted});
+        if(prep.converted) bgmConverted++;
+        if(prep.decodeFailed) bgmDecodeFailed++;
+      }else await storeAudio(key,f);
       ok++;
     }catch(e){ errs.push(f.name+"："+errText(e)); }
   }
@@ -3830,15 +4207,18 @@ async function importAudioBulk(files){
   if(unmatched.length){
     const r=await importCandidateFiles(unmatched);
     candAdded=r.added; candSkipped=r.skipped;
+    bgmConverted+=r.converted||0; bgmDecodeFailed+=r.decodeFailed||0;
     for(const e of r.errs) errs.push(e);
   }
   if(settingsTab==="tap"&&!$("#settings").hidden) renderTapPanel();
   toast(ok+"本を紐付けました"
+    +(bgmConverted?`（mp4 ${bgmConverted}本は音声だけ取り出して保存）`:"")
+    +(bgmDecodeFailed?`（mp4 ${bgmDecodeFailed}本は音声を取り出せなかったためmp4のまま保存。再生できない場合はmp3等で取り込み直してください）`:"")
     +(candAdded?`／名前が合わない ${candAdded}本は候補音声に保存しました`:"")
     +(candSkipped?`（候補と重複等で ${candSkipped}本スキップ）`:"")
     +(ng?`（音声でない ${ng}本はスキップ）`:"")
     +(errs.length?"／失敗："+errs.join(" ／ "):""),
-        errs.length||candAdded?9000:2600);
+        errs.length||candAdded||bgmConverted||bgmDecodeFailed?9000:2600);
 }
 
 /* ---------- バックアップ ---------- */
@@ -3851,9 +4231,11 @@ function exportBackup(){
       bubbleEnabled:S.bubbleEnabled,
       commentsEnabled:S.commentsEnabled, commentOpacity:S.commentOpacity,
       commentIntervals:S.commentIntervals, reactionEnabled:S.reactionEnabled,
-      reactionLoop:S.reactionLoop, inkMode:S.inkMode, inkOpacity:S.inkOpacity, inkSize:S.inkSize },
+      reactionLoop:S.reactionLoop, inkMode:S.inkMode, inkOpacity:S.inkOpacity, inkSize:S.inkSize,
+      idleLineEnabled:S.idleLineEnabled, idleLineInterval:S.idleLineInterval,
+      idleBgmEnabled:S.idleBgmEnabled, idleBgmVolume:S.idleBgmVolume },
     lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
-    tapAfterLines:S.tapAfterLines,
+    tapAfterLines:S.tapAfterLines, idleLines:S.idleLines,
     comments:S.comments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
@@ -3882,6 +4264,7 @@ async function importBackup(file){
     if(data.transitionLines) S.transitionLines=cleanTransitionLines(data.transitionLines)||S.transitionLines;
     if(data.countdownAfterLines) S.countdownAfterLines=cleanCountdownAfterLines(data.countdownAfterLines)||S.countdownAfterLines;
     if(data.tapAfterLines) S.tapAfterLines=cleanTapAfterLines(data.tapAfterLines)||S.tapAfterLines;
+    if(data.idleLines) S.idleLines=cleanIdleLines(data.idleLines)||S.idleLines;
     if(Array.isArray(data.comments)&&data.comments.length===4) S.comments=data.comments;
     if(data.sceneNames) S.sceneNames=cleanNameMap(data.sceneNames,SCENES);
     if(data.partNames) S.partNames=cleanNameMap(data.partNames,PARTS);
@@ -3905,11 +4288,16 @@ async function importBackup(file){
       }
     }
     S=Object.assign(loadSettings(),S); // 形の正規化を通す
+    S.idleLines=cleanIdleLines(S.idleLines)||clone(DEFAULT_IDLE_LINES);
+    S.idleLineEnabled=S.idleLineEnabled!==false;
+    S.idleBgmEnabled=S.idleBgmEnabled!==false;
+    S.idleLineInterval=Math.min(60,Math.max(3,Math.round(Number(S.idleLineInterval)||10)));
+    S.idleBgmVolume=Math.min(100,Math.max(0,Math.round(Number.isFinite(Number(S.idleBgmVolume))?Number(S.idleBgmVolume):50)));
     S.assignments=normalizeAssignments(S.assignments);
     saveSettings(true);
     updateGauges(); updateInkUI(); updateSceneUI(); if(guideVisible) renderGuide();
     applyToggleSideEffects("bubbleEnabled"); // 読み込んだ吹き出し設定をその場で反映
-    restartCommentTimer(); playIdle(true);
+    restartCommentTimer(); playIdle(true); resetIdleLineTimer();
     if(!$("#settings").hidden) selectTab(settingsTab);
     toast("バックアップを読み込みました");
   }catch(e){ toast("読み込めませんでした："+errText(e)+"（バックアップJSONを確認してください）",8000); }
@@ -3923,7 +4311,7 @@ function exportTextPack(){
     sceneNames:Object.fromEntries(SCENES.map(sc=>[sc.id,sceneLabel(sc.id)])),
     partNames:Object.fromEntries(PARTS.map(pt=>[pt.id,partLabel(pt.id)])),
     lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
-    tapAfterLines:S.tapAfterLines,
+    tapAfterLines:S.tapAfterLines, idleLines:S.idleLines,
     comments:S.comments,
     talkChoices:S.talkChoices, miscLines:S.miscLines
   };
@@ -3972,6 +4360,10 @@ function validateTextPack(data){
     out.tapAfterLines=cleanTapAfterLines(data.tapAfterLines);
     if(!out.tapAfterLines) throw new Error("カウントダウン終了後のタップセリフ (tapAfterLines) の形が違います（反応6種ごとに文字列3つ分が必要です）");
   }
+  if(data.idleLines!==undefined){
+    out.idleLines=cleanIdleLines(data.idleLines);
+    if(!out.idleLines) throw new Error("待機セリフ (idleLines) の形が違います（場面ごとに段階3つ×文字列3つ分が必要です）");
+  }
   if(data.comments!==undefined){
     out.comments=cleanComments(data.comments);
     if(!out.comments) throw new Error("コメント (comments) の形が違います（4段階分が必要です）");
@@ -3997,12 +4389,14 @@ async function importTextPack(file){
     if(pack.transitionLines) S.transitionLines=pack.transitionLines;
     if(pack.countdownAfterLines) S.countdownAfterLines=pack.countdownAfterLines;
     if(pack.tapAfterLines) S.tapAfterLines=pack.tapAfterLines;
+    if(pack.idleLines) S.idleLines=pack.idleLines;
     if(pack.comments) S.comments=pack.comments;
     if(pack.talkChoices) S.talkChoices=pack.talkChoices;
     if(pack.miscLines) S.miscLines=pack.miscLines;
     saveSettings(true);
     updateGauges(); updateSceneUI(); if(guideVisible) renderGuide();
     showLine($("#lineText").textContent,stageOf(excitement));
+    resetIdleLineTimer();
     if(!$("#settings").hidden) selectTab(settingsTab);
     toast("文言パックを取り込みました",5000);
   }catch(e){
@@ -4021,10 +4415,12 @@ function resetTexts(){
   S.transitionLines=clone(DEFAULT_TRANSITION_LINES);
   S.countdownAfterLines=clone(DEFAULT_COUNTDOWN_AFTER_LINES);
   S.tapAfterLines=clone(DEFAULT_TAP_AFTER_LINES);
+  S.idleLines=clone(DEFAULT_IDLE_LINES); // 待機セリフ文も空欄に戻す (背景音の割り当ては残る)
   S.comments=clone(DEFAULT_COMMENTS);
   saveSettings(true);
   updateGauges(); updateSceneUI(); if(guideVisible) renderGuide();
   showLine(miscLine("greeting"),stageOf(excitement));
+  resetIdleLineTimer();
   restartCommentTimer();
   if(!$("#settings").hidden) selectTab(settingsTab);
   toast("文言を初期化しました。動画・音声と割り当てはそのままです",5000);
@@ -4048,6 +4444,7 @@ function openTalk(){
     const text=pickNoRepeat(`talk:${choiceIdx}`,c.replies.filter(r=>r.trim()),t=>t,(t,last)=>t===last)||"";
     showLine(text,stageOf(excitement));
     speak("talk","other",stageOf(excitement),-1,text);
+    resetIdleLineTimer(); // 返事に待機セリフを被せない
     gainAffection(c.aff);
     setExcitement(excitement+2);
   }));
@@ -4095,7 +4492,7 @@ $("#levelUp").addEventListener("click",()=>{
   updateGauges();
   showLine(miscLine("levelUp",unlockedLevel-1),stageOf(excitement));
   speak("talk","other",stageOf(excitement),-1,$("#lineText").textContent);
-  playIdle(true); restartCommentTimer();
+  playIdle(true); resetIdleLineTimer(); restartCommentTimer();
 });
 $("#inkToggle").addEventListener("click",()=>{
   if(transitioning||countdownActive) return;
@@ -4187,11 +4584,23 @@ $("#videoReplaceInput").addEventListener("change",async e=>{
 $("#audioSlotInput").addEventListener("change",async e=>{
   const f=e.target.files[0];
   if(!f){ e.target.value=""; return; }
-  if(!isAudioFile(f)){ toast("音声ファイルではないようです（mp3 / m4a / wav を選んでください）",7000); e.target.value=""; return; }
+  const isBgmSlot=!!(pendingAudioKey&&pendingAudioKey.startsWith("idleBgm:"));
+  if(!isAudioFile(f)&&!(isBgmSlot&&isMp4File(f))){
+    toast(isBgmSlot
+      ?"音声ファイルではないようです（mp3 / m4a / wav / mp4 を選んでください）"
+      :"音声ファイルではないようです（mp3 / m4a / wav を選んでください。mp4は背景音枠だけ取り込めます）",7000);
+    e.target.value=""; return;
+  }
   try{
     if(!pendingAudioKey) throw new Error("付ける先が分かりませんでした");
-    await storeAudio(pendingAudioKey,f);
-    renderTapPanel(); toast("音声を付けました");
+    let note="";
+    if(isBgmSlot&&isMp4File(f)){
+      const prep=await prepareMp4Audio(f);
+      await storeAudio(pendingAudioKey,prep.file,{convertedFromMp4:prep.converted});
+      note=prep.converted?"（mp4から音声だけ取り出して保存しました）"
+        :"（mp4のまま保存しました。再生できない場合はmp3等で取り込み直してください）";
+    }else await storeAudio(pendingAudioKey,f);
+    renderTapPanel(); toast("音声を付けました"+note,note?8000:2600);
   }catch(err){ toast("音声を保存できませんでした："+errText(err),8000); }
   e.target.value="";
 });
@@ -4211,6 +4620,8 @@ $("#candidateInput").addEventListener("change",async e=>{
     if(settingsTab==="tap"&&!$("#settings").hidden) renderTapPanel();
     if(!$("#candidateOverlay").hidden) renderCandidatePickList();
     toast("候補音声を"+r.added+"本取り込みました"
+      +(r.converted?`（mp4 ${r.converted}本は音声だけ取り出して保存）`:"")
+      +(r.decodeFailed?`（mp4 ${r.decodeFailed}本はmp4のまま保存）`:"")
       +(r.skipped?`（重複・音声でない ${r.skipped}本はスキップ）`:"")
       +(r.errs.length?"／失敗："+r.errs.join(" ／ "):""),
       r.errs.length?12000:5000);
@@ -4356,7 +4767,9 @@ async function refreshFromDB(force){
       const ae=document.activeElement;
       const editing=ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT");
       if(!editing && !$("#settings").hidden && (settingsTab==="video"||settingsTab==="tap")) selectTab(settingsTab);
+      invalidateIdleBgm(); // 読み直した音声に合わせて背景音も読み直す
       if(!hadCurrent || !videos.has(hadCurrent) || currentMode==="none") playIdle(true);
+      resetIdleLineTimer();
       if(videos.size<prevVideos || audios.size+candidates.size<prevAudios){
         toast("端末内ストレージから一部の動画・音声が見つかりませんでした。ブラウザに消された可能性があります。動画ライブラリから取り込み直してください",12000);
       }else if(videos.size>prevVideos){
@@ -4367,6 +4780,7 @@ async function refreshFromDB(force){
   finally{ refreshingDb=false; }
 }
 document.addEventListener("visibilitychange",()=>{
+  syncIdleAudio(); // バックグラウンドでは背景音を止め、戻ったら再開する
   if(document.visibilityState==="visible") refreshFromDB(false);
 });
 window.addEventListener("pageshow",e=>{ if(e.persisted) refreshFromDB(true); });
@@ -4379,6 +4793,9 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
   updateGauges(); updateInkUI(); updateSceneUI(); sizeCanvases();
   showLine(miscLine("greeting"),0);
   let dbLoaded=false;
+  /* 端末内ストレージの読み込みが長引いても、待機セリフ・背景音を
+     止めたままにしない (音声の割り当ては読み込み後に反映される) */
+  const readyFallback=setTimeout(()=>{ idleAudioReady=true; resetIdleLineTimer(); },3000);
   try{
     const [vmetas,ametas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta")]);
     (vmetas||[]).forEach(m=>videos.set(m.id,m));
@@ -4396,6 +4813,9 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
         .map(id=>id&&videos.has(id)?id:null);
   }
   await playIdle(true);
+  clearTimeout(readyFallback);
+  idleAudioReady=true; // 読み込みが終わってから待機セリフ・背景音を始める
+  resetIdleLineTimer();
   restartCommentTimer();
   validateLegacyRecords().catch(()=>{});
   requestPersist();
