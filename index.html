@@ -269,7 +269,8 @@
   .audioRow .aname.broken{color:#ffb3b3;font-weight:700}
   .smallBtn{min-height:40px;padding:8px 13px;border-radius:11px;border:1px solid var(--line);
     background:rgba(255,255,255,.07);color:var(--text);font-size:12.5px;font-weight:700}
-  #commentPreview{position:relative;height:74px;border-radius:14px;overflow:hidden;
+  /* プレビューも本番と同じく上から下まで広く流れる分布を見せるため高めにする */
+  #commentPreview{position:relative;height:180px;border-radius:14px;overflow:hidden;
     background:linear-gradient(135deg,#2c1f42,#191126);border:1px solid var(--line);margin:8px 0}
   #commentPreview .ditem{animation-duration:4.5s}
 
@@ -665,6 +666,11 @@ const emptyLineSet = ()=>Object.fromEntries(ZONES.map(z=>[z.id,
 const DEFAULT_TAP_LINES = emptyLineSet();
 const DEFAULT_INK_LINES = emptyLineSet();
 const DEFAULT_COMMENTS = [0,1,2,3].map(()=>Array(10).fill(""));
+/* 弾幕コメントは共通10枠 (comments[3]) に加えて場面ごとに10枠。
+   弾幕の抽選プールは合計10個で、現在場面の分を優先して全部入れ、
+   足りない分を共通からランダムに補う。初期値は空欄 */
+const emptySceneBarrageComments = ()=>Object.fromEntries(SCENES.map(sc=>[sc.id,Array(10).fill("")]));
+const DEFAULT_SCENE_BARRAGE_COMMENTS = emptySceneBarrageComments();
 const DEFAULT_TALK_CHOICES = [2,1,2,2].map(aff=>({ label:"", replies:["","",""], aff }));
 const DEFAULT_MISC_LINES = { greeting:"", levelUp:["",""] };
 /* 場面遷移のセリフ: 方向 (22) × 興奮度3段階で各1つ。初期値は空欄で、
@@ -821,6 +827,24 @@ function cleanComments(v){
     ?Array.from({length:10},(_,i)=>typeof v[st][i]==="string"?v[st][i].slice(0,60):""):null);
   return out.some(r=>r===null)?null:out;
 }
+/* 場面別弾幕コメントの形チェック。一部の場面だけ入っている
+   文言パックも受け付け、足りない場面・枠は空欄で埋める。
+   形が壊れていれば null (場面別が無い旧データは呼び出し側で空欄のまま) */
+function cleanSceneBarrageComments(v){
+  if(!v||typeof v!=="object"||Array.isArray(v)) return null;
+  const out=emptySceneBarrageComments();
+  for(const sc of SCENES){
+    const arr=v[sc.id];
+    if(arr===undefined) continue;
+    if(!Array.isArray(arr)) return null;
+    for(let i=0;i<10;i++){
+      if(arr[i]===undefined) continue;
+      if(typeof arr[i]!=="string") return null;
+      out[sc.id][i]=arr[i].slice(0,60);
+    }
+  }
+  return out;
+}
 function defaultSettings(){
   return {
     name:"Character Talk", affection:0, tapCount:0,
@@ -839,6 +863,7 @@ function defaultSettings(){
     tapAfterLines:clone(DEFAULT_TAP_AFTER_LINES),
     idleLines:clone(DEFAULT_IDLE_LINES),
     comments:clone(DEFAULT_COMMENTS),
+    sceneBarrageComments:clone(DEFAULT_SCENE_BARRAGE_COMMENTS),
     assignments:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,[null,null,null]])),
       reaction:Object.fromEntries(ZONES.map(z=>[z.id,[null,null,null]])),
@@ -872,7 +897,7 @@ function loadSettings(){
     if(!raw) return d;
     const s = JSON.parse(raw);
     for(const k of Object.keys(d)){
-      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="tapAfterLines"||k==="idleLines"||k==="comments"||k==="assignments") continue;
+      if(k==="lines"||k==="transitionLines"||k==="countdownAfterLines"||k==="tapAfterLines"||k==="idleLines"||k==="comments"||k==="sceneBarrageComments"||k==="assignments") continue;
       if(s[k]!==undefined) d[k]=s[k];
     }
     if(s.lines && s.lines.tap && s.lines.ink) d.lines=s.lines;
@@ -885,6 +910,9 @@ function loadSettings(){
     /* 旧保存データには待機セリフが無いので、その場合は空欄のまま */
     d.idleLines=cleanIdleLines(s.idleLines)||d.idleLines;
     if(Array.isArray(s.comments) && s.comments.length===4) d.comments=s.comments;
+    /* 旧保存データには場面別弾幕が無いので、その場合は空欄のまま
+       (共通の弾幕10枠は comments[3] としてそのまま残る) */
+    d.sceneBarrageComments=cleanSceneBarrageComments(s.sceneBarrageComments)||d.sceneBarrageComments;
     if(s.assignments) d.assignments=normalizeAssignments(s.assignments);
     // 形を正規化 (壊れた保存値でも落ちない)
     for(const kind of ["tap","ink"]) for(const z of ZONES){
@@ -2029,7 +2057,9 @@ function spawnComment(text,big,parent){
   const el=document.createElement("div");
   el.className="ditem round";
   el.textContent=text;
-  const laneTop=big? 4+Math.random()*62 : 5+Math.random()*48;
+  /* 通常コメントも弾幕も画面の上から下まで広く流す
+     (下部UIと重なりすぎないよう下限は約88%まで) */
+  const laneTop=4+Math.random()*84;
   el.style.top=laneTop+"%";
   el.style.fontSize=(big? 22+Math.random()*10 : 17+Math.random()*7)+"px";
   el.style.opacity=S.commentOpacity/100;
@@ -2060,14 +2090,40 @@ function cancelBarrage(){
   clearInterval(barrageSpawnTimer); barrageSpawnTimer=null;
   barrageMode=null;
 }
+/* 弾幕の抽選プールは合計10個。現在場面の弾幕コメント (空欄除外) を
+   優先して全部入れ、10個に満たない分は共通 (comments[3]) から
+   ランダムに選んで補う。場面が10個あれば場面分だけ、場面が0個なら
+   共通から10個。共通が足りなければある分だけ。同じ文が場面と共通の
+   両方にある場合は重複させない。プールは弾幕開始時に1回だけ決める */
+function barragePool(sceneId){
+  const seen=new Set();
+  const take=(arr)=>{
+    const out=[];
+    for(const c of arr||[]){
+      const t=String(c||"").trim();
+      if(t&&!seen.has(t)){ seen.add(t); out.push(t); }
+    }
+    return out;
+  };
+  const pool=take((S.sceneBarrageComments||{})[sceneId]).slice(0,10);
+  if(pool.length<10){
+    const common=take(S.comments[3]);
+    for(let i=common.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      const tmp=common[i]; common[i]=common[j]; common[j]=tmp;
+    }
+    pool.push(...common.slice(0,10-pool.length));
+  }
+  return pool;
+}
 /* 弾幕を今すぐ流す。mode "max" は興奮100の間だけ、"countdown" は
    カウントダウン終了後のもので興奮度と無関係に流し切る。
-   コメント表示がオフ・弾幕コメントが全部空欄のときは何もしない */
+   コメント表示がオフ・共通と現在場面の弾幕が全部空欄のときは何もしない */
 function fireBarrage(mode){
   cancelBarrage();
   if(!S.commentsEnabled||countdownActive) return;
   if(mode==="max"&&(excitement<100||transitioning)) return;
-  const pool=commentPool(3);
+  const pool=barragePool(currentScene);
   if(!pool.length) return;
   barrageMode=mode;
   let n=0;
@@ -2900,6 +2956,7 @@ function closeDrawer(){ const d=$("#drawer"); d.classList.remove("on");
 /* ---------- 設定画面 ---------- */
 let settingsTab="basic";
 let commentStageSel=0, lineKindSel="tap", lineZoneSel="headFace", lineStageSel=0;
+let barrageSceneSel="common"; // 弾幕コメントの編集対象 ("common"=共通、他は場面id)
 let idleSceneSel="full", idleStageSel=0; // 待機セリフ・背景音の編集対象
 function openSettings(tab){
   closeDrawer();
@@ -2986,7 +3043,7 @@ function renderBasic(){
     ${switchRowHTML("reactionLoop","反応動画ループ","オンで繰り返し、オフで待機動画をはじめから再生")}
     ${switchRowHTML("commentsEnabled","流れるコメント","自動コメントと弾幕の表示")}
     <h3>文言パック（一括書き出し・取り込み）</h3>
-    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・待機セリフ・場面遷移のセリフ・カウントダウン後のセリフ・カウントダウン終了後のタップセリフ・流れるコメント・弾幕コメント・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
+    <p class="note">キャラ名・場面名・パーツ名・タップ／インクのセリフ・待機セリフ・場面遷移のセリフ・カウントダウン後のセリフ・カウントダウン終了後のタップセリフ・流れるコメント・弾幕コメント（共通・場面別）・話しかける選択肢・起動時／興奮度UP時のセリフを、まとめてJSONで書き出し・取り込みできます。文言だけを一括で入れ替えるためのもので、動画・割り当て・その他の設定は変わりません。取り込み時は形式をチェックし、壊れたファイルでは今の設定を変えません。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportTextBtn" type="button">文言を書き出す</button>
       <label class="btn fileLabel" for="textPackInput" tabindex="0" role="button">文言を読み込む</label>
@@ -3076,16 +3133,28 @@ function updateStorageInfo(){
 function renderCommentPanel(){
   const p=$("#panel-comment");
   const stageBtns=[0,1,2,3].map(i=>
-    `<button class="chip" type="button" data-cs="${i}" aria-pressed="${commentStageSel===i}">${i===3?"弾幕100":"興奮"+STAGES[i].range}</button>`).join("");
+    `<button class="chip" type="button" data-cs="${i}" aria-pressed="${commentStageSel===i}">${i===3?"弾幕":"興奮"+STAGES[i].range}</button>`).join("");
+  const isBarrage=commentStageSel===3;
+  /* 弾幕は共通10枠＋場面ごと10枠。場面名は設定済みの表示名を使い、
+     入力済みの枠数を添えて、どこに入れたか分かるようにする */
+  const filledCount=arr=>(arr||[]).filter(c=>c&&c.trim()).length;
+  const countSuffix=n=>n?`（${n}）`:"";
+  const barrageBtns=isBarrage?`<div class="chips">
+    <button class="chip" type="button" data-bs="common" aria-pressed="${barrageSceneSel==="common"}">共通${countSuffix(filledCount(S.comments[3]))}</button>
+    ${SCENES.map(sc=>`<button class="chip" type="button" data-bs="${sc.id}" aria-pressed="${barrageSceneSel===sc.id}">${"　".repeat(sceneDepth(sc.id))}${esc(sceneLabel(sc.id))}${countSuffix(filledCount(S.sceneBarrageComments[sc.id]))}</button>`).join("")}
+    </div>`:"";
+  const targetArr=!isBarrage?S.comments[commentStageSel]
+    :(barrageSceneSel==="common"?S.comments[3]:S.sceneBarrageComments[barrageSceneSel]);
   p.innerHTML=`
     <h3>流れるコメント</h3>
     ${switchRowHTML("commentsEnabled","コメント表示","自動コメントと弾幕")}
     ${sliderField("commentOpacity","透明度",0,100,1,S.commentOpacity,"%")}
     <h3>頻度（何秒に1個か）</h3>
     ${[0,1,2].map(i=>sliderField("interval"+i,`興奮${STAGES[i].range}（${STAGES[i].label}）`,0.1,10,0.1,S.commentIntervals[i],"秒")).join("")}
-    <h3>コメント文（段階ごと10枠＋弾幕10枠）</h3>
-    <p class="note">空欄は抽選から除外されます。全部空欄の段階は近い段階で代用します。弾幕は興奮100でタップし反応動画の再生から5秒後と、カウントダウンが0まで終わった直後に、約5秒流れます。</p>
+    <h3>コメント文（段階ごと10枠＋弾幕は共通10枠・場面ごと10枠）</h3>
+    <p class="note">空欄は抽選から除外されます。全部空欄の段階は近い段階で代用します。弾幕は興奮100でタップし反応動画の再生から5秒後と、カウントダウンが0まで終わった直後に、約5秒流れます。弾幕の抽選は合計10個で、その場面の弾幕コメントを優先して全部入れ、足りない分は共通からランダムに補います（例：場面の弾幕が3個なら場面3個＋共通7個）。</p>
     <div class="chips">${stageBtns}</div>
+    ${barrageBtns}
     <div id="commentPreview" aria-hidden="true"></div>
     <div class="btnRow"><button class="btn" id="commentPreviewBtn" type="button">流れを確認</button></div>
     <div id="commentSlots"></div>`;
@@ -3093,16 +3162,22 @@ function renderCommentPanel(){
   bindSlider("commentOpacity","%",v=>{ S.commentOpacity=v; saveSettings(); });
   [0,1,2].forEach(i=>bindSlider("interval"+i,"秒",v=>{ S.commentIntervals[i]=v; saveSettings(); restartCommentTimer(); }));
   p.querySelectorAll("[data-cs]").forEach(b=>b.addEventListener("click",()=>{ commentStageSel=Number(b.dataset.cs); renderCommentPanel(); }));
+  p.querySelectorAll("[data-bs]").forEach(b=>b.addEventListener("click",()=>{ barrageSceneSel=b.dataset.bs; renderCommentPanel(); }));
   $("#commentPreviewBtn").addEventListener("click",()=>{
-    const pool=(S.comments[commentStageSel]||[]).map(c=>c.trim()).filter(Boolean);
-    if(!pool.length){ toast("この段階のコメントが空欄です"); return; }
-    for(let i=0;i<5;i++) setTimeout(()=>spawnComment(pickNoRepeat("commentPreview",pool,t=>t,(t,last)=>t===last),commentStageSel===3,$("#commentPreview")),i*420);
+    /* 場面の弾幕を選んでいるときは、実際に流れる合計10個のプールで確認する */
+    const pool=isBarrage
+      ?(barrageSceneSel==="common"
+        ?(S.comments[3]||[]).map(c=>c.trim()).filter(Boolean)
+        :barragePool(barrageSceneSel))
+      :(S.comments[commentStageSel]||[]).map(c=>c.trim()).filter(Boolean);
+    if(!pool.length){ toast(isBarrage?"弾幕コメントが空欄です（共通とこの場面の両方）":"この段階のコメントが空欄です"); return; }
+    for(let i=0;i<5;i++) setTimeout(()=>spawnComment(pickNoRepeat("commentPreview",pool,t=>t,(t,last)=>t===last),isBarrage,$("#commentPreview")),i*420);
   });
-  $("#commentSlots").innerHTML=S.comments[commentStageSel].map((c,i)=>`
+  $("#commentSlots").innerHTML=targetArr.map((c,i)=>`
     <div class="slotRow"><span class="num">${i+1}</span>
       <textarea class="textIn" rows="1" maxlength="60" data-slot="${i}" aria-label="コメント${i+1}">${esc(c)}</textarea></div>`).join("");
   p.querySelectorAll("#commentSlots textarea").forEach(t=>{
-    t.addEventListener("input",()=>{ S.comments[commentStageSel][Number(t.dataset.slot)]=t.value; saveSettings(); });
+    t.addEventListener("input",()=>{ targetArr[Number(t.dataset.slot)]=t.value; saveSettings(); });
   });
 }
 
@@ -4236,7 +4311,7 @@ function exportBackup(){
       idleBgmEnabled:S.idleBgmEnabled, idleBgmVolume:S.idleBgmVolume },
     lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
     tapAfterLines:S.tapAfterLines, idleLines:S.idleLines,
-    comments:S.comments,
+    comments:S.comments, sceneBarrageComments:S.sceneBarrageComments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
     assignmentsByTitle:{
@@ -4266,6 +4341,8 @@ async function importBackup(file){
     if(data.tapAfterLines) S.tapAfterLines=cleanTapAfterLines(data.tapAfterLines)||S.tapAfterLines;
     if(data.idleLines) S.idleLines=cleanIdleLines(data.idleLines)||S.idleLines;
     if(Array.isArray(data.comments)&&data.comments.length===4) S.comments=data.comments;
+    /* 場面別弾幕が無い旧バックアップは今の場面別弾幕を残す */
+    if(data.sceneBarrageComments) S.sceneBarrageComments=cleanSceneBarrageComments(data.sceneBarrageComments)||S.sceneBarrageComments;
     if(data.sceneNames) S.sceneNames=cleanNameMap(data.sceneNames,SCENES);
     if(data.partNames) S.partNames=cleanNameMap(data.partNames,PARTS);
     if(data.talkChoices) S.talkChoices=cleanTalkChoices(data.talkChoices)||S.talkChoices;
@@ -4289,6 +4366,7 @@ async function importBackup(file){
     }
     S=Object.assign(loadSettings(),S); // 形の正規化を通す
     S.idleLines=cleanIdleLines(S.idleLines)||clone(DEFAULT_IDLE_LINES);
+    S.sceneBarrageComments=cleanSceneBarrageComments(S.sceneBarrageComments)||clone(DEFAULT_SCENE_BARRAGE_COMMENTS);
     S.idleLineEnabled=S.idleLineEnabled!==false;
     S.idleBgmEnabled=S.idleBgmEnabled!==false;
     S.idleLineInterval=Math.min(60,Math.max(3,Math.round(Number(S.idleLineInterval)||10)));
@@ -4312,7 +4390,7 @@ function exportTextPack(){
     partNames:Object.fromEntries(PARTS.map(pt=>[pt.id,partLabel(pt.id)])),
     lines:S.lines, transitionLines:S.transitionLines, countdownAfterLines:S.countdownAfterLines,
     tapAfterLines:S.tapAfterLines, idleLines:S.idleLines,
-    comments:S.comments,
+    comments:S.comments, sceneBarrageComments:S.sceneBarrageComments,
     talkChoices:S.talkChoices, miscLines:S.miscLines
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -4368,6 +4446,10 @@ function validateTextPack(data){
     out.comments=cleanComments(data.comments);
     if(!out.comments) throw new Error("コメント (comments) の形が違います（4段階分が必要です）");
   }
+  if(data.sceneBarrageComments!==undefined){
+    out.sceneBarrageComments=cleanSceneBarrageComments(data.sceneBarrageComments);
+    if(!out.sceneBarrageComments) throw new Error("場面別弾幕コメント (sceneBarrageComments) の形が違います（場面ごとに文字列10個分が必要です）");
+  }
   if(data.talkChoices!==undefined){
     out.talkChoices=cleanTalkChoices(data.talkChoices);
     if(!out.talkChoices) throw new Error("話しかける選択肢 (talkChoices) の形が違います");
@@ -4391,6 +4473,7 @@ async function importTextPack(file){
     if(pack.tapAfterLines) S.tapAfterLines=pack.tapAfterLines;
     if(pack.idleLines) S.idleLines=pack.idleLines;
     if(pack.comments) S.comments=pack.comments;
+    if(pack.sceneBarrageComments) S.sceneBarrageComments=pack.sceneBarrageComments;
     if(pack.talkChoices) S.talkChoices=pack.talkChoices;
     if(pack.miscLines) S.miscLines=pack.miscLines;
     saveSettings(true);
@@ -4417,6 +4500,7 @@ function resetTexts(){
   S.tapAfterLines=clone(DEFAULT_TAP_AFTER_LINES);
   S.idleLines=clone(DEFAULT_IDLE_LINES); // 待機セリフ文も空欄に戻す (背景音の割り当ては残る)
   S.comments=clone(DEFAULT_COMMENTS);
+  S.sceneBarrageComments=clone(DEFAULT_SCENE_BARRAGE_COMMENTS); // 場面別弾幕も空欄に戻す
   saveSettings(true);
   updateGauges(); updateSceneUI(); if(guideVisible) renderGuide();
   showLine(miscLine("greeting"),stageOf(excitement));
