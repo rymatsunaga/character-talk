@@ -461,75 +461,155 @@
   label.fileLabel:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   #importStatus{min-height:1.7em;color:var(--accent2);font-weight:600;word-break:break-all}
 
-  /* ---------- ブロック崩し ---------- */
+  /* ---------- カードバトル ---------- */
   #gameBtn{border-color:rgba(255,179,200,.55);color:#ffd3e4}
   #gameOverlay{z-index:48}
   #gameHome{max-width:860px}
-  .gameSettings{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);
-    padding:6px 14px 10px;margin:4px 0 14px}
-  .gameSettings h3{margin-top:12px}
-  .gameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px;margin:8px 0 4px}
-  .stageCard{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);
-    padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}
-  .stageCard.editing{border-color:var(--accent);background:rgba(255,92,138,.09)}
-  .stageThumbWrap{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;background:#0d0916}
-  .stageThumbWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .stageThumbWrap img.blurred{filter:blur(16px) saturate(1.15);transform:scale(1.14)}
-  .stageThumbPh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:6px;color:var(--dim);font-size:12.5px;text-align:center;padding:10px;
-    border:1.5px dashed rgba(255,255,255,.18);border-radius:11px}
-  .stageBadge{position:absolute;top:7px;left:7px;z-index:2;font-size:11px;font-weight:800;
-    padding:3px 9px;border-radius:999px;background:rgba(16,11,26,.72);color:#ffd3e4;
-    border:1px solid rgba(255,179,200,.55)}
-  .stageBadge.cleared{background:var(--accent);border-color:var(--accent);color:#fff}
-  .stageName{font-weight:700;font-size:14.5px;line-height:1.35;word-break:break-all}
-  .stageSub{color:var(--dim);font-size:12px;line-height:1.5}
-  .stageBtns{display:flex;gap:7px;margin-top:auto}
-  .stageBtns .smallBtn{flex:1}
-  .stageBtns .playBtn{background:var(--accent);border-color:var(--accent);color:#fff}
-  #gameEditor{border:1px solid rgba(255,92,138,.45);border-radius:16px;
-    background:rgba(255,92,138,.06);padding:6px 14px 14px;margin:14px 0}
-  #gameEditor h3{margin-top:12px}
-  .paintWrap{position:relative;margin:8px auto;border-radius:12px;overflow:hidden;background:#0d0916;
-    border:1px solid var(--line)}
-  .paintWrap img{display:block;width:100%;height:100%;object-fit:cover}
-  #paintCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;
-    touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
-  .paintPh{aspect-ratio:3/4;max-height:60dvh;margin:8px auto;width:min(100%,45dvh);
-    display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dim);
-    font-size:13.5px;line-height:1.7;padding:18px;border:1.5px dashed rgba(255,255,255,.2);border-radius:12px}
-  #gamePlay{flex:1;min-height:0;display:flex;flex-direction:column}
-  #gamePlay[hidden]{display:none}
-  #gameHud{flex:none;display:flex;align-items:center;gap:10px;padding:2px 14px 8px;min-height:46px}
-  #gameHud .hudBtn{min-height:40px;padding:8px 13px;border-radius:11px;border:1px solid var(--line);
-    background:rgba(255,255,255,.07);color:var(--text);font-size:13px;font-weight:700;flex:none}
-  #gameStageName{font-weight:800;font-size:15px;flex:1;min-width:0;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap}
-  #gameLives{color:#ff7aa2;font-size:16px;letter-spacing:2px;flex:none}
-  #gameRemaining{color:var(--dim);font-size:12.5px;font-weight:700;flex:none;white-space:nowrap}
-  #gameCanvasWrap{position:relative;flex:1;min-height:0;margin:0 6px calc(var(--safe-b) + 6px);
-    border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#33204a 0%,#171024 60%,#0d0916 100%);
-    border:1px solid var(--line)}
-  #gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;
-    -webkit-user-select:none;user-select:none}
-  #gameHint{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;z-index:3;
-    padding:7px 16px;border-radius:999px;background:rgba(16,11,26,.55);
-    border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13.5px;font-weight:700;
-    pointer-events:none;white-space:nowrap;animation:greetingHintPulse 2.2s ease-in-out infinite}
-  #gameHint[hidden]{display:none}
-  @media (prefers-reduced-motion:reduce){#gameHint{animation:none}}
-  #gameResult{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+  .gameStartBtn{width:100%;min-height:56px;font-size:17px;border-radius:16px;margin:4px 0 6px}
+  .gameRecord{color:var(--dim);font-size:13px;font-weight:700;text-align:center;margin:2px 0 8px}
+  .gameRules{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);
+    padding:4px 15px 10px;margin:10px 0 14px}
+  .gameRules h3{margin-top:12px}
+  .gameRules ul{margin:4px 0;padding-left:20px;color:var(--dim);font-size:12.5px;line-height:1.75}
+  .gameRules b{color:var(--text)}
+  .curveRow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+  .curveChip{flex:1;min-width:52px;text-align:center;border:1px solid var(--line);border-radius:11px;
+    background:rgba(255,255,255,.05);padding:6px 2px;font-size:11.5px;color:var(--dim);font-weight:700}
+  .curveChip b{display:block;font-size:16px;color:var(--accent2)}
+  .deckGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:8px 0 6px}
+  @media (max-width:480px){.deckGrid{grid-template-columns:repeat(4,1fr);gap:7px}}
+
+  /* カード共通 (デッキ一覧・フィールド・手札・拡大で共用) */
+  .ccard{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;flex:none;
+    border:2px solid rgba(255,255,255,.28);background:#241b36;color:#fff;padding:0;
+    text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .ccard .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:16% 8% 26%;text-align:center;font-weight:800;line-height:1.3;word-break:break-all}
+  .ccard .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .ccard .artName{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+  .ccard .cname{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14% 6px 4px;
+    background:linear-gradient(transparent,rgba(8,5,16,.88) 45%);font-size:11.5px;font-weight:800;
+    text-align:center;line-height:1.25;word-break:break-all}
+  .ccard .cost{position:absolute;top:4px;left:4px;z-index:3;width:24px;height:24px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#9fd8ff,#2b7fd4 70%);border:1.5px solid #dff2ff;
+    display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;
+    text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .ccard .stat{position:absolute;bottom:4px;z-index:3;min-width:23px;height:23px;padding:0 4px;
+    border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6);border:1.5px solid rgba(255,255,255,.75)}
+  .ccard .atk{left:4px;background:rgba(214,120,32,.92)}
+  .ccard .hp{right:4px;background:rgba(52,160,90,.92)}
+  .ccard .hp.hurt{background:rgba(205,52,66,.95)}
+  .ccard .evoBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
+    padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#f4d67c,#c9962e);color:#3a2a05}
+  .ccard.evolved{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(232,193,90,.75),0 4px 16px rgba(232,193,90,.3)}
+  .ccard.sick{filter:saturate(.55) brightness(.82)}
+  .ccard.canAttack{border-color:#7be3a8;box-shadow:0 0 0 1.5px rgba(62,207,142,.8),0 0 14px rgba(62,207,142,.45)}
+  .ccard.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(255,92,138,.65);
+    transform:translateY(-6px)}
+  .ccard.targetable{border-color:#ffb3b3;box-shadow:0 0 0 1.5px rgba(255,90,90,.85),0 0 14px rgba(255,90,90,.5)}
+  .ccard.unplayable{filter:saturate(.5) brightness(.75)}
+  .ccard .dmgNum{position:absolute;z-index:5;left:50%;top:38%;transform:translate(-50%,-50%);
+    font-size:26px;font-weight:900;color:#ffdf6b;text-shadow:0 2px 4px rgba(0,0,0,.85),0 0 12px rgba(255,90,90,.8);
+    pointer-events:none;animation:dmgPop .8s ease forwards}
+  @keyframes dmgPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}
+    25%{opacity:1;transform:translate(-50%,-55%) scale(1.25)}
+    100%{opacity:0;transform:translate(-50%,-95%) scale(1)}}
+  .ccard.fxSummon{animation:cardSummon .38s ease}
+  @keyframes cardSummon{0%{transform:translateY(16px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+  .ccard.fxHit{animation:cardHit .45s ease}
+  @keyframes cardHit{0%,100%{transform:none}25%{transform:translateX(-4px) rotate(-2deg)}
+    55%{transform:translateX(4px) rotate(2deg)}}
+  .ccard.fxEvolve{animation:cardEvolve .7s ease}
+  @keyframes cardEvolve{0%{transform:scale(1)}35%{transform:scale(1.14);filter:brightness(1.7)}
+    100%{transform:scale(1)}}
+  .ccard.fxLungeUp{animation:cardLungeUp .45s ease}
+  @keyframes cardLungeUp{0%,100%{transform:none}40%{transform:translateY(-14px) scale(1.06)}}
+  .ccard.fxLungeDown{animation:cardLungeDown .45s ease}
+  @keyframes cardLungeDown{0%,100%{transform:none}40%{transform:translateY(14px) scale(1.06)}}
+  @media (prefers-reduced-motion:reduce){
+    .ccard.fxSummon,.ccard.fxHit,.ccard.fxEvolve,.ccard.fxLungeUp,.ccard.fxLungeDown,
+    .ccard .dmgNum{animation:none}}
+  .deckGrid .ccard{width:100%}
+  .deckGrid .ccard .art{font-size:15px}
+
+  /* 対戦画面 */
+  #gameBattle{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;
+    max-width:860px;margin:0 auto;padding:0 10px calc(var(--safe-b) + 8px)}
+  #gameBattle[hidden]{display:none}
+  .leaderBar{display:flex;align-items:center;gap:9px;padding:5px 4px;flex:none;min-height:46px}
+  .leaderBar .who{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .leaderBar .hpBadge{flex:none;display:flex;align-items:center;gap:4px;font-weight:900;font-size:16px;
+    color:#ffd3e4;background:rgba(255,92,138,.16);border:1.5px solid rgba(255,92,138,.6);
+    border-radius:999px;padding:3px 12px}
+  .leaderBar .hpBadge.low{color:#fff;background:rgba(205,52,66,.85);border-color:#ffb3b3}
+  .leaderBar button.hpBadge{cursor:pointer}
+  .leaderBar button.hpBadge.targetable{box-shadow:0 0 0 2px #ff5a5a,0 0 16px rgba(255,90,90,.7)}
+  .leaderBar .meta{margin-left:auto;flex:none;color:var(--dim);font-size:12px;font-weight:700;
+    text-align:right;line-height:1.45}
+  .leaderBar .meta b{color:var(--text)}
+  .ppPips{display:flex;gap:2.5px;flex:none}
+  .ppPips i{width:9px;height:13px;border-radius:3px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25)}
+  .ppPips i.on{background:linear-gradient(180deg,#9fd8ff,#2b7fd4);border-color:#dff2ff}
+  .fieldRow{display:flex;justify-content:center;align-items:flex-start;gap:7px;flex:none;
+    min-height:calc(min(18vw,13dvh,104px)*4/3 + 8px);padding:4px 0}
+  .fieldRow .ccard{width:min(18vw,13dvh,104px)}
+  .fieldRow .ccard .art{font-size:13px}
+  .fieldSlot{width:min(18vw,13dvh,104px);aspect-ratio:3/4;border-radius:11px;flex:none;
+    border:1.5px dashed rgba(255,255,255,.13);background:rgba(255,255,255,.025)}
+  #battleMid{flex:none;display:flex;flex-direction:column;gap:3px;padding:2px 2px 0}
+  #turnBanner{text-align:center;font-weight:900;font-size:13.5px;color:var(--accent2);min-height:19px}
+  #battleLog{height:52px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;
+    background:rgba(255,255,255,.04);padding:6px 11px;font-size:12.5px;line-height:1.55;color:var(--dim);
+    -webkit-overflow-scrolling:touch}
+  #battleLog .latest{color:var(--text);font-weight:700}
+  #handRow{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;
+    padding:6px 2px 2px;overflow:hidden}
+  #handRow .ccard{width:min(23vw,16dvh,116px);transition:transform .15s ease}
+  #handRow .ccard .art{font-size:14px}
+  #handRow .ccard+.ccard{margin-left:var(--hand-overlap,0px)}
+  #handRow .ccard:active{transform:translateY(-8px)}
+  .handBacks{display:flex;gap:3px;flex:none}
+  .handBacks i{width:15px;height:21px;border-radius:3.5px;display:block;
+    background:linear-gradient(150deg,#5b3a7a,#2c1f42);border:1px solid rgba(255,179,200,.5)}
+  #battleActions{flex:none;display:flex;align-items:center;gap:9px;padding-top:7px;min-height:54px}
+  #battleHint{flex:1;min-width:0;color:var(--dim);font-size:12.5px;font-weight:600;line-height:1.5}
+  #endTurnBtn{flex:none;min-height:50px;padding:11px 22px;font-size:15.5px;border-radius:14px}
+  #battleActions .btn{flex:none}
+  #gameResult{position:absolute;z-index:6;left:50%;top:46%;transform:translate(-50%,-50%);
     width:min(88%,360px);background:var(--panel);border:1px solid rgba(255,92,138,.55);
-    border-radius:20px;padding:20px 18px 14px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+    border-radius:20px;padding:22px 18px 14px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.55)}
   #gameResult[hidden]{display:none}
-  #gameResult h3{margin:0 0 6px;font-size:24px;color:var(--accent2)}
+  #gameResult h3{margin:0 0 6px;font-size:27px;color:var(--accent2)}
   #gameResult p{margin:0 0 6px;color:var(--dim);font-size:13.5px;line-height:1.65}
   #gameResult .btnRow{justify-content:center}
-  #gameGallery{position:absolute;inset:0;z-index:6;background:#000;display:flex;
-    align-items:center;justify-content:center}
-  #gameGallery[hidden]{display:none}
-  #gameGallery img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  #gameGalleryClose{position:absolute;top:calc(var(--safe-t) + 12px);right:14px}
+  #gameBattleWrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+  #gameBattleWrap[hidden]{display:none}
+
+  /* カード拡大・編集シート */
+  .cardSheetOverlay{position:fixed;inset:0;z-index:55;background:rgba(6,4,12,.72);
+    display:flex;align-items:center;justify-content:center;padding:16px}
+  .cardSheetOverlay[hidden]{display:none}
+  .cardSheet{width:min(100%,420px);max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 32px);
+    overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:16px;-webkit-overflow-scrolling:touch}
+  .cardSheet h3{margin:0 0 10px;font-size:16px}
+  .cardSheet .bigCardWrap{display:flex;justify-content:center;margin:4px 0 12px}
+  .cardSheet .bigCardWrap .ccard{width:min(58vw,220px)}
+  .cardSheet .bigCardWrap .ccard .art{font-size:24px}
+  .cardSheet .bigCardWrap .ccard .cname{font-size:15px;padding-bottom:7px}
+  .cardSheet .bigCardWrap .ccard .cost{width:34px;height:34px;font-size:19px;top:7px;left:7px}
+  .cardSheet .bigCardWrap .ccard .stat{min-width:32px;height:32px;font-size:18px;bottom:7px}
+  .cardSheet .bigCardWrap .ccard .atk{left:7px}
+  .cardSheet .bigCardWrap .ccard .hp{right:7px}
+  .statEditRow{display:flex;align-items:center;gap:10px;margin:0 0 11px}
+  .statEditRow .lab{flex:none;width:74px;font-size:13.5px;font-weight:700}
+  .statEditRow .stepBtn{flex:none;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);
+    background:rgba(255,255,255,.08);color:var(--text);font-size:20px;font-weight:800}
+  .statEditRow .statVal{flex:1;text-align:center;font-size:20px;font-weight:900;color:var(--accent2)}
+  .cardSheet .btnRow{justify-content:center}
+  .cardSheet .btnRow .btn{flex:1}
 </style>
 </head>
 <body>
@@ -580,9 +660,9 @@
       <div class="who"><span id="moodDot"></span><span id="bubbleName">Character Talk</span></div>
       <p id="lineText" class="round"></p>
     </div>
-    <button id="gameBtn" class="barBtn" type="button" title="ブロック崩し"
-      aria-label="ブロック崩しを開く">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="4.4" rx="1"/><rect x="13" y="4" width="8" height="4.4" rx="1"/><rect x="8" y="10.2" width="8" height="4.4" rx="1"/><circle cx="12" cy="17.6" r="1.7" fill="currentColor" stroke="none"/><path d="M6.5 21h11"/></svg>
+    <button id="gameBtn" class="barBtn" type="button" title="カードバトル"
+      aria-label="カードバトルを開く">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="11" height="15" rx="2" transform="rotate(-8 9 13.5)"/><rect x="10" y="3.5" width="11" height="15" rx="2" transform="rotate(8 15.5 11)"/><path d="M15.5 8.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L13.6 10.3l2-.3z" fill="currentColor" stroke="none"/></svg>
     </button>
     <button id="countdownBtn" class="barBtn" type="button" hidden title="カウントダウン"
       aria-label="カウントダウンを開始（遷移先を選ぶ）">
@@ -663,39 +743,36 @@
   <div class="panel" id="panel-video" hidden></div>
 </section>
 
-<section id="gameOverlay" class="overlay" hidden aria-label="ブロック崩し">
+<section id="gameOverlay" class="overlay" hidden aria-label="カードバトル">
   <div class="ovHead">
-    <h2>ブロック崩し</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">画像は端末内のみ</span>
+    <h2 id="gameTitle">カードバトル</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">カード画像は端末内のみ</span>
     <button class="closeBtn" id="gameClose" type="button" aria-label="ゲームを閉じてホームへ戻る">✕</button>
   </div>
   <div class="panel" id="gameHome"></div>
-  <div id="gamePlay" hidden>
-    <div id="gameHud">
-      <button class="hudBtn" id="gameBackList" type="button">← ステージ</button>
-      <span id="gameStageName"></span>
-      <span id="gameLives" aria-label="残りライフ"></span>
-      <span id="gameRemaining"></span>
-      <button class="hudBtn" id="gamePause" type="button" aria-label="一時停止">⏸</button>
-    </div>
-    <div id="gameCanvasWrap">
-      <canvas id="gameCanvas" aria-label="ブロック崩しのプレイ画面。指でドラッグしてパドルを動かし、タップでボールを発射します"></canvas>
-      <div id="gameHint" hidden>タップで発射</div>
-      <div id="gameResult" hidden>
-        <h3 id="gameResultTitle"></h3>
-        <p id="gameResultText"></p>
-        <div class="btnRow">
-          <button class="btn primary" id="gameRetry" type="button">もう一度</button>
-          <button class="btn" id="gameViewImage" type="button" hidden>画像を見る</button>
-          <button class="btn" id="gameResultList" type="button">ステージ選択</button>
-        </div>
+  <div id="gameBattleWrap" hidden>
+    <div id="gameBattle"></div>
+    <div id="gameResult" hidden>
+      <h3 id="gameResultTitle"></h3>
+      <p id="gameResultText"></p>
+      <div class="btnRow">
+        <button class="btn primary" id="gameRematch" type="button">再戦</button>
+        <button class="btn" id="gameResultHome" type="button">ゲームホーム</button>
       </div>
     </div>
   </div>
-  <div id="gameGallery" hidden>
-    <img id="gameGalleryImg" alt="クリア済みステージの画像">
-    <button class="closeBtn" id="gameGalleryClose" type="button" aria-label="画像を閉じる">✕</button>
-  </div>
 </section>
+
+<div id="cardPreview" class="cardSheetOverlay" hidden>
+  <div class="cardSheet" role="dialog" aria-modal="true" aria-label="カードの拡大表示">
+    <div id="cardPreviewBody"></div>
+  </div>
+</div>
+
+<div id="cardEditor" class="cardSheetOverlay" hidden>
+  <div class="cardSheet" role="dialog" aria-modal="true" aria-label="カード編集">
+    <div id="cardEditorBody"></div>
+  </div>
+</div>
 
 <section id="player" class="overlay" hidden aria-label="動画プレイヤー">
   <div class="ovHead">
@@ -1045,59 +1122,69 @@ function cleanSceneBarrageComments(v){
   }
   return out;
 }
-/* ブロック崩しの全体設定とステージ設定。画像本体は IndexedDB (gameBlobs)
-   にだけ保存し、ここには名前・首位置・塗り (マスク)・クリア記録だけを持つ。
-   塗りは列×行のグリッドで、行ごとに "0"/"1" の文字列で表す
-   (maskCols/maskRows は塗った時点の列・行数。列・行を変えたら
-   セル中心の座標で新しいグリッドへ引き継ぐ)。初期ステージ名は空欄で、
-   表示は「ステージ1」等の機能名になる */
-function defaultGameStage(i){
-  return { id:"stage"+(i+1), name:"", neck:25, cleared:false,
-    mask:null, maskCols:0, maskRows:0 };
+/* カードバトルのデッキ (40枚) と設定。カード画像本体は IndexedDB
+   (gameMeta/gameBlobs) にだけ保存し、ここには名前・コスト・攻撃力・
+   体力だけを持つ。初期デッキはコストカーブ
+   1×6 / 2×8 / 3×8 / 4×6 / 5×5 / 6×3 / 7×2 / 8×1 / 9×1 の計40枚で、
+   攻撃力・体力はコスト相応に少しばらつきを持たせた。
+   カード名は一般的な機能名のみ (画像は未設定でグラデーション表示) */
+const CARD_PRESET=[
+  /* コスト1 ×6 */
+  ["見習い",1,1,2],["小妖精",1,2,1],["村の青年",1,1,1],
+  ["子狼",1,2,1],["新米弓兵",1,1,2],["旅の商人",1,1,1],
+  /* コスト2 ×8 */
+  ["兵士",2,2,2],["弓兵",2,3,2],["盾持ち",2,1,4],["狩人",2,2,2],
+  ["槍兵",2,2,3],["僧侶",2,2,2],["盗賊",2,3,1],["斥候",2,2,2],
+  /* コスト3 ×8 */
+  ["騎士",3,3,3],["魔術師",3,3,2],["重装兵",3,2,4],["狂戦士",3,4,2],
+  ["剣士",3,3,3],["守護者",3,2,3],["吟遊詩人",3,3,3],["暗殺者",3,4,2],
+  /* コスト4 ×6 */
+  ["上級騎士",4,4,4],["炎の魔術師",4,5,3],["巨人",4,3,5],
+  ["剣豪",4,4,3],["聖騎士",4,4,4],["氷の魔術師",4,3,4],
+  /* コスト5 ×5 */
+  ["竜騎士",5,5,5],["大魔術師",5,6,4],["ゴーレム",5,4,6],
+  ["勇者",5,5,5],["暗黒騎士",5,5,4],
+  /* コスト6 ×3 */
+  ["飛竜",6,6,6],["巨像",6,5,7],["大賢者",6,7,5],
+  /* コスト7 ×2 */
+  ["古龍",7,7,7],["魔将軍",7,8,6],
+  /* コスト8 ×1 / コスト9 ×1 */
+  ["古代竜",8,8,8],["伝説の巨龍",9,9,9]
+];
+function presetCards(){
+  return CARD_PRESET.map((c,i)=>({ id:"card"+(i+1), name:c[0],
+    cost:c[1], atk:c[2], hp:c[3] }));
 }
 function defaultGame(){
-  return { cols:8, rows:12, speed:4, sound:true,
-    stages:Array.from({length:10},(_,i)=>defaultGameStage(i)) };
+  return { sound:true, cpuMirror:false, wins:0, losses:0, cards:presetCards() };
 }
 function cleanGame(v){
   const d=defaultGame();
   if(!v||typeof v!=="object"||Array.isArray(v)) return d;
   const clampInt=(x,min,max,def)=>{ x=Math.round(Number(x));
     return isFinite(x)?Math.min(max,Math.max(min,x)):def; };
-  d.cols=clampInt(v.cols,4,16,8);
-  d.rows=clampInt(v.rows,4,24,12);
-  d.speed=clampInt(v.speed,1,10,4);
   d.sound=v.sound!==false;
-  if(Array.isArray(v.stages)){
-    const seen=new Set();
-    d.stages=v.stages.slice(0,30).map((st,i)=>{
-      st=(st&&typeof st==="object")?st:{};
-      let id=(typeof st.id==="string"&&st.id)?st.id.slice(0,40):"stage"+(i+1);
-      while(seen.has(id)) id+="x";
-      seen.add(id);
-      let mask=null, mc=clampInt(st.maskCols,1,64,0), mr=clampInt(st.maskRows,1,64,0);
-      if(Array.isArray(st.mask)&&mc&&mr&&st.mask.length===mr&&
-         st.mask.every(r=>typeof r==="string"&&r.length===mc&&/^[01]+$/.test(r)))
-        mask=st.mask.slice();
-      else { mc=0; mr=0; }
-      return { id:id,
-        name:typeof st.name==="string"?st.name.slice(0,30):"",
-        neck:clampInt(st.neck,0,90,25),
-        cleared:st.cleared===true, mask:mask, maskCols:mc, maskRows:mr };
+  d.cpuMirror=v.cpuMirror===true;
+  d.wins=clampInt(v.wins,0,999999,0);
+  d.losses=clampInt(v.losses,0,999999,0);
+  /* 旧形式のゲーム設定や壊れたデータは初期デッキに戻す。
+     カードは常に40枚で、足りない分は初期デッキの同じ位置で補う */
+  if(Array.isArray(v.cards)){
+    d.cards=presetCards().map((preset,i)=>{
+      const c=(v.cards[i]&&typeof v.cards[i]==="object")?v.cards[i]:{};
+      return { id:preset.id,
+        name:typeof c.name==="string"?c.name.slice(0,20):preset.name,
+        cost:clampInt(c.cost,0,10,preset.cost),
+        atk:clampInt(c.atk,0,15,preset.atk),
+        hp:clampInt(c.hp,1,15,preset.hp) };
     });
-    while(d.stages.length<10){
-      const st=defaultGameStage(d.stages.length);
-      if(seen.has(st.id)) st.id="stage"+Date.now().toString(36)+d.stages.length;
-      seen.add(st.id);
-      d.stages.push(st);
-    }
   }
   return d;
 }
 function defaultSettings(){
   return {
     name:"Character Talk", affection:0, tapCount:0,
-    game:defaultGame(), // ブロック崩し (列・行・速度・ステージ設定)
+    game:defaultGame(), // カードバトル (デッキ40枚・勝敗・設定)
     voiceEnabled:true, voicePitch:1.1, voiceRate:1.0,
     bubbleEnabled:false, // セリフ吹き出しは初期オフ (旧保存データに無ければオフ)
     commentsEnabled:true, commentOpacity:100, commentIntervals:[2,1,0.5],
@@ -1182,7 +1269,7 @@ function loadSettings(){
     d.idleBgmVolume = Math.min(100,Math.max(0,Math.round(Number.isFinite(Number(d.idleBgmVolume))?Number(d.idleBgmVolume):50)));
     d.sceneNames=cleanNameMap(d.sceneNames,SCENES);
     d.partNames=cleanNameMap(d.partNames,PARTS);
-    /* 旧保存データにはゲーム設定が無いので、その場合は初期値 (10枠・空欄) */
+    /* 旧保存データにはゲーム設定が無いので、その場合は初期デッキ */
     d.game=cleanGame(d.game);
     d.talkChoices=cleanTalkChoices(d.talkChoices)||clone(DEFAULT_TALK_CHOICES);
     d.miscLines=cleanMiscLines(d.miscLines)||clone(DEFAULT_MISC_LINES);
@@ -1238,7 +1325,7 @@ function openDB(){
   let promise;
   promise = new Promise((resolve,reject)=>{
     let req;
-    /* v2 でブロック崩しのステージ画像用ストアを追加 (既存データはそのまま) */
+    /* v2 でゲームのカード画像用ストアを追加 (既存データはそのまま) */
     try{ req = indexedDB.open("character-talk-v1",2); }
     catch(e){ if(dbPromise===promise) dbPromise=null; reject(e); return; }
     req.onupgradeneeded = () => {
@@ -1329,7 +1416,7 @@ async function fillStorageInfo(el, withCounts){
   }catch(e){}
   if(withCounts) txt+=(txt?"":"端末内ストレージ")+"（動画 "+videos.size+"本・音声 "+audios.size+"本"+
     (candidates.size?"・候補音声 "+candidates.size+"本":"")+
-    (gameImages.size?"・ゲーム画像 "+gameImages.size+"枚":"")+"）";
+    (gameImages.size?"・カード画像 "+gameImages.size+"枚":"")+"）";
   el.textContent=(txt||"端末内ストレージ")+"／永続ストレージ: "+persistLabel();
 }
 const idbGetAll = (store)=>idb(store,"readonly",s=>s.getAll());
@@ -1430,7 +1517,7 @@ let guideVisible = false;
 let videos = new Map();          // id -> meta (本体はIDB)
 let audios = new Map();          // key -> meta (セリフ枠にセット済みの音声)
 let candidates = new Map();      // id -> meta (候補音声。audioMeta に candidate: 前置きキーで保存)
-let gameImages = new Map();      // ステージid -> meta (ブロック崩しの画像。本体は gameBlobs)
+let gameImages = new Map();      // カードid -> meta (カード画像。本体は gameBlobs)
 const urlCache = new Map();      // videoId -> objectURL
 const brokenVideos = new Set();  // 保存データが壊れていて再取り込みが必要な動画id
 const brokenAudios = new Set();  // 同・音声キー
@@ -3596,7 +3683,7 @@ function renderBasic(){
     <p class="note">キャラ名・場面名・パーツ名・セリフ・コメント・話しかける選択肢など、変更できる文言だけを空欄に戻します（キャラ名・場面名・パーツ名は既定の機能名に、コメントの見た目の配分は初期値に戻ります）。動画・音声とその割り当て、好感度、その他の設定はそのまま残ります。初期化する前に、必要なら上の「文言を書き出す」か下のバックアップで書き出しておいてください。</p>
     <div class="btnRow"><button class="btn danger" id="resetTextsBtn" type="button">文言を初期化</button></div>
     <h3>バックアップ</h3>
-    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・ブロック崩しのステージ設定をJSONで書き出します。動画ファイルとゲームのステージ画像自体は含まれないので、動画は動画タブの各動画から個別に保存し、ステージ画像はゲーム画面で取り込み直してください。</p>
+    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードバトルのデッキ設定をJSONで書き出します。動画ファイルとカード画像自体は含まれないので、動画は動画タブの各動画から個別に保存し、カード画像はゲーム画面で取り込み直してください。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportBtn" type="button">書き出す</button>
       <label class="btn fileLabel" for="backupInput" tabindex="0" role="button">読み込む</label>
@@ -5011,7 +5098,7 @@ function exportBackup(){
     comments:S.comments, sceneBarrageComments:S.sceneBarrageComments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
-    game:S.game, // ブロック崩しの列・行・速度・ステージ設定 (画像本体は含まない)
+    game:S.game, // カードバトルのデッキ・勝敗・設定 (画像本体は含まない)
     assignmentsByTitle:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,S.assignments.idle[sc.id].map(titleOf)])),
       reaction:Object.fromEntries(ZONES.map(z=>[z.id,S.assignments.reaction[z.id].map(titleOf)])),
@@ -5226,62 +5313,58 @@ function resetTexts(){
   toast("文言を初期化しました。動画・音声と割り当てはそのままです",5000);
 }
 
-/* ---------- ブロック崩し: ステージ設定・塗りエディタ ---------- */
-/* ステージ画像は端末内 (IndexedDB gameMeta/gameBlobs) にだけ保存する。
-   ブロック対象は画像プレビュー上をなぞって塗ったセルで、塗られていない
-   部分は最初から見える。首位置スライダーは「首から下を自動で塗る」
-   ための補助。列・行を変えたら塗りはセル中心の座標で引き継ぐ */
-let gameEditIdx=0;              // 設定中のステージ番号
-let gamePaintMode="paint";      // paint | erase
-let gameBrush=1;                // 筆の太さ (セル数)
-let pendingGameStageId=null;    // 画像取り込み先のステージid
-const gameUrlCache=new Map();   // ステージid -> objectURL
-const gameStageLabel=i=>{
-  const st=S.game.stages[i];
-  return (st&&st.name&&st.name.trim())?st.name.trim():"ステージ"+(i+1);
-};
-/* 首位置 (%) より下を塗るマスク。首の線がかかる行から下を全部塗るので、
-   首から下がすき間なく覆われる */
-function maskAuto(neck,cols,rows){
-  const start=Math.max(0,Math.min(rows,Math.floor(neck/100*rows)));
-  return Array.from({length:rows},(_,r)=>(r>=start?"1":"0").repeat(cols));
+/* ---------- カードバトル ---------- */
+/* デッキ40枚でCPUと対戦するターン制カードゲーム。カードの名前・
+   コスト・攻撃力・体力は S.game.cards (端末内保存)、画像本体は
+   IndexedDB (gameMeta/gameBlobs) にだけ保存する。対戦中は
+   gameOverlay が開いているため、待機セリフ・背景音・コメントは
+   既存の判定 (idleBaseEligible / homeVisible) で止まる */
+let pendingCardId=null;         // 画像取り込み先のカードid
+let cardEditIdx=0;             // 編集中のカード番号
+const gameUrlCache=new Map();  // カードid -> objectURL
+const cardLabel=(c,i)=>(c&&c.name&&c.name.trim())?c.name.trim():"カード"+((i||0)+1);
+const CARD_HUES=[280,150,205,235,268,18,348,42,165,300,320];
+function cardGradient(cost){
+  const h=CARD_HUES[Math.max(0,Math.min(10,cost))];
+  return `linear-gradient(155deg,hsl(${h},52%,34%),hsl(${(h+45)%360},58%,17%))`;
 }
-/* 列・行の変更時に塗りを引き継ぐ: 新しいセルの中心が旧グリッドの
-   どのセルに入るかで再判定する */
-function remapMask(mask,mc,mr,nc,nr){
-  if(!mask||!mc||!mr) return null;
-  return Array.from({length:nr},(_,r)=>{
-    const or=Math.min(mr-1,Math.floor((r+.5)/nr*mr));
-    let s="";
-    for(let c=0;c<nc;c++){
-      const oc=Math.min(mc-1,Math.floor((c+.5)/nc*mc));
-      s+=mask[or][oc];
-    }
-    return s;
+/* カード1枚のHTML。c は {cardId,name,cost,atk,hp,maxHp?,evolved?} 形。
+   画像があれば画像を、無ければグラデーション＋名前を表示する */
+function cardHTML(c,opts){
+  opts=opts||{};
+  const hasImg=c.cardId&&gameImages.has(c.cardId);
+  const hurt=c.maxHp!=null&&c.hp<c.maxHp;
+  const cls=["ccard"].concat(opts.classes||[]).join(" ");
+  const attrs=(opts.act?` data-act="${opts.act}"`:"")+
+    (opts.uid!=null?` data-uid="${opts.uid}"`:"")+
+    (opts.idx!=null?` data-idx="${opts.idx}"`:"")+
+    (opts.side?` data-side="${opts.side}"`:"");
+  return `<button class="${cls}" type="button"${attrs} aria-label="${esc(c.name)} コスト${c.cost} 攻撃力${c.atk} 体力${c.hp}${c.evolved?" 進化済み":""}">
+    <span class="art" style="background:${cardGradient(c.cost)}">${
+      hasImg?`<img data-card-img="${esc(c.cardId)}" alt="">`
+            :`<span class="artName">${esc(c.name)}</span>`}</span>
+    <span class="cost">${c.cost}</span>
+    ${c.evolved?`<span class="evoBadge">進化</span>`:""}
+    <span class="cname">${esc(c.name)}</span>
+    <span class="stat atk">${c.atk}</span>
+    <span class="stat hp${hurt?" hurt":""}">${c.hp}</span>
+    ${opts.dmg?`<span class="dmgNum">-${opts.dmg}</span>`:""}
+  </button>`;
+}
+function fillCardImages(root){
+  if(!root) return;
+  root.querySelectorAll("img[data-card-img]").forEach(img=>{
+    gameImageURL(img.dataset.cardImg).then(url=>{
+      if(url&&img.isConnected) img.src=url;
+    });
   });
-}
-/* 塗りが未設定なら首から下を自動で塗り、列・行が変わっていたら引き継ぐ */
-function ensureStageMask(st){
-  if(!st.mask){
-    st.mask=maskAuto(st.neck,S.game.cols,S.game.rows);
-    st.maskCols=S.game.cols; st.maskRows=S.game.rows;
-  }else if(st.maskCols!==S.game.cols||st.maskRows!==S.game.rows){
-    st.mask=remapMask(st.mask,st.maskCols,st.maskRows,S.game.cols,S.game.rows);
-    st.maskCols=S.game.cols; st.maskRows=S.game.rows;
-  }
-  return st.mask;
-}
-function maskCount(st){
-  ensureStageMask(st);
-  let n=0;
-  for(const row of st.mask) for(const ch of row) if(ch==="1") n++;
-  return n;
 }
 async function loadGameImages(){
   try{
     const metas=await idbGetAll("gameMeta");
     gameImages.clear();
-    (metas||[]).forEach(m=>gameImages.set(m.key,m));
+    /* カード画像だけを拾う (旧ゲームの画像が残っていても数えない) */
+    (metas||[]).forEach(m=>{ if(/^card\d+$/.test(m.key)) gameImages.set(m.key,m); });
   }catch(e){ /* 開くときに再試行する */ }
 }
 async function gameImageURL(id){
@@ -5326,396 +5409,45 @@ async function prepareGameImage(file){
     let ext=".webp";
     if(!blob||blob.type!=="image/webp"){ blob=await toBlob("image/jpeg",.9); ext=".jpg"; }
     if(!blob) throw new Error("画像を変換できませんでした");
-    const base=(file.name||"stage").replace(/\.[^.]*$/,"")||"stage";
+    const base=(file.name||"card").replace(/\.[^.]*$/,"")||"card";
     const out=new File([blob],base+ext,{type:blob.type});
     return { file:out, w:cw, h:ch };
   }finally{ URL.revokeObjectURL(url); }
 }
-async function importGameImage(stageId,file){
+async function importGameImage(cardId,file){
   if(!isImageFile(file)||!file.size){
     toast("画像ファイルではないようです（jpg / png / webp 等を選んでください）",7000);
     return;
   }
-  const hadImage=gameImages.has(stageId);
   try{
     toast("画像を取り込んでいます："+file.name,8000);
     requestPersist();
     const prep=await prepareGameImage(file);
-    await storeBlobRecord("gameBlobs","key",stageId,prep.file,()=>{
+    await storeBlobRecord("gameBlobs","key",cardId,prep.file,()=>{
       toast("接続が切れたため自動で再試行しています…："+file.name,8000);
     });
-    const meta={ key:stageId, name:prep.file.name, size:prep.file.size,
+    const meta={ key:cardId, name:prep.file.name, size:prep.file.size,
       type:fixType(prep.file.type,prep.file.name), w:prep.w, h:prep.h,
       format:"arraybuffer", updatedAt:Date.now() };
     await idbPut("gameMeta",meta);
-    gameImages.set(stageId,meta);
-    revokeGameURL(stageId);
-    const st=S.game.stages.find(s=>s.id===stageId);
-    if(st){
-      /* 初めて画像をセットしたときは今の首位置で自動で塗り直し、
-         画像の変更 (差し替え) のときは塗りをそのまま残す */
-      if(!hadImage){
-        st.mask=maskAuto(st.neck,S.game.cols,S.game.rows);
-        st.maskCols=S.game.cols; st.maskRows=S.game.rows;
-      }else ensureStageMask(st);
-      st.cleared=false; // 新しい画像は未クリアから
-    }
-    saveSettings(true);
+    gameImages.set(cardId,meta);
+    revokeGameURL(cardId);
     renderGameHome();
-    toast("ステージ画像をセットしました。プレビューをなぞってブロック範囲を塗れます",6000);
+    if(!$("#cardEditor").hidden) renderCardEditor();
+    toast("カード画像をセットしました（端末内のみに保存）",5000);
   }catch(err){ toast("画像を取り込めませんでした："+errText(err),9000); }
 }
-async function deleteGameImage(stageId){
+async function deleteGameImage(cardId){
   try{
-    await idbDel("gameMeta",stageId);
-    await idbDel("gameBlobs",stageId);
+    await idbDel("gameMeta",cardId);
+    await idbDel("gameBlobs",cardId);
   }catch(e){}
-  gameImages.delete(stageId);
-  revokeGameURL(stageId);
-  const st=S.game.stages.find(s=>s.id===stageId);
-  if(st) st.cleared=false;
-  saveSettings(true);
+  gameImages.delete(cardId);
+  revokeGameURL(cardId);
   renderGameHome();
-  toast("ステージ画像を消しました（名前・塗り・首位置は残っています）");
+  if(!$("#cardEditor").hidden) renderCardEditor();
+  toast("カード画像を消しました");
 }
-function renderGameHome(){
-  const home=$("#gameHome");
-  if(gameEditIdx>=S.game.stages.length) gameEditIdx=S.game.stages.length-1;
-  const cards=S.game.stages.map((st,i)=>{
-    const has=gameImages.has(st.id);
-    const n=maskCount(st);
-    return `<div class="stageCard${i===gameEditIdx?" editing":""}" data-stage-card="${i}">
-      <div class="stageThumbWrap">
-        ${has?`<img data-stage-thumb="${esc(st.id)}" class="${st.cleared?"":"blurred"}" alt="${esc(gameStageLabel(i))}の画像${st.cleared?"":"（未クリアのためぼかし表示）"}">`
-             :`<div class="stageThumbPh">画像未設定<br>「設定」から<br>取り込んでください</div>`}
-        ${has?(st.cleared?`<span class="stageBadge cleared">クリア済み</span>`
-                         :`<span class="stageBadge">未クリア</span>`):""}
-      </div>
-      <div class="stageName" data-stage-name="${i}">${esc(gameStageLabel(i))}</div>
-      <div class="stageSub">${has?`ブロック <span data-mask-count="${i}">${n}</span> 個${st.cleared?"／画像タップで全開放表示":""}`
-                                  :"画像をセットすると遊べます"}</div>
-      <div class="stageBtns">
-        <button class="smallBtn playBtn" type="button" data-game-play="${i}" ${has?"":"disabled"}>遊ぶ</button>
-        <button class="smallBtn" type="button" data-game-edit="${i}">設定</button>
-      </div>
-    </div>`;
-  }).join("");
-  home.innerHTML=`
-    <p class="note" style="margin-top:2px">ステージ画像を自分でセットして、ブロックにしたい範囲を画像の上をなぞって塗ります。塗ったセルだけがブロックで覆われ、壊すと下の画像が見えてきます。全部壊すとクリアで、画像が全開放され一覧でも見られるようになります。画像はこの端末の中だけに保存されます。</p>
-    <div class="gameSettings">
-      <h3>全体設定</h3>
-      ${sliderField("gameCols","ブロックの列数",4,16,1,S.game.cols,"列")}
-      ${sliderField("gameRows","ブロックの行数",4,24,1,S.game.rows,"行")}
-      ${sliderField("gameSpeed","ボールの速さ",1,10,1,S.game.speed,"")}
-      <p class="note">列・行を変えると、各ステージの塗りはセルの中心座標で新しいグリッドへ引き継がれます。速さは1がゆっくり、10が速いです。</p>
-      <div class="switchRow"><span class="lab">効果音<span class="hint">ブロックやパドルに当たったときの音</span></span>
-        <button class="switch" type="button" id="gameSoundSwitch" aria-pressed="${S.game.sound}" aria-label="効果音"></button></div>
-    </div>
-    <h3>ステージ（${S.game.stages.length}枠）</h3>
-    <div class="gameGrid">${cards}</div>
-    <div class="btnRow">
-      <button class="btn" id="gameAddStage" type="button" ${S.game.stages.length>=30?"disabled":""}>ステージ枠を追加</button>
-    </div>
-    <div id="gameEditor"></div>`;
-  /* サムネイルは保存済み画像から読み込む (未クリアはぼかし) */
-  home.querySelectorAll("[data-stage-thumb]").forEach(img=>{
-    gameImageURL(img.dataset.stageThumb).then(url=>{
-      if(url&&img.isConnected) img.src=url;
-    });
-  });
-  const remapAll=(cols,rows)=>{
-    for(const st of S.game.stages){
-      if(st.mask){
-        st.mask=remapMask(st.mask,st.maskCols,st.maskRows,cols,rows);
-        st.maskCols=cols; st.maskRows=rows;
-      }
-    }
-    S.game.cols=cols; S.game.rows=rows;
-    saveSettings();
-    S.game.stages.forEach((st,i)=>{
-      const el=home.querySelector('[data-mask-count="'+i+'"]');
-      if(el) el.textContent=maskCount(st);
-    });
-    drawGameEditor();
-  };
-  bindSlider("gameCols","列",v=>remapAll(v,S.game.rows));
-  bindSlider("gameRows","行",v=>remapAll(S.game.cols,v));
-  bindSlider("gameSpeed","",v=>{ S.game.speed=v; saveSettings(); });
-  $("#gameSoundSwitch").addEventListener("click",e=>{
-    S.game.sound=!S.game.sound;
-    e.target.setAttribute("aria-pressed",S.game.sound);
-    saveSettings();
-  });
-  home.querySelectorAll("[data-game-play]").forEach(b=>
-    b.addEventListener("click",()=>startGame(Number(b.dataset.gamePlay))));
-  home.querySelectorAll("[data-game-edit]").forEach(b=>
-    b.addEventListener("click",()=>{
-      gameEditIdx=Number(b.dataset.gameEdit);
-      renderGameHome();
-      const ed=$("#gameEditor");
-      if(ed) ed.scrollIntoView({block:"start",behavior:"smooth"});
-    }));
-  /* クリア済みサムネイルのタップで全開放画像を表示 */
-  home.querySelectorAll("[data-stage-thumb]").forEach(img=>{
-    img.addEventListener("click",async()=>{
-      const st=S.game.stages.find(s=>s.id===img.dataset.stageThumb);
-      if(!st||!st.cleared) return;
-      const url=await gameImageURL(st.id);
-      if(!url) return;
-      $("#gameGalleryImg").src=url;
-      $("#gameGallery").hidden=false;
-    });
-  });
-  $("#gameAddStage").addEventListener("click",()=>{
-    if(S.game.stages.length>=30) return;
-    const st=defaultGameStage(S.game.stages.length);
-    st.id="stage"+Date.now().toString(36)+Math.floor(Math.random()*1e4);
-    S.game.stages.push(st);
-    gameEditIdx=S.game.stages.length-1;
-    saveSettings(true);
-    renderGameHome();
-    const ed=$("#gameEditor");
-    if(ed) ed.scrollIntoView({block:"start",behavior:"smooth"});
-    toast(gameStageLabel(gameEditIdx)+"の枠を追加しました");
-  });
-  renderGameEditor();
-}
-function renderGameEditor(){
-  const ed=$("#gameEditor");
-  if(!ed) return;
-  const i=gameEditIdx, st=S.game.stages[i];
-  if(!st){ ed.innerHTML=""; return; }
-  pendingGameStageId=st.id; // 取り込み先は編集中のステージ (キーボード操作でも分かるように)
-  ensureStageMask(st);
-  const meta=gameImages.get(st.id);
-  const ratio=(meta&&meta.w&&meta.h)?meta.w/meta.h:3/4;
-  ed.innerHTML=`
-    <h3>${esc(gameStageLabel(i))}の設定</h3>
-    <div class="field"><label for="gameStageNameIn">ステージ名</label>
-      <input class="textIn" id="gameStageNameIn" maxlength="30" value="${esc(st.name)}"
-        placeholder="ステージ${i+1}"></div>
-    <div class="btnRow">
-      <label class="btn ${meta?"":"primary"} fileLabel" for="gameImageInput" tabindex="0" role="button"
-        data-game-import="${esc(st.id)}">${meta?"画像を変更":"画像を取り込む"}</label>
-      ${meta?`<button class="btn danger" id="gameDeleteImage" type="button">画像を消す</button>`:""}
-      ${st.cleared?`<button class="btn" id="gameResetCleared" type="button">クリア記録を消す</button>`:""}
-    </div>
-    ${meta?`<p class="note">画像の上を指でなぞると、そのセルがブロックになります（ピンクのセル）。塗っていない部分は最初から見えます。ブロック <b data-editor-count>${maskCount(st)}</b> 個／全 ${S.game.cols*S.game.rows} セル。</p>
-    <div class="paintWrap" id="paintWrap" style="aspect-ratio:${meta.w||3}/${meta.h||4};width:min(100%,${(60*ratio).toFixed(2)}dvh)">
-      <img id="paintImg" alt="${esc(gameStageLabel(i))}の画像プレビュー">
-      <canvas id="paintCanvas" aria-label="ブロック範囲を塗るプレビュー。なぞったセルがブロックになります"></canvas>
-    </div>
-    <div class="chips" role="group" aria-label="塗る／消すの切り替え">
-      <button class="chip" type="button" data-paint-mode="paint" aria-pressed="${gamePaintMode==="paint"}">塗る</button>
-      <button class="chip" type="button" data-paint-mode="erase" aria-pressed="${gamePaintMode==="erase"}">消す</button>
-    </div>
-    ${sliderField("gameBrush","筆の太さ",1,5,1,gameBrush,"セル")}
-    ${sliderField("gameNeck","首の位置（上から）",0,90,1,st.neck,"%")}
-    <p class="note">首の位置は下の「首から下を自動で塗る」のための目安です（プレビューの白い線）。顔だけ見せて体を覆いたいときは、線を首に合わせて押してください。そのあと手で塗り足し・消しもできます。</p>
-    <div class="btnRow">
-      <button class="btn primary" id="gameAutoPaint" type="button">首から下を自動で塗る</button>
-      <button class="btn" id="gamePaintAll" type="button">全塗り</button>
-      <button class="btn" id="gamePaintNone" type="button">全消し</button>
-    </div>`
-    :`<div class="paintPh">まだ画像がありません。<br>上の「画像を取り込む」から<br>ステージ画像を選んでください。</div>
-    ${sliderField("gameNeck","首の位置（上から）",0,90,1,st.neck,"%")}
-    <p class="note">画像を取り込むと、まず首の位置から下が自動で塗られます。あとからプレビューをなぞって調整できます。</p>`}
-    <div class="btnRow">
-      <button class="btn danger" id="gameDeleteStage" type="button">このステージ枠を削除</button>
-    </div>`;
-  $("#gameStageNameIn").addEventListener("input",e=>{
-    st.name=e.target.value;
-    saveSettings();
-    const nameEl=document.querySelector('[data-stage-name="'+i+'"]');
-    if(nameEl) nameEl.textContent=gameStageLabel(i);
-    const h=ed.querySelector("h3");
-    if(h) h.textContent=gameStageLabel(i)+"の設定";
-  });
-  const importLabel=ed.querySelector("[data-game-import]");
-  if(importLabel) importLabel.addEventListener("click",()=>{
-    pendingGameStageId=st.id;
-  });
-  const delImg=$("#gameDeleteImage");
-  if(delImg){
-    let armed=false;
-    delImg.addEventListener("click",e=>{
-      if(!armed){ armed=true; e.target.textContent="本当に消す（もう一度押す）"; return; }
-      deleteGameImage(st.id);
-    });
-  }
-  const resetCleared=$("#gameResetCleared");
-  if(resetCleared) resetCleared.addEventListener("click",()=>{
-    st.cleared=false;
-    saveSettings(true);
-    renderGameHome();
-    toast("クリア記録を消しました。一覧ではぼかし表示に戻ります");
-  });
-  bindSlider("gameNeck","%",v=>{ st.neck=v; saveSettings(); drawGameEditor(); });
-  if(meta){
-    gameImageURL(st.id).then(url=>{
-      const img=$("#paintImg");
-      if(url&&img&&img.isConnected){
-        img.addEventListener("load",drawGameEditor,{once:true});
-        img.src=url;
-      }
-      drawGameEditor();
-    });
-    ed.querySelectorAll("[data-paint-mode]").forEach(b=>
-      b.addEventListener("click",()=>{
-        gamePaintMode=b.dataset.paintMode;
-        ed.querySelectorAll("[data-paint-mode]").forEach(x=>
-          x.setAttribute("aria-pressed",x===b?"true":"false"));
-      }));
-    bindSlider("gameBrush","セル",v=>{ gameBrush=v; });
-    const afterPaint=()=>{
-      saveSettings(true);
-      const c=ed.querySelector("[data-editor-count]");
-      if(c) c.textContent=maskCount(st);
-      const cardCount=document.querySelector('[data-mask-count="'+i+'"]');
-      if(cardCount) cardCount.textContent=maskCount(st);
-      drawGameEditor();
-    };
-    $("#gameAutoPaint").addEventListener("click",()=>{
-      st.mask=maskAuto(st.neck,S.game.cols,S.game.rows);
-      st.maskCols=S.game.cols; st.maskRows=S.game.rows;
-      afterPaint();
-      toast("首（上から"+st.neck+"%）から下を塗りました");
-    });
-    $("#gamePaintAll").addEventListener("click",()=>{
-      st.mask=Array.from({length:S.game.rows},()=>"1".repeat(S.game.cols));
-      st.maskCols=S.game.cols; st.maskRows=S.game.rows;
-      afterPaint();
-    });
-    $("#gamePaintNone").addEventListener("click",()=>{
-      st.mask=Array.from({length:S.game.rows},()=>"0".repeat(S.game.cols));
-      st.maskCols=S.game.cols; st.maskRows=S.game.rows;
-      afterPaint();
-    });
-    bindPaintCanvas(st,afterPaint);
-    requestAnimationFrame(drawGameEditor);
-  }
-  let stageArmed=false;
-  $("#gameDeleteStage").addEventListener("click",async e=>{
-    if(!stageArmed){
-      stageArmed=true;
-      e.target.textContent="本当に削除する（もう一度押す）";
-      toast("ステージ枠とその画像・塗り・クリア記録を削除します",5000);
-      return;
-    }
-    const id=st.id;
-    S.game.stages.splice(i,1);
-    /* 最低10枠は保つ */
-    while(S.game.stages.length<10){
-      const blank=defaultGameStage(S.game.stages.length);
-      blank.id="stage"+Date.now().toString(36)+S.game.stages.length;
-      S.game.stages.push(blank);
-    }
-    if(gameEditIdx>=S.game.stages.length) gameEditIdx=S.game.stages.length-1;
-    saveSettings(true);
-    try{ await idbDel("gameMeta",id); await idbDel("gameBlobs",id); }catch(err){}
-    gameImages.delete(id);
-    revokeGameURL(id);
-    renderGameHome();
-    toast("ステージ枠を削除しました");
-  });
-}
-/* プレビュー上のグリッド・塗り・首の線を描く */
-function drawGameEditor(){
-  const cv=$("#paintCanvas");
-  if(!cv||$("#gameOverlay").hidden) return;
-  const st=S.game.stages[gameEditIdx];
-  if(!st) return;
-  ensureStageMask(st);
-  const rect=cv.getBoundingClientRect();
-  if(rect.width<10||rect.height<10) return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(rect.width*dpr);
-  cv.height=Math.round(rect.height*dpr);
-  const ctx=cv.getContext("2d");
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const cols=S.game.cols, rows=S.game.rows;
-  const cw=rect.width/cols, ch=rect.height/rows;
-  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-    if(st.mask[r][c]!=="1") continue;
-    ctx.fillStyle="rgba(255,92,138,.62)";
-    ctx.fillRect(c*cw+1,r*ch+1,cw-2,ch-2);
-    ctx.fillStyle="rgba(255,255,255,.28)";
-    ctx.fillRect(c*cw+1,r*ch+1,cw-2,Math.max(2,ch*.18));
-  }
-  ctx.strokeStyle="rgba(255,255,255,.4)";
-  ctx.lineWidth=1;
-  ctx.beginPath();
-  for(let c=1;c<cols;c++){ ctx.moveTo(c*cw,0); ctx.lineTo(c*cw,rect.height); }
-  for(let r=1;r<rows;r++){ ctx.moveTo(0,r*ch); ctx.lineTo(rect.width,r*ch); }
-  ctx.stroke();
-  /* 首の位置の線 */
-  const neckY=rect.height*st.neck/100;
-  ctx.strokeStyle="#fff";
-  ctx.lineWidth=2;
-  ctx.setLineDash([7,5]);
-  ctx.beginPath(); ctx.moveTo(0,neckY); ctx.lineTo(rect.width,neckY); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.font="700 11px sans-serif";
-  ctx.fillStyle="rgba(16,11,26,.65)";
-  const label="首 "+st.neck+"%";
-  const tw=ctx.measureText(label).width+12;
-  ctx.fillRect(4,Math.max(2,neckY-20),tw,16);
-  ctx.fillStyle="#fff";
-  ctx.fillText(label,10,Math.max(13,neckY-8));
-}
-/* なぞって塗る／消す。筆の太さはセル単位の四角い筆先 */
-function bindPaintCanvas(st,afterPaint){
-  const cv=$("#paintCanvas");
-  if(!cv) return;
-  let drawing=false, lastCell=null;
-  const cellAt=e=>{
-    const rect=cv.getBoundingClientRect();
-    const c=Math.floor((e.clientX-rect.left)/rect.width*S.game.cols);
-    const r=Math.floor((e.clientY-rect.top)/rect.height*S.game.rows);
-    return { c:Math.max(0,Math.min(S.game.cols-1,c)),
-             r:Math.max(0,Math.min(S.game.rows-1,r)) };
-  };
-  const stamp=(c,r)=>{
-    ensureStageMask(st);
-    const lo=-Math.floor((gameBrush-1)/2), hi=Math.ceil((gameBrush-1)/2);
-    const val=gamePaintMode==="paint"?"1":"0";
-    for(let dr=lo;dr<=hi;dr++) for(let dc=lo;dc<=hi;dc++){
-      const rr=r+dr, cc=c+dc;
-      if(rr<0||rr>=S.game.rows||cc<0||cc>=S.game.cols) continue;
-      const row=st.mask[rr];
-      if(row[cc]!==val) st.mask[rr]=row.slice(0,cc)+val+row.slice(cc+1);
-    }
-  };
-  const paintTo=e=>{
-    const cell=cellAt(e);
-    if(lastCell){
-      const steps=Math.max(Math.abs(cell.c-lastCell.c),Math.abs(cell.r-lastCell.r))*2;
-      for(let s=1;s<=steps;s++){
-        stamp(Math.round(lastCell.c+(cell.c-lastCell.c)*s/steps),
-              Math.round(lastCell.r+(cell.r-lastCell.r)*s/steps));
-      }
-    }else stamp(cell.c,cell.r);
-    lastCell=cell;
-    drawGameEditor();
-    const ed=$("#gameEditor");
-    const cnt=ed&&ed.querySelector("[data-editor-count]");
-    if(cnt) cnt.textContent=maskCount(st);
-  };
-  cv.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    drawing=true; lastCell=null;
-    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
-    paintTo(e);
-  });
-  cv.addEventListener("pointermove",e=>{ if(drawing) paintTo(e); });
-  const end=()=>{ if(!drawing) return; drawing=false; lastCell=null; afterPaint(); };
-  cv.addEventListener("pointerup",end);
-  cv.addEventListener("pointercancel",end);
-  cv.addEventListener("contextmenu",e=>e.preventDefault());
-}
-
-/* ---------- ブロック崩し: プレイ ---------- */
-let G=null; // プレイ中の状態
 let gameAudioCtx=null;
 function gameBlip(freq,dur){
   if(!S.game.sound) return;
@@ -5731,6 +5463,629 @@ function gameBlip(freq,dur){
     osc.start(t); osc.stop(t+(dur||.07)+.02);
   }catch(e){}
 }
+
+/* ---------- ゲームホーム・デッキ編集 ---------- */
+function gameSwitchRow(key,label,hint){
+  return `<div class="switchRow"><span class="lab">${label}<span class="hint">${hint}</span></span>
+    <button class="switch" type="button" data-act="${key}" aria-pressed="${!!S.game[key==="toggle-mirror"?"cpuMirror":"sound"]}" aria-label="${label}"></button></div>`;
+}
+function renderGameHome(){
+  const home=$("#gameHome");
+  const curve={};
+  S.game.cards.forEach(c=>{ curve[c.cost]=(curve[c.cost]||0)+1; });
+  const curveHTML=Object.keys(curve).sort((a,b)=>a-b).map(cost=>
+    `<div class="curveChip">コスト${cost}<b>${curve[cost]}</b></div>`).join("");
+  const grid=S.game.cards.map((c,i)=>cardHTML(
+    { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp },
+    { act:"edit-card", idx:i })).join("");
+  home.innerHTML=`
+    <button class="btn primary gameStartBtn" type="button" data-act="start">対戦開始（CPU戦）</button>
+    <p class="gameRecord">通算 ${S.game.wins}勝 ${S.game.losses}敗</p>
+    ${gameSwitchRow("toggle-mirror","CPUも同じデッキを使う",
+      S.game.cpuMirror?"CPUも編集したデッキ（画像・名前・数値）で戦います"
+                      :"オフの間、CPUは初期デッキの40枚で戦います")}
+    ${gameSwitchRow("toggle-sound","効果音","カードを出す・攻撃・進化の音")}
+    <div class="gameRules">
+      <h3>ルール</h3>
+      <ul>
+        <li>リーダーの体力は<b>20</b>。相手を0にすれば勝ち。山札から引けなくなったら負け。</li>
+        <li>デッキは<b>40枚</b>。先攻3枚・後攻4枚で開始し、引き直しが1回できます。進化ポイント（EP）は先攻1・後攻2。</li>
+        <li>PPは毎ターン最大値+1（上限10）、ターン開始に全回復して1枚ドロー。手札上限9枚、フィールド上限5体。</li>
+        <li>出したターンは攻撃できません（召喚酔い）。フォロワー同士の攻撃は互いに攻撃力分のダメージ。</li>
+        <li><b>進化</b>：EPを1消費して攻撃力・体力+2。先攻は4ターン目、後攻は3ターン目から、1ターンに1体まで。進化したターンは召喚酔い中でも相手フォロワーに攻撃できます（リーダーへは不可）。</li>
+        <li>手札のカードをタップすると拡大表示され、そこからフィールドに出せます。攻撃は自分のフォロワーをタップして攻撃先を選んでください。</li>
+      </ul>
+    </div>
+    <h3>デッキ（40枚）</h3>
+    <p class="note">カードをタップすると、画像・名前・コスト・攻撃力・体力を編集できます。画像は端末内のみに保存されます。</p>
+    <div class="curveRow">${curveHTML}</div>
+    <div class="deckGrid">${grid}</div>
+    <div class="btnRow">
+      <button class="btn danger" type="button" data-act="reset-deck" id="resetDeckBtn">初期デッキに戻す（画像は残ります）</button>
+    </div>`;
+  fillCardImages(home);
+}
+function renderCardEditor(){
+  const i=cardEditIdx, c=S.game.cards[i];
+  pendingCardId=c.id; // キーボード操作で画像選択を開いても取り込み先が分かるように
+  const hasImg=gameImages.has(c.id);
+  $("#cardEditorBody").innerHTML=`
+    <h3>カード編集 ${i+1} / 40</h3>
+    <div class="bigCardWrap">${cardHTML(
+      { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp })}</div>
+    <div class="field"><label for="cardNameIn">名前</label>
+      <input class="textIn" id="cardNameIn" maxlength="20" value="${esc(c.name)}"
+        placeholder="カード${i+1}" autocomplete="off"></div>
+    ${[["cost","コスト",0,10],["atk","攻撃力",0,15],["hp","体力",1,15]].map(([f,lab])=>`
+    <div class="statEditRow"><span class="lab">${lab}</span>
+      <button class="stepBtn" type="button" data-act="step" data-field="${f}" data-delta="-1" aria-label="${lab}を減らす">−</button>
+      <span class="statVal">${c[f]}</span>
+      <button class="stepBtn" type="button" data-act="step" data-field="${f}" data-delta="1" aria-label="${lab}を増やす">＋</button>
+    </div>`).join("")}
+    <div class="btnRow">
+      <label class="btn ${hasImg?"":"primary"} fileLabel" for="gameImageInput" tabindex="0" role="button"
+        data-import-card="${esc(c.id)}">${hasImg?"画像を変更":"画像を取り込む"}</label>
+      ${hasImg?`<button class="btn danger" type="button" data-act="delete-image">画像を消す</button>`:""}
+    </div>
+    <p class="note">画像はこの端末の中だけに保存されます。</p>
+    <div class="btnRow">
+      <button class="btn" type="button" data-act="prev-card">← 前へ</button>
+      <button class="btn primary" type="button" data-act="close-editor">完了</button>
+      <button class="btn" type="button" data-act="next-card">次へ →</button>
+    </div>`;
+  fillCardImages($("#cardEditorBody"));
+}
+function openCardEditor(i){
+  cardEditIdx=Math.max(0,Math.min(39,i));
+  renderCardEditor();
+  $("#cardEditor").hidden=false;
+}
+function closeCardEditor(){
+  $("#cardEditor").hidden=true;
+  renderGameHome();
+}
+/* カード拡大表示。手札からは「出す」ボタン付きで開く */
+let previewUid=null;
+function openCardPreview(inst,opts){
+  opts=opts||{};
+  previewUid=opts.playUid!=null?opts.playUid:null;
+  $("#cardPreviewBody").innerHTML=`
+    <div class="bigCardWrap">${cardHTML(inst)}</div>
+    <p class="note" style="text-align:center">コスト${inst.cost}／攻撃力${inst.atk}／体力${inst.hp}${
+      inst.maxHp!=null&&inst.hp<inst.maxHp?"（最大"+inst.maxHp+"）":""}${inst.evolved?"／進化済み":""}</p>
+    ${opts.note?`<p class="note" style="text-align:center">${esc(opts.note)}</p>`:""}
+    <div class="btnRow">
+      ${opts.playUid!=null?`<button class="btn primary" type="button" data-act="play-card"
+        ${opts.playable?"":"disabled"}>フィールドに出す</button>`:""}
+      <button class="btn" type="button" data-act="close-preview">閉じる</button>
+    </div>`;
+  fillCardImages($("#cardPreviewBody"));
+  $("#cardPreview").hidden=false;
+}
+function closeCardPreview(){
+  $("#cardPreview").hidden=true;
+  previewUid=null;
+}
+
+/* ---------- 対戦 ---------- */
+let B=null;            // 対戦中の状態
+let battleToken=0;     // 対戦を閉じたらCPUの進行を止めるための世代番号
+let uidSeq=1;
+const battleSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const otherSide=side=>side==="player"?"cpu":"player";
+function makeInst(def){
+  return { uid:uidSeq++, cardId:def.id, name:def.name, cost:def.cost,
+    atk:def.atk, hp:def.hp, maxHp:def.hp, evolved:false,
+    ready:false, attacked:false, evoRush:false };
+}
+function buildDeck(defs){
+  const deck=defs.map(makeInst);
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const t=deck[i]; deck[i]=deck[j]; deck[j]=t;
+  }
+  return deck;
+}
+function battleLog(msg){
+  if(!B) return;
+  B.log.push(msg);
+  if(B.log.length>60) B.log.splice(0,B.log.length-60);
+}
+function newSide(isFirst){
+  return { hp:20, pp:0, ppMax:0, ep:isFirst?1:2, turnCount:0,
+    isFirst:isFirst, evolvedThisTurn:false, deck:[], hand:[], field:[] };
+}
+function startBattle(){
+  battleToken++;
+  const playerFirst=Math.random()<.5;
+  const cpuDefs=S.game.cpuMirror
+    ? S.game.cards.map((c,i)=>({ id:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp }))
+    : presetCards().map(c=>({ id:"cpu"+c.id.slice(4), name:c.name, cost:c.cost, atk:c.atk, hp:c.hp }));
+  B={ phase:"mulligan", turn:playerFirst?"player":"cpu", token:battleToken,
+    mulliganUsed:false, selectedUid:null, busy:false, winner:null, endReason:"",
+    fx:{}, fxLeader:{}, log:[],
+    sides:{ player:newSide(playerFirst), cpu:newSide(!playerFirst) } };
+  B.sides.player.deck=buildDeck(S.game.cards.map((c,i)=>
+    ({ id:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp })));
+  B.sides.cpu.deck=buildDeck(cpuDefs);
+  drawCards("player",playerFirst?3:4,true);
+  drawCards("cpu",playerFirst?4:3,true);
+  /* CPUのマリガン: 低コストが1枚も無ければ1回だけ引き直す */
+  const cpu=B.sides.cpu;
+  if(!cpu.hand.some(c=>c.cost<=2)){
+    cpu.deck.push(...cpu.hand.splice(0));
+    cpu.deck=buildDeck(cpu.deck.map(c=>({ id:c.cardId, name:c.name, cost:c.cost, atk:c.atk, hp:c.maxHp })));
+    drawCards("cpu",playerFirst?4:3,true);
+    battleLog("CPUは手札を引き直しました");
+  }
+  battleLog(playerFirst?"あなたは先攻です（EP1）":"あなたは後攻です（EP2）");
+  $("#gameHome").hidden=true;
+  $("#gameBattleWrap").hidden=false;
+  $("#gameResult").hidden=true;
+  $("#gameTitle").textContent="カードバトル";
+  renderBattle();
+}
+function drawCards(side,n,initial){
+  const s=B.sides[side];
+  for(let k=0;k<n;k++){
+    if(B.phase==="over") return false;
+    if(!s.deck.length){
+      finishBattle(otherSide(side),
+        (side==="player"?"あなたの":"CPUの")+"山札が尽きました");
+      return false;
+    }
+    const card=s.deck.pop();
+    if(s.hand.length>=9){
+      battleLog((side==="player"?"あなた":"CPU")+"の手札が上限のため「"+card.name+"」は消えました");
+    }else s.hand.push(card);
+  }
+  return true;
+}
+function beginTurn(side){
+  const s=B.sides[side];
+  B.turn=side;
+  s.turnCount++;
+  s.ppMax=Math.min(10,s.ppMax+1);
+  s.pp=s.ppMax;
+  s.evolvedThisTurn=false;
+  s.field.forEach(f=>{ f.ready=true; f.attacked=false; f.evoRush=false; });
+  B.selectedUid=null;
+  battleLog((side==="player"?"あなた":"CPU")+"の"+s.turnCount+"ターン目（PP"+s.ppMax+"）");
+  return drawCards(side,1);
+}
+function evolveTimingOk(side){
+  const s=B.sides[side];
+  return s.turnCount>=(s.isFirst?4:3);
+}
+function canEvolve(side,inst){
+  const s=B.sides[side];
+  return B.phase==="play"&&B.turn===side&&s.ep>0&&!s.evolvedThisTurn&&
+    evolveTimingOk(side)&&!inst.evolved;
+}
+function canAttackInst(inst){
+  return inst.atk>=1&&!inst.attacked&&(inst.ready||inst.evoRush);
+}
+function attackTargetsLeaderOk(inst){ return inst.ready&&!inst.attacked&&inst.atk>=1; }
+function playCard(side,inst){
+  const s=B.sides[side];
+  const hi=s.hand.findIndex(c=>c.uid===inst.uid);
+  if(hi<0||s.pp<inst.cost||s.field.length>=5) return false;
+  s.hand.splice(hi,1);
+  s.pp-=inst.cost;
+  inst.ready=false; inst.attacked=false; inst.evoRush=false;
+  s.field.push(inst);
+  B.fx[inst.uid]={ cls:"fxSummon" };
+  battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」("+inst.atk+"/"+inst.hp+")を出しました");
+  gameBlip(520,.08);
+  return true;
+}
+function evolveCard(side,inst){
+  const s=B.sides[side];
+  if(!canEvolve(side,inst)) return false;
+  s.ep--;
+  s.evolvedThisTurn=true;
+  inst.evolved=true;
+  inst.atk+=2; inst.hp+=2; inst.maxHp+=2;
+  if(!inst.ready&&!inst.attacked) inst.evoRush=true;
+  B.fx[inst.uid]={ cls:"fxEvolve" };
+  battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」を進化させました（"+inst.atk+"/"+inst.hp+"）");
+  gameBlip(880,.14);
+  setTimeout(()=>gameBlip(1180,.16),110);
+  return true;
+}
+function cleanupDead(){
+  for(const side of ["player","cpu"]){
+    const s=B.sides[side];
+    s.field.filter(f=>f.hp<=0).forEach(f=>
+      battleLog("「"+f.name+"」は破壊されました"));
+    s.field=s.field.filter(f=>f.hp>0);
+  }
+  if(B.selectedUid!=null&&
+     !B.sides.player.field.some(f=>f.uid===B.selectedUid)) B.selectedUid=null;
+}
+function attackWith(side,inst,target){
+  /* target: {type:"leader"} | {type:"follower",inst} */
+  const foe=otherSide(side);
+  if(!canAttackInst(inst)) return false;
+  if(target.type==="leader"&&!attackTargetsLeaderOk(inst)) return false;
+  inst.attacked=true;
+  B.fx[inst.uid]={ cls:side==="player"?"fxLungeUp":"fxLungeDown" };
+  if(target.type==="leader"){
+    B.sides[foe].hp-=inst.atk;
+    B.fxLeader[foe]=inst.atk;
+    battleLog("「"+inst.name+"」が"+(foe==="player"?"あなた":"CPU")+
+      "のリーダーに"+inst.atk+"ダメージ");
+    gameBlip(200,.16);
+  }else{
+    const def=target.inst;
+    def.hp-=inst.atk;
+    inst.hp-=def.atk;
+    B.fx[def.uid]={ cls:"fxHit", dmg:inst.atk };
+    if(def.atk>0) B.fx[inst.uid]={ cls:B.fx[inst.uid].cls, dmg:def.atk };
+    battleLog("「"+inst.name+"」が「"+def.name+"」に攻撃（"+inst.atk+"ダメージ／反撃"+def.atk+"）");
+    gameBlip(260,.12);
+  }
+  cleanupDead();
+  if(B.sides.player.hp<=0) finishBattle("cpu","あなたのリーダーの体力が0になりました");
+  else if(B.sides.cpu.hp<=0) finishBattle("player","CPUのリーダーの体力を0にしました");
+  return true;
+}
+function finishBattle(winner,reason){
+  if(!B||B.phase==="over") return;
+  B.phase="over";
+  B.winner=winner;
+  B.endReason=reason;
+  B.selectedUid=null;
+  if(winner==="player"){ S.game.wins++; }else{ S.game.losses++; }
+  saveSettings(true);
+  battleLog(winner==="player"?"あなたの勝ちです":"CPUの勝ちです");
+  if(winner==="player"){
+    gameBlip(660,.14); setTimeout(()=>gameBlip(880,.14),140);
+    setTimeout(()=>gameBlip(1180,.22),280);
+  }else gameBlip(160,.4);
+  renderBattle();
+  $("#gameResultTitle").textContent=winner==="player"?"勝利！":"敗北…";
+  $("#gameResultText").textContent=reason+"。通算 "+S.game.wins+"勝 "+S.game.losses+"敗";
+  $("#gameResult").hidden=false;
+}
+/* ---------- CPUの思考 ---------- */
+function cpuChooseTarget(inst){
+  const me=B.sides.cpu, foe=B.sides.player;
+  const readyAtk=me.field.filter(f=>attackTargetsLeaderOk(f))
+    .reduce((a,f)=>a+f.atk,0);
+  if(attackTargetsLeaderOk(inst)&&readyAtk>=foe.hp) return { type:"leader" };
+  const killable=foe.field.filter(f=>f.hp<=inst.atk)
+    .sort((a,b)=>b.atk-a.atk||b.hp-a.hp);
+  if(killable.length){
+    const t=killable[0];
+    /* 大型フォロワーで小型を潰すより顔面を優先する */
+    if(!(attackTargetsLeaderOk(inst)&&inst.atk>=5&&t.atk<=2&&foe.hp>inst.atk))
+      return { type:"follower", inst:t };
+  }
+  if(attackTargetsLeaderOk(inst)) return { type:"leader" };
+  if(inst.evoRush&&foe.field.length){
+    const t=foe.field.slice().sort((a,b)=>b.atk-a.atk)[0];
+    return { type:"follower", inst:t };
+  }
+  return null;
+}
+async function cpuAttacks(token){
+  for(;;){
+    if(!B||B.token!==token||B.phase==="over") return;
+    const attackers=B.sides.cpu.field.filter(canAttackInst)
+      .sort((a,b)=>b.atk-a.atk);
+    let acted=false;
+    for(const inst of attackers){
+      const target=cpuChooseTarget(inst);
+      if(!target) continue;
+      B.fx={}; B.fxLeader={};
+      attackWith("cpu",inst,target);
+      renderBattle();
+      acted=true;
+      await battleSleep(880);
+      break;
+    }
+    if(!acted) return;
+  }
+}
+async function cpuPlayCards(token){
+  for(;;){
+    if(!B||B.token!==token||B.phase==="over") return;
+    const me=B.sides.cpu;
+    if(me.field.length>=5) return;
+    const playable=me.hand.filter(c=>c.cost<=me.pp)
+      .sort((a,b)=>b.cost-a.cost||(b.atk+b.hp)-(a.atk+a.hp));
+    if(!playable.length) return;
+    B.fx={}; B.fxLeader={};
+    playCard("cpu",playable[0]);
+    renderBattle();
+    await battleSleep(760);
+  }
+}
+async function cpuEvolve(token,mode){
+  if(!B||B.token!==token||B.phase==="over") return false;
+  const me=B.sides.cpu, foe=B.sides.player;
+  if(me.ep<=0||me.evolvedThisTurn||!evolveTimingOk("cpu")) return false;
+  const cands=me.field.filter(f=>!f.evolved);
+  if(!cands.length) return false;
+  let pick=null;
+  if(mode==="face"){
+    /* 相手フィールドが空なら、攻撃できる大型を進化して顔面ダメージを増やす */
+    if(foe.field.length) return false;
+    pick=cands.filter(f=>attackTargetsLeaderOk(f)&&f.atk>=4)
+      .sort((a,b)=>b.atk-a.atk)[0]||null;
+  }else{
+    /* 進化で倒せる相手がいるフォロワーを優先 (生き残るものを先に) */
+    const scored=cands.map(f=>{
+      const kills=foe.field.filter(t=>t.hp<=f.atk+2);
+      if(!kills.length) return null;
+      const best=kills.sort((a,b)=>b.atk-a.atk)[0];
+      const survives=f.hp+2>best.atk;
+      return { f:f, score:(survives?100:0)+best.atk*10+(!f.ready?5:0)+f.atk };
+    }).filter(Boolean).sort((a,b)=>b.score-a.score);
+    pick=scored.length?scored[0].f:null;
+  }
+  if(!pick) return false;
+  B.fx={}; B.fxLeader={};
+  evolveCard("cpu",pick);
+  renderBattle();
+  await battleSleep(820);
+  return true;
+}
+async function cpuTurn(token){
+  if(!B||B.token!==token) return;
+  B.phase="play";
+  if(!beginTurn("cpu")){ renderBattle(); return; }
+  renderBattle();
+  await battleSleep(850);
+  if(!B||B.token!==token||B.phase==="over") return;
+  await cpuEvolve(token,"face");
+  await cpuAttacks(token);
+  if(!B||B.token!==token||B.phase==="over") return;
+  await cpuPlayCards(token);
+  if(!B||B.token!==token||B.phase==="over") return;
+  if(await cpuEvolve(token,"trade")) await cpuAttacks(token);
+  if(!B||B.token!==token||B.phase==="over") return;
+  battleLog("CPUはターンを終了しました");
+  if(!beginTurn("player")){ renderBattle(); return; }
+  renderBattle();
+  gameBlip(440,.08);
+}
+/* ---------- 対戦画面の描画 ---------- */
+function leaderBarHTML(side){
+  const s=B.sides[side];
+  const isCpu=side==="cpu";
+  const pips=Array.from({length:s.ppMax},(_,i)=>
+    `<i class="${i<s.pp?"on":""}"></i>`).join("");
+  const selected=B.selectedUid!=null
+    ? B.sides.player.field.find(f=>f.uid===B.selectedUid) : null;
+  const targetable=isCpu&&selected&&attackTargetsLeaderOk(selected)&&
+    B.phase==="play"&&B.turn==="player";
+  const dmg=B.fxLeader[side];
+  return `<div class="leaderBar">
+    <span class="who">${isCpu?"CPU":"あなた"}${s.isFirst?"（先攻）":"（後攻）"}</span>
+    ${isCpu?`<span class="handBacks" aria-label="CPUの手札${s.hand.length}枚">${
+      Array.from({length:Math.min(9,s.hand.length)},()=>"<i></i>").join("")}</span>`:""}
+    <button class="hpBadge${s.hp<=6?" low":""}${targetable?" targetable":""}" type="button"
+      data-act="${isCpu?"enemy-leader":"player-leader"}"
+      aria-label="${isCpu?"CPU":"あなた"}のリーダー 体力${s.hp}${targetable?" タップで攻撃":""}"
+      style="position:relative">♥ ${s.hp}${dmg?`<span class="dmgNum">-${dmg}</span>`:""}</button>
+    <span class="ppPips" aria-label="PP ${s.pp}/${s.ppMax}">${pips}</span>
+    <span class="meta">PP <b>${s.pp}/${s.ppMax}</b>・EP <b>${s.ep}</b><br>山札 ${s.deck.length}枚${isCpu?"":"・手札 "+s.hand.length+"枚"}</span>
+  </div>`;
+}
+function fieldRowHTML(side){
+  const s=B.sides[side];
+  const selected=B.selectedUid!=null
+    ? B.sides.player.field.find(f=>f.uid===B.selectedUid) : null;
+  const cards=s.field.map(f=>{
+    const classes=[];
+    if(f.evolved) classes.push("evolved");
+    if(!f.ready&&!f.evoRush) classes.push("sick");
+    if(side==="player"&&B.phase==="play"&&B.turn==="player"&&canAttackInst(f))
+      classes.push("canAttack");
+    if(side==="player"&&B.selectedUid===f.uid) classes.push("selected");
+    if(side==="cpu"&&selected&&canAttackInst(selected)&&
+       B.phase==="play"&&B.turn==="player") classes.push("targetable");
+    const fx=B.fx[f.uid]||{};
+    if(fx.cls) classes.push(fx.cls);
+    return cardHTML(f,{ act:"field-card", uid:f.uid, side:side,
+      classes:classes, dmg:fx.dmg });
+  });
+  while(cards.length<5) cards.push(`<div class="fieldSlot" aria-hidden="true"></div>`);
+  return `<div class="fieldRow" aria-label="${side==="cpu"?"CPU":"あなた"}のフィールド">${cards.join("")}</div>`;
+}
+function battleHint(){
+  if(B.phase==="mulligan")
+    return (B.sides.player.isFirst?"あなたは先攻（EP1）":"あなたは後攻（EP2）")+
+      "。手札を見て、引き直すか対戦を開始してください。";
+  if(B.phase==="over") return "対戦終了";
+  if(B.turn==="cpu") return "CPUのターンです…";
+  const s=B.sides.player;
+  const selected=B.selectedUid!=null
+    ? s.field.find(f=>f.uid===B.selectedUid) : null;
+  if(selected){
+    if(canAttackInst(selected)&&!selected.ready)
+      return "「"+selected.name+"」は進化したターンなので、相手フォロワーにだけ攻撃できます。攻撃先をタップしてください。";
+    if(canAttackInst(selected))
+      return "「"+selected.name+"」の攻撃先（相手フォロワー／相手リーダー）をタップしてください。";
+    if(selected.attacked) return "「"+selected.name+"」は攻撃済みです。";
+    return "「"+selected.name+"」は召喚酔いで攻撃できません。進化すれば相手フォロワーに攻撃できます。";
+  }
+  const parts=[];
+  if(s.field.some(canAttackInst)) parts.push("緑に光るフォロワーをタップして攻撃先を選べます");
+  if(s.hand.some(c=>c.cost<=s.pp)&&s.field.length<5) parts.push("手札のカードをタップして出せます");
+  if(s.ep>0&&evolveTimingOk("player")&&!s.evolvedThisTurn&&
+     s.field.some(f=>!f.evolved)) parts.push("進化できます（EP残り"+s.ep+"）");
+  else if(s.ep>0&&!evolveTimingOk("player"))
+    parts.push("進化は"+(s.isFirst?4:3)+"ターン目から（EP"+s.ep+"）");
+  if(!parts.length) parts.push("できることが無ければターン終了を押してください");
+  return parts.join("。")+"。";
+}
+function renderBattle(){
+  if(!B) return;
+  const s=B.sides.player;
+  /* 手札が多いときは重ねて画面幅に収める (上限9枚でも横スクロールなし) */
+  const hn=s.hand.length;
+  const overlap=hn>1
+    ? `calc(min(6px,(min(96vw,840px) - ${hn} * min(23vw,16dvh,116px)) / ${hn-1}))`
+    : "0px";
+  const hand=s.hand.map(c=>{
+    const playable=B.phase==="play"&&B.turn==="player"&&c.cost<=s.pp&&s.field.length<5;
+    return cardHTML(c,{ act:"hand-card", uid:c.uid,
+      classes:playable?[]:["unplayable"] });
+  }).join("");
+  const selected=B.selectedUid!=null
+    ? s.field.find(f=>f.uid===B.selectedUid) : null;
+  let actions="";
+  if(B.phase==="mulligan"){
+    actions=`<button class="btn" type="button" data-act="mulligan" ${B.mulliganUsed?"disabled":""}>引き直す（1回）</button>
+      <button class="btn primary" id="endTurnBtn" type="button" data-act="confirm-start">対戦開始</button>`;
+  }else if(B.phase==="play"&&B.turn==="player"&&selected){
+    actions=`${canEvolve("player",selected)
+        ?`<button class="btn primary" type="button" data-act="evolve">進化する（EP${s.ep}）</button>`:""}
+      <button class="btn" type="button" data-act="preview-selected">拡大</button>
+      <button class="btn" type="button" data-act="deselect">やめる</button>`;
+  }else if(B.phase==="play"){
+    actions=`<button class="btn primary" id="endTurnBtn" type="button" data-act="end-turn"
+      ${B.turn==="player"&&!B.busy?"":"disabled"}>${B.turn==="player"?"ターン終了":"CPUのターン"}</button>`;
+  }
+  const banner=B.phase==="mulligan"?"マリガン（手札の確認）"
+    : B.phase==="over"?(B.winner==="player"?"あなたの勝ち":"CPUの勝ち")
+    : B.turn==="player"?"あなたのターン（"+s.turnCount+"ターン目）"
+    : "CPUのターン（"+B.sides.cpu.turnCount+"ターン目）";
+  $("#gameBattle").innerHTML=`
+    ${leaderBarHTML("cpu")}
+    ${fieldRowHTML("cpu")}
+    <div id="battleMid">
+      <div id="turnBanner">${banner}</div>
+      <div id="battleLog" aria-live="polite">${B.log.map((l,i)=>
+        `<div${i===B.log.length-1?' class="latest"':""}>${esc(l)}</div>`).join("")}</div>
+    </div>
+    ${fieldRowHTML("player")}
+    ${leaderBarHTML("player")}
+    <div id="handRow" style="--hand-overlap:${overlap}" aria-label="あなたの手札">${hand}</div>
+    <div id="battleActions"><div id="battleHint">${esc(battleHint())}</div>${actions}</div>`;
+  fillCardImages($("#gameBattle"));
+  const logEl=$("#battleLog");
+  if(logEl) logEl.scrollTop=logEl.scrollHeight;
+}
+/* ---------- 対戦中の操作 ---------- */
+function playerAttack(target){
+  const s=B.sides.player;
+  const inst=s.field.find(f=>f.uid===B.selectedUid);
+  if(!inst||B.busy) return;
+  B.fx={}; B.fxLeader={};
+  if(attackWith("player",inst,target)){
+    B.selectedUid=null;
+    B.busy=true;
+    renderBattle();
+    setTimeout(()=>{ if(B){ B.busy=false; renderBattle(); } },460);
+  }else renderBattle();
+}
+function onBattleClick(e){
+  const el=e.target.closest("[data-act]");
+  if(!el||!B) return;
+  const act=el.dataset.act;
+  const s=B.sides.player;
+  if(act==="mulligan"){
+    if(B.phase!=="mulligan"||B.mulliganUsed) return;
+    B.mulliganUsed=true;
+    const n=s.hand.length;
+    s.deck.push(...s.hand.splice(0));
+    s.deck=buildDeck(s.deck.map(c=>({ id:c.cardId, name:c.name, cost:c.cost, atk:c.atk, hp:c.maxHp })));
+    drawCards("player",n,true);
+    battleLog("手札を引き直しました");
+    gameBlip(440,.08);
+    renderBattle();
+    return;
+  }
+  if(act==="confirm-start"){
+    if(B.phase!=="mulligan") return;
+    B.phase="play";
+    if(B.sides.player.isFirst){
+      if(beginTurn("player")) gameBlip(440,.08);
+      renderBattle();
+    }else{
+      renderBattle();
+      cpuTurn(B.token);
+    }
+    return;
+  }
+  if(act==="end-turn"){
+    if(B.phase!=="play"||B.turn!=="player"||B.busy) return;
+    B.selectedUid=null;
+    B.fx={}; B.fxLeader={};
+    battleLog("あなたはターンを終了しました");
+    renderBattle();
+    cpuTurn(B.token);
+    return;
+  }
+  if(act==="deselect"){ B.selectedUid=null; renderBattle(); return; }
+  if(act==="preview-selected"){
+    const inst=s.field.find(f=>f.uid===B.selectedUid);
+    if(inst) openCardPreview(inst);
+    return;
+  }
+  if(act==="evolve"){
+    const inst=s.field.find(f=>f.uid===B.selectedUid);
+    if(!inst||B.busy) return;
+    B.fx={}; B.fxLeader={};
+    if(evolveCard("player",inst)) renderBattle();
+    return;
+  }
+  if(act==="hand-card"){
+    const inst=s.hand.find(c=>c.uid===Number(el.dataset.uid));
+    if(!inst) return;
+    let note="", playable=false;
+    if(B.phase==="mulligan") note="マリガン中です。対戦開始後にフィールドに出せます。";
+    else if(B.phase==="over") note="対戦は終了しています。";
+    else if(B.turn!=="player") note="CPUのターンです。";
+    else if(s.field.length>=5) note="フィールドが上限（5体）です。";
+    else if(inst.cost>s.pp) note="PPが足りません（必要"+inst.cost+"／残り"+s.pp+"）。";
+    else playable=true;
+    openCardPreview(inst,{ playUid:inst.uid, playable:playable, note:note });
+    return;
+  }
+  if(act==="field-card"){
+    const side=el.dataset.side;
+    const inst=B.sides[side].field.find(f=>f.uid===Number(el.dataset.uid));
+    if(!inst) return;
+    if(B.phase==="play"&&B.turn==="player"&&!B.busy){
+      if(side==="player"){
+        B.selectedUid=B.selectedUid===inst.uid?null:inst.uid;
+        renderBattle();
+        return;
+      }
+      const attacker=s.field.find(f=>f.uid===B.selectedUid);
+      if(attacker&&canAttackInst(attacker)){
+        playerAttack({ type:"follower", inst:inst });
+        return;
+      }
+    }
+    openCardPreview(inst);
+    return;
+  }
+  if(act==="enemy-leader"){
+    if(B.phase==="play"&&B.turn==="player"&&!B.busy){
+      const attacker=s.field.find(f=>f.uid===B.selectedUid);
+      if(attacker&&attackTargetsLeaderOk(attacker)){
+        playerAttack({ type:"leader" });
+        return;
+      }
+      if(attacker&&canAttackInst(attacker)&&!attacker.ready){
+        toast("進化したターンはリーダーに攻撃できません",3500);
+        return;
+      }
+    }
+    toast("CPUのリーダー：体力"+B.sides.cpu.hp+"／EP"+B.sides.cpu.ep,3000);
+    return;
+  }
+  if(act==="player-leader"){
+    toast("あなたのリーダー：体力"+s.hp+"／EP"+s.ep,3000);
+  }
+}
+/* ---------- ゲーム画面の開閉・イベント ---------- */
 async function openGame(){
   if(transitioning||countdownActive) return;
   closeDrawer(); closeTalk(); closeActionSheet();
@@ -5738,365 +6093,123 @@ async function openGame(){
   $("#danmaku").innerHTML="";
   stopVoiceAudio();
   if("speechSynthesis" in window) speechSynthesis.cancel();
+  battleToken++;
+  B=null;
+  closeCardPreview();
+  $("#cardEditor").hidden=true;
   $("#gameOverlay").hidden=false;
-  $("#gameGallery").hidden=true;
-  $("#gamePlay").hidden=true;
+  $("#gameBattleWrap").hidden=true;
+  $("#gameResult").hidden=true;
   $("#gameHome").hidden=false;
+  $("#gameTitle").textContent="カードバトル";
   renderGameHome();
   syncIdleAudio(); // 待機セリフ・背景音を止める
   await loadGameImages();
   if(!$("#gameOverlay").hidden&&!$("#gameHome").hidden) renderGameHome();
 }
-function stopGameLoop(){
-  if(G&&G.raf) cancelAnimationFrame(G.raf);
-  if(G) G.raf=0;
+function backToGameHome(){
+  battleToken++;
+  B=null;
+  closeCardPreview();
+  $("#gameBattleWrap").hidden=true;
+  $("#gameResult").hidden=true;
+  $("#gameHome").hidden=false;
+  renderGameHome();
 }
 function closeGame(){
-  stopGameLoop();
-  G=null;
+  battleToken++;
+  B=null;
+  closeCardPreview();
+  $("#cardEditor").hidden=true;
   $("#gameOverlay").hidden=true;
-  $("#gameGallery").hidden=true;
   playIdle(false);
   resetIdleLineTimer();
   restartCommentTimer();
 }
-function backToStageList(){
-  stopGameLoop();
-  G=null;
-  $("#gamePlay").hidden=true;
-  $("#gameHome").hidden=false;
-  renderGameHome();
-}
-function updateGameHud(){
-  if(!G) return;
-  $("#gameStageName").textContent=gameStageLabel(G.idx);
-  $("#gameLives").textContent="♥".repeat(Math.max(0,G.lives))+"♡".repeat(Math.max(0,3-G.lives));
-  $("#gameRemaining").textContent="残り "+G.remaining;
-  $("#gamePause").textContent=G.paused?"▶":"⏸";
-  $("#gamePause").setAttribute("aria-label",G.paused?"再開":"一時停止");
-  const hint=$("#gameHint");
-  if(G.cleared&&G.viewing){ hint.textContent="タップでメニュー"; hint.hidden=false; }
-  else if(G.ball.waiting&&!G.over){ hint.textContent="タップで発射"; hint.hidden=false; }
-  else hint.hidden=true;
-}
-/* 画像は全体が見えるよう収め、下にパドル用の帯を確保する。
-   壁・天井は画像の縁で、塗ったセルだけがブロックになる */
-function gameLayout(){
-  const wrap=$("#gameCanvasWrap");
-  const w=wrap.clientWidth, h=wrap.clientHeight;
-  const paddleZone=78;
-  const availH=Math.max(120,h-paddleZone);
-  const scale=Math.min(w/G.img.naturalWidth,availH/G.img.naturalHeight);
-  const imgW=G.img.naturalWidth*scale, imgH=G.img.naturalHeight*scale;
-  return { w:w, h:h, imgX:(w-imgW)/2, imgY:Math.max(0,(availH-imgH)/2),
-    imgW:imgW, imgH:imgH, paddleY:h-46 };
-}
-function resizeGameCanvas(){
-  if(!G) return;
-  const cv=$("#gameCanvas"), wrap=$("#gameCanvasWrap");
-  const old=G.field;
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(wrap.clientWidth*dpr);
-  cv.height=Math.round(wrap.clientHeight*dpr);
-  G.dpr=dpr;
-  G.field=gameLayout();
-  G.paddle.w=Math.max(64,Math.min(124,G.field.imgW*.24));
-  G.ball.r=Math.max(6,Math.min(10,G.field.imgW/G.cols*.22));
-  if(old&&old.w){
-    G.ball.x*=G.field.w/old.w;
-    G.ball.y*=G.field.h/old.h;
-    G.paddle.x*=G.field.w/old.w;
+let resetDeckArmed=false, resetDeckTimer=null;
+$("#gameHome").addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(!el) return;
+  const act=el.dataset.act;
+  if(act==="start"){ startBattle(); return; }
+  if(act==="edit-card"){ openCardEditor(Number(el.dataset.idx)); return; }
+  if(act==="toggle-mirror"){
+    S.game.cpuMirror=!S.game.cpuMirror; saveSettings(); renderGameHome(); return;
   }
-  clampPaddle();
-  if(G.ball.waiting) placeBallOnPaddle();
-  drawGame();
-}
-function clampPaddle(){
-  if(!G||!G.field) return;
-  const half=G.paddle.w/2;
-  G.paddle.x=Math.max(G.field.imgX+half,
-    Math.min(G.field.imgX+G.field.imgW-half,G.paddle.x));
-}
-function placeBallOnPaddle(){
-  G.ball.x=G.paddle.x;
-  G.ball.y=G.field.paddleY-G.ball.r-2;
-  G.ball.vx=0; G.ball.vy=0;
-}
-function ballSpeed(){
-  /* 速さ1〜10 → 画面高さに比例した px/秒。壊すほど少しだけ速くなる */
-  const base=(240+(S.game.speed-1)*60)*(G.field.h/720);
-  const progress=G.total?1+(1-G.remaining/G.total)*.25:1;
-  return base*progress;
-}
-async function startGame(idx){
-  const st=S.game.stages[idx];
-  if(!st) return;
-  if(!gameImages.has(st.id)){
-    toast("画像が未設定です。「設定」からステージ画像を取り込んでください",6000);
-    gameEditIdx=idx; renderGameHome();
+  if(act==="toggle-sound"){
+    S.game.sound=!S.game.sound; saveSettings(); renderGameHome();
+    if(S.game.sound) gameBlip(660,.08);
     return;
   }
-  ensureStageMask(st);
-  const total=maskCount(st);
-  if(!total){
-    toast("ブロックが塗られていません。設定で画像をなぞって塗ってください",7000);
-    gameEditIdx=idx; renderGameHome();
-    const ed=$("#gameEditor");
-    if(ed) ed.scrollIntoView({block:"start",behavior:"smooth"});
-    return;
-  }
-  const url=await gameImageURL(st.id);
-  if(!url){
-    toast("ステージ画像を読み込めませんでした。設定から取り込み直してください",8000);
-    return;
-  }
-  const img=new Image();
-  img.src=url;
-  try{ await img.decode(); }
-  catch(e){ toast("ステージ画像を表示できませんでした。別の画像で取り込み直してください",8000); return; }
-  stopGameLoop();
-  const blocks=st.mask.map(row=>[...row].map(ch=>ch==="1"));
-  G={ idx:idx, img:img, cols:S.game.cols, rows:S.game.rows,
-    blocks:blocks, total:total, remaining:total, lives:3,
-    ball:{ x:0,y:0,vx:0,vy:0,r:8,waiting:true },
-    paddle:{ x:0,w:90,h:12 },
-    field:null, dpr:1, raf:0, last:0,
-    paused:false, over:false, cleared:false, viewing:false };
-  $("#gameHome").hidden=true;
-  $("#gamePlay").hidden=false;
-  $("#gameResult").hidden=true;
-  resizeGameCanvas();
-  G.paddle.x=G.field.imgX+G.field.imgW/2;
-  clampPaddle();
-  placeBallOnPaddle();
-  updateGameHud();
-  drawGame();
-  G.last=performance.now();
-  G.raf=requestAnimationFrame(gameLoop);
-}
-function launchBall(){
-  if(!G||!G.ball.waiting||G.over||G.paused) return;
-  const speed=ballSpeed();
-  const angle=(Math.random()*36-18)*Math.PI/180; // 真上から±18°
-  G.ball.vx=Math.sin(angle)*speed;
-  G.ball.vy=-Math.cos(angle)*speed;
-  G.ball.waiting=false;
-  gameBlip(520,.08);
-  updateGameHud();
-}
-function gameLoop(now){
-  if(!G) return;
-  G.raf=requestAnimationFrame(gameLoop);
-  const dt=Math.min(.033,(now-G.last)/1000||0);
-  G.last=now;
-  if(!G.paused&&!G.over&&!G.ball.waiting) stepGame(dt);
-  drawGame();
-}
-function stepGame(dt){
-  const b=G.ball, f=G.field;
-  const speed=Math.hypot(b.vx,b.vy)||ballSpeed();
-  const steps=Math.max(1,Math.ceil(speed*dt/(b.r*.6)));
-  const sdt=dt/steps;
-  for(let s=0;s<steps;s++){
-    if(G.over||G.ball.waiting) return;
-    const px=b.x, py=b.y;
-    b.x+=b.vx*sdt; b.y+=b.vy*sdt;
-    /* 壁・天井 (画像の縁) */
-    if(b.x<f.imgX+b.r){ b.x=f.imgX+b.r; b.vx=Math.abs(b.vx); gameBlip(240,.05); }
-    if(b.x>f.imgX+f.imgW-b.r){ b.x=f.imgX+f.imgW-b.r; b.vx=-Math.abs(b.vx); gameBlip(240,.05); }
-    if(b.y<f.imgY+b.r){ b.y=f.imgY+b.r; b.vy=Math.abs(b.vy); gameBlip(240,.05); }
-    /* パドル: 当たる位置で反射角が変わる */
-    if(b.vy>0&&b.y+b.r>=f.paddleY&&py+b.r<=f.paddleY+G.paddle.h+2&&
-       Math.abs(b.x-G.paddle.x)<=G.paddle.w/2+b.r*.6){
-      const offset=Math.max(-1,Math.min(1,(b.x-G.paddle.x)/(G.paddle.w/2)));
-      const angle=offset*65*Math.PI/180;
-      const sp=ballSpeed();
-      b.vx=Math.sin(angle)*sp;
-      b.vy=-Math.cos(angle)*sp;
-      b.y=f.paddleY-b.r-1;
-      gameBlip(340,.06);
-      continue;
-    }
-    /* ブロック */
-    hitBlock(px,py);
-    if(G.over) return;
-    /* 落下 */
-    if(b.y-b.r>f.h){
-      loseLife();
+  if(act==="reset-deck"){
+    if(!resetDeckArmed){
+      resetDeckArmed=true;
+      el.textContent="本当に初期デッキに戻す（もう一度押す）";
+      toast("名前・コスト・攻撃力・体力が初期値に戻ります。画像と勝敗記録は残ります",6000);
+      clearTimeout(resetDeckTimer);
+      resetDeckTimer=setTimeout(()=>{
+        resetDeckArmed=false;
+        const b=$("#resetDeckBtn");
+        if(b) b.textContent="初期デッキに戻す（画像は残ります）";
+      },8000);
       return;
     }
-  }
-}
-function hitBlock(px,py){
-  const b=G.ball, f=G.field;
-  const cw=f.imgW/G.cols, ch=f.imgH/G.rows;
-  const c0=Math.max(0,Math.floor((b.x-b.r-f.imgX)/cw));
-  const c1=Math.min(G.cols-1,Math.floor((b.x+b.r-f.imgX)/cw));
-  const r0=Math.max(0,Math.floor((b.y-b.r-f.imgY)/ch));
-  const r1=Math.min(G.rows-1,Math.floor((b.y+b.r-f.imgY)/ch));
-  let best=null;
-  for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
-    if(!G.blocks[r][c]) continue;
-    const x=f.imgX+c*cw, y=f.imgY+r*ch;
-    const nx=Math.max(x,Math.min(x+cw,b.x)), ny=Math.max(y,Math.min(y+ch,b.y));
-    const dist=Math.hypot(b.x-nx,b.y-ny);
-    if(dist<=b.r&&(!best||dist<best.dist)) best={r:r,c:c,x:x,y:y,dist:dist};
-  }
-  if(!best) return;
-  G.blocks[best.r][best.c]=false;
-  G.remaining--;
-  gameBlip(620+(G.rows-best.r)*18,.07);
-  /* 反射方向は直前の位置で決める */
-  if(px<=best.x-b.r*.5&&b.vx>0) b.vx=-Math.abs(b.vx);
-  else if(px>=best.x+cw+b.r*.5&&b.vx<0) b.vx=Math.abs(b.vx);
-  else if(py<=best.y-b.r*.5&&b.vy>0) b.vy=-Math.abs(b.vy);
-  else if(py>=best.y+ch+b.r*.5&&b.vy<0) b.vy=Math.abs(b.vy);
-  else{
-    const penX=Math.min(Math.abs(b.x-best.x),Math.abs(b.x-(best.x+cw)));
-    const penY=Math.min(Math.abs(b.y-best.y),Math.abs(b.y-(best.y+ch)));
-    if(penX<penY) b.vx=(b.x<best.x+cw/2?-1:1)*Math.abs(b.vx||ballSpeed()*.4);
-    else b.vy=(b.y<best.y+ch/2?-1:1)*Math.abs(b.vy||ballSpeed()*.4);
-  }
-  /* 速さを現在の基準にそろえ直す (壊すほど少し速く) */
-  const cur=Math.hypot(b.vx,b.vy);
-  if(cur>0){
-    const sp=ballSpeed();
-    b.vx*=sp/cur; b.vy*=sp/cur;
-  }
-  updateGameHud();
-  if(G.remaining<=0) clearGame();
-}
-function loseLife(){
-  G.lives--;
-  updateGameHud();
-  if(G.lives<=0){
-    G.over=true;
-    gameBlip(180,.35);
-    showGameResult(false);
-    return;
-  }
-  gameBlip(220,.18);
-  G.ball.waiting=true;
-  placeBallOnPaddle();
-  updateGameHud();
-  toast("残りライフ "+G.lives+"。タップで発射",2600);
-}
-function clearGame(){
-  G.over=true;
-  G.cleared=true;
-  G.ball.waiting=true;
-  const st=S.game.stages[G.idx];
-  if(st&&!st.cleared){
-    st.cleared=true;
+    clearTimeout(resetDeckTimer);
+    resetDeckArmed=false;
+    S.game.cards=presetCards();
     saveSettings(true);
+    renderGameHome();
+    toast("初期デッキに戻しました");
   }
-  gameBlip(660,.12);
-  setTimeout(()=>gameBlip(880,.12),120);
-  setTimeout(()=>gameBlip(1180,.2),240);
-  showGameResult(true);
-  drawGame();
-}
-function showGameResult(cleared){
-  $("#gameResultTitle").textContent=cleared?"クリア！":"ゲームオーバー";
-  $("#gameResultText").textContent=cleared
-    ?gameStageLabel(G.idx)+"の画像が全開放されました。一覧でもぼかしなしで見られます。"
-    :"残りブロック "+G.remaining+" 個。もう一度挑戦できます。";
-  $("#gameViewImage").hidden=!cleared;
-  $("#gameResult").hidden=false;
-  G.viewing=false;
-  updateGameHud();
-}
-function drawGame(){
-  if(!G||!G.field) return;
-  const cv=$("#gameCanvas");
-  const ctx=cv.getContext("2d");
-  const f=G.field;
-  ctx.setTransform(G.dpr,0,0,G.dpr,0,0);
-  ctx.clearRect(0,0,f.w,f.h);
-  ctx.drawImage(G.img,f.imgX,f.imgY,f.imgW,f.imgH);
-  /* ブロック (塗ったセルだけ) */
-  const cw=f.imgW/G.cols, ch=f.imgH/G.rows;
-  for(let r=0;r<G.rows;r++) for(let c=0;c<G.cols;c++){
-    if(!G.blocks[r][c]) continue;
-    const x=f.imgX+c*cw, y=f.imgY+r*ch;
-    const t=G.rows>1?r/(G.rows-1):0;
-    ctx.fillStyle="hsl("+Math.round(332-67*t)+" 72% 60%)";
-    roundRectPath(ctx,x+1.5,y+1.5,cw-3,ch-3,Math.min(5,cw*.16,ch*.3));
-    ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.32)";
-    roundRectPath(ctx,x+1.5,y+1.5,cw-3,Math.max(3,(ch-3)*.34),Math.min(5,cw*.16));
-    ctx.fill();
-    ctx.strokeStyle="rgba(20,10,30,.35)";
-    ctx.lineWidth=1;
-    roundRectPath(ctx,x+1.5,y+1.5,cw-3,ch-3,Math.min(5,cw*.16,ch*.3));
-    ctx.stroke();
-  }
-  /* パドル */
-  const pw=G.paddle.w, ph=G.paddle.h;
-  const grad=ctx.createLinearGradient(G.paddle.x-pw/2,0,G.paddle.x+pw/2,0);
-  grad.addColorStop(0,"#ff8a5c"); grad.addColorStop(.5,"#ff5c8a"); grad.addColorStop(1,"#ff8a5c");
-  ctx.fillStyle=grad;
-  roundRectPath(ctx,G.paddle.x-pw/2,f.paddleY,pw,ph,ph/2);
-  ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.45)";
-  roundRectPath(ctx,G.paddle.x-pw/2+3,f.paddleY+2,pw-6,3,2);
-  ctx.fill();
-  /* ボール (クリア後は出さない) */
-  if(!G.cleared){
-    ctx.save();
-    ctx.shadowColor="rgba(255,92,138,.85)";
-    ctx.shadowBlur=12;
-    ctx.fillStyle="#fff";
-    ctx.beginPath();
-    ctx.arc(G.ball.x,G.ball.y,G.ball.r,0,Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-  }
-}
-function roundRectPath(ctx,x,y,w,h,r){
-  r=Math.max(0,Math.min(r,w/2,h/2));
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);
-  ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);
-  ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-}
-/* パドル操作: 指ドラッグ・マウス両対応。タップで発射 */
-(function bindGamePointer(){
-  const cv=$("#gameCanvas");
-  let down=false;
-  const moveTo=e=>{
-    if(!G||G.over) return;
-    const rect=cv.getBoundingClientRect();
-    G.paddle.x=e.clientX-rect.left;
-    clampPaddle();
-    if(G.ball.waiting) placeBallOnPaddle();
-    drawGame();
-  };
-  cv.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    if(!G) return;
-    if(G.cleared&&G.viewing){
-      G.viewing=false;
-      $("#gameResult").hidden=false;
-      updateGameHud();
-      return;
+});
+$("#gameBattle").addEventListener("click",onBattleClick);
+$("#gameRematch").addEventListener("click",()=>startBattle());
+$("#gameResultHome").addEventListener("click",backToGameHome);
+$("#cardPreview").addEventListener("click",e=>{
+  if(e.target.id==="cardPreview"){ closeCardPreview(); return; }
+  const el=e.target.closest("[data-act]");
+  if(!el) return;
+  if(el.dataset.act==="close-preview"){ closeCardPreview(); return; }
+  if(el.dataset.act==="play-card"){
+    if(!B||B.phase!=="play"||B.turn!=="player"||B.busy) return;
+    const inst=B.sides.player.hand.find(c=>c.uid===previewUid);
+    if(!inst) return;
+    B.fx={}; B.fxLeader={};
+    if(playCard("player",inst)){
+      closeCardPreview();
+      renderBattle();
     }
-    down=true;
-    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
-    moveTo(e);
-    if(G.ball.waiting&&!G.over) launchBall();
-  });
-  cv.addEventListener("pointermove",e=>{
-    if(down||e.pointerType==="mouse") moveTo(e);
-  });
-  const end=()=>{ down=false; };
-  cv.addEventListener("pointerup",end);
-  cv.addEventListener("pointercancel",end);
-  cv.addEventListener("contextmenu",e=>e.preventDefault());
-})();
+  }
+});
+$("#cardEditor").addEventListener("click",e=>{
+  if(e.target.id==="cardEditor"){ closeCardEditor(); return; }
+  const importLabel=e.target.closest("[data-import-card]");
+  if(importLabel){ pendingCardId=importLabel.dataset.importCard; return; }
+  const el=e.target.closest("[data-act]");
+  if(!el) return;
+  const act=el.dataset.act;
+  const c=S.game.cards[cardEditIdx];
+  if(act==="close-editor"){ closeCardEditor(); return; }
+  if(act==="prev-card"){ cardEditIdx=(cardEditIdx+39)%40; renderCardEditor(); return; }
+  if(act==="next-card"){ cardEditIdx=(cardEditIdx+1)%40; renderCardEditor(); return; }
+  if(act==="delete-image"){ deleteGameImage(c.id); return; }
+  if(act==="step"){
+    const f=el.dataset.field, d=Number(el.dataset.delta);
+    const lim={ cost:[0,10], atk:[0,15], hp:[1,15] }[f];
+    c[f]=Math.max(lim[0],Math.min(lim[1],c[f]+d));
+    saveSettings();
+    renderCardEditor();
+  }
+});
+$("#cardEditorBody").addEventListener("input",e=>{
+  if(e.target.id!=="cardNameIn") return;
+  const c=S.game.cards[cardEditIdx];
+  c.name=e.target.value.slice(0,20);
+  saveSettings();
+  const label=cardLabel(c,cardEditIdx);
+  $("#cardEditorBody").querySelectorAll(".cname,.artName")
+    .forEach(n=>{ n.textContent=label; });
+});
 
 /* ---------- 話しかける (固定選択肢のみ) ---------- */
 function openTalk(){
@@ -6203,33 +6316,13 @@ $("#hideUiBtn").addEventListener("click",()=>{
 });
 $("#gameBtn").addEventListener("click",openGame);
 $("#gameClose").addEventListener("click",closeGame);
-$("#gameBackList").addEventListener("click",backToStageList);
-$("#gameResultList").addEventListener("click",backToStageList);
-$("#gameRetry").addEventListener("click",()=>{ if(G) startGame(G.idx); });
-$("#gameViewImage").addEventListener("click",()=>{
-  if(!G) return;
-  G.viewing=true;
-  $("#gameResult").hidden=true;
-  updateGameHud();
-  drawGame();
-});
-$("#gamePause").addEventListener("click",()=>{
-  if(!G||G.over) return;
-  G.paused=!G.paused;
-  G.last=performance.now();
-  updateGameHud();
-});
-$("#gameGalleryClose").addEventListener("click",()=>{ $("#gameGallery").hidden=true; });
-$("#gameGallery").addEventListener("click",e=>{
-  if(e.target.id==="gameGallery") $("#gameGallery").hidden=true;
-});
 $("#gameImageInput").addEventListener("change",async e=>{
   const f=e.target.files[0];
-  const stageId=pendingGameStageId;
-  pendingGameStageId=null;
+  const cardId=pendingCardId;
+  pendingCardId=null;
   e.target.value="";
-  if(!f||!stageId) return;
-  await importGameImage(stageId,f);
+  if(!f||!cardId) return;
+  await importGameImage(cardId,f);
 });
 $("#openSettings").addEventListener("click",()=>openSettings("basic"));
 $("#openLibrary").addEventListener("click",()=>openSettings("video"));
@@ -6359,7 +6452,8 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape") return;
   if(!$("#player").hidden) closePlayer();
-  else if(!$("#gameGallery").hidden) $("#gameGallery").hidden=true;
+  else if(!$("#cardPreview").hidden) closeCardPreview();
+  else if(!$("#cardEditor").hidden) closeCardEditor();
   else if(!$("#gameOverlay").hidden) closeGame();
   else if(!$("#candidateOverlay").hidden) closeCandidatePicker();
   else if(!$("#assignOverlay").hidden) closeAssign();
@@ -6371,8 +6465,7 @@ let resizeTimer=null;
 window.addEventListener("resize",()=>{
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{ sizeCanvases(); if(guideVisible) renderGuide();
-    if(G&&!$("#gamePlay").hidden) resizeGameCanvas();
-    if(!$("#gameOverlay").hidden&&!$("#gameHome").hidden) drawGameEditor(); },120);
+},120);
 });
 
 /* 旧形式 (Blob のまま保存) のレコードを起動後に順に確認する。
@@ -6513,7 +6606,7 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
     const [vmetas,ametas,gmetas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta"),
       idbGetAll("gameMeta").catch(()=>[])]);
     (vmetas||[]).forEach(m=>videos.set(m.id,m));
-    (gmetas||[]).forEach(m=>gameImages.set(m.key,m)); // ブロック崩しのステージ画像
+    (gmetas||[]).forEach(m=>{ if(/^card\d+$/.test(m.key)) gameImages.set(m.key,m); }); // カード画像
     splitAudioMetas(ametas);
     markAudioMetasLoaded(); // 音声の割り当てが分かったのでセリフ判定を解禁
     await migrateLegacyCountdownAfterAudio();
