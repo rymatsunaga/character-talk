@@ -1799,8 +1799,73 @@ vidEls.forEach(v=>{
   });
 });
 
-/* ---------- セリフ・音声 ---------- */
-let voiceAudio=null;
+/* ---------- セリフ・音声 ----------
+   セリフ音声は1つの Audio 要素を使い回す。待機セリフはタップから
+   10秒以上たって発火するため、その場で新しい Audio 要素を作って
+   play() すると iOS の自動再生制限で拒否され、端末読み上げに
+   化けてしまう (カウントダウン・背景音と同じ対策)。タップ等の
+   ジェスチャのたびに無音再生で解錠しておき、src だけ差し替える */
+const voiceAudioEl=new Audio();
+voiceAudioEl.preload="auto";
+const VOICE_SILENT="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+let voiceUnlocked=false, voiceUnlocking=false;
+let voiceToken=0;          // 遅れて届いた再生・読み上げを捨てる世代番号
+let voiceUrl=null;         // 再生中セリフの object URL (差し替え時に解放)
+let pendingVoiceRetry=null; // 自動再生制限で拒否されたセリフ (次のタップで再試行)
+/* 起動直後は音声の割り当て (audioMeta) の読み込みが終わっていない
+   ことがある。その間に「音声なし」と判定して読み上げにしないよう、
+   読み込み完了を待てるようにしておく */
+let audioMetasLoaded=false, resolveAudioMetas=null;
+const audioMetasReady=new Promise(r=>{ resolveAudioMetas=r; });
+function markAudioMetasLoaded(){
+  if(audioMetasLoaded) return;
+  audioMetasLoaded=true; resolveAudioMetas();
+}
+/* 拒否されたセリフを次のジェスチャで鳴らし直す。ただし、そのタップ
+   自体が新しいセリフを喋る場合はそちらを優先して捨てる (少し待って
+   新しいセリフが来ていないか確認してから再生する) */
+function schedulePendingVoiceRetry(){
+  const p=pendingVoiceRetry;
+  if(!p||p.scheduled) return;
+  p.scheduled=true;
+  setTimeout(()=>{
+    if(pendingVoiceRetry!==p) return;
+    pendingVoiceRetry=null;
+    if(p.token!==voiceToken) return; // 新しいセリフが優先
+    if(!S.voiceEnabled||Date.now()-p.at>60000) return;
+    if(p.key&&p.key.startsWith("idleLine:")&&!idleLineEligible()) return;
+    speakKey(p.key,p.text);
+  },600);
+}
+function unlockVoiceAudio(){ // ジェスチャの中で同期的に呼ぶ
+  schedulePendingVoiceRetry();
+  if(voiceUnlocked||voiceUnlocking) return;
+  /* 本物のセリフが鳴っているなら、その要素はすでに解錠済み */
+  if(voiceAudioEl.src&&voiceAudioEl.src!==VOICE_SILENT&&
+     !voiceAudioEl.paused&&!voiceAudioEl.ended){ voiceUnlocked=true; return; }
+  voiceUnlocking=true;
+  try{
+    voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+    voiceAudioEl.muted=true;
+    voiceAudioEl.src=VOICE_SILENT;
+    const pr=voiceAudioEl.play();
+    if(pr&&pr.then) pr.then(()=>{
+      voiceUnlocking=false; voiceUnlocked=true;
+      if(voiceAudioEl.src===VOICE_SILENT){ voiceAudioEl.pause(); voiceAudioEl.muted=false; }
+    }).catch(()=>{
+      voiceUnlocking=false;
+      if(voiceAudioEl.src===VOICE_SILENT) voiceAudioEl.muted=false;
+    });
+    else voiceUnlocking=false;
+  }catch(e){ voiceUnlocking=false; voiceAudioEl.muted=false; }
+}
+document.addEventListener("pointerdown",unlockVoiceAudio,true);
+document.addEventListener("click",unlockVoiceAudio,true);
+function stopVoiceAudio(){
+  voiceToken++; pendingVoiceRetry=null;
+  voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+  try{ voiceAudioEl.pause(); }catch(e){}
+}
 /* セリフ枠の選び方: 文が入っている枠だけでなく、文は空欄でも
    音声ファイルがセットされている枠も候補にする (音声だけ再生し、
    吹き出しは出さない)。タップ／インク・遷移・カウントダウン後・
@@ -1847,27 +1912,56 @@ function showLine(text,stage){
    カウントダウン終了後のタップセリフは "tapAfter:headFace:0"。
    音声ファイルがあればそれを、なければ端末読み上げで代用する */
 async function speakKey(key,text){
+  const token=++voiceToken;
+  pendingVoiceRetry=null;
   if(!S.voiceEnabled) return;
-  if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
+  if(candidatePlayingId) stopCandidatePlay(); // 候補音声の試聴中なら止める
+  voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+  try{ voiceAudioEl.pause(); }catch(e){}
   if("speechSynthesis" in window) speechSynthesis.cancel();
-  if(key){
-    if(audios.has(key)){
-      let r=null, connErr=false;
-      try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
-      catch(e){ if(isConnError(e)) connErr=true; r=null; }
-      if(connErr){ tts(text); return; } // 接続切れは破損扱いにしない
-      if(r){
-        noteFormat("audio",key,r.format);
-        const url=URL.createObjectURL(r.blob);
-        voiceAudio=new Audio(url);
-        voiceAudio.addEventListener("ended",()=>URL.revokeObjectURL(url),{once:true});
-        voiceAudio.play().catch(()=>tts(text));
-        return;
-      }
-      // 保存データが壊れている: 案内して端末読み上げへ
-      markBroken("audio",key);
-      toastBrokenOnce("audio",key,"音声ファイルの保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
+  /* 起動直後で割り当てがまだ読み込めていない場合は、少し待って
+     から判定する (音声ファイルがあるのに読み上げにしない) */
+  if(key&&!audios.has(key)&&!audioMetasLoaded){
+    await Promise.race([audioMetasReady,sleep(2500)]);
+    if(token!==voiceToken||!S.voiceEnabled) return;
+  }
+  if(key&&audios.has(key)){
+    let r=null, connErr=false;
+    try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
+    catch(e){ if(isConnError(e)) connErr=true; r=null; }
+    if(token!==voiceToken) return; // 読み込み中に次のセリフが来たら捨てる
+    if(connErr){ tts(text); return; } // 接続切れは破損扱いにしない
+    if(r){
+      noteFormat("audio",key,r.format);
+      const url=URL.createObjectURL(r.blob);
+      let fellBack=false;
+      const fallback=()=>{ // 壊れたファイル等は端末読み上げへ (1回だけ)
+        if(fellBack||token!==voiceToken) return;
+        fellBack=true; tts(text);
+      };
+      voiceAudioEl.onerror=fallback;
+      voiceAudioEl.muted=false;
+      voiceAudioEl.src=url;
+      if(voiceUrl) URL.revokeObjectURL(voiceUrl);
+      voiceUrl=url;
+      const pr=voiceAudioEl.play();
+      if(pr&&pr.then) pr.then(()=>{ voiceUnlocked=true; }).catch(err=>{
+        if(token!==voiceToken) return; // 次のセリフに割り込まれただけ。読み上げに化けさせない
+        if(err&&err.name==="NotAllowedError"){
+          /* 自動再生制限で拒否された (まだ一度もタップしていない等)。
+             音声ファイルがあるのに端末読み上げにはせず、次のタップで
+             解錠して同じセリフを鳴らし直す */
+          voiceUnlocked=false;
+          pendingVoiceRetry={key:key,text:text,token:token,at:Date.now(),scheduled:false};
+          return;
+        }
+        fallback();
+      });
+      return;
     }
+    // 保存データが壊れている: 案内して端末読み上げへ
+    markBroken("audio",key);
+    toastBrokenOnce("audio",key,"音声ファイルの保存データが壊れています。設定→「セリフ」タブから取り込み直してください（今は端末読み上げで代用します）");
   }
   tts(text);
 }
@@ -1946,7 +2040,8 @@ function idleSheetOpen(){
 }
 const idleLineEligible=()=>idleBaseEligible()&&!idleSheetOpen();
 function voicePlayingNow(){
-  if(voiceAudio&&!voiceAudio.paused&&!voiceAudio.ended) return true;
+  if(voiceAudioEl.src&&voiceAudioEl.src!==VOICE_SILENT&&
+     !voiceAudioEl.paused&&!voiceAudioEl.ended) return true;
   if(cdAudioEl&&cdAudioEl.src&&!cdAudioEl.paused&&!cdAudioEl.ended) return true;
   return "speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending);
 }
@@ -2721,7 +2816,7 @@ async function startCountdown(dest){
   updateSceneUI(); // カウントダウンボタンは中止用に残し、他はCSSで消す
   unlockCountdownAudio(); // 開始したタップの中で解錠する (await より前)
   stopCountdownAudio(); // 前回のカウントダウン音声が残っていたら止める
-  if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
+  stopVoiceAudio();
   cdAfterglowScene=null;
   buildCdHearts(); // 毎回配置を変えて、周りに段々♥を増やしていく
   $("#countdownNum").hidden=false;
@@ -3038,7 +3133,8 @@ function applyToggleSideEffects(key){
   if(key==="reactionLoop"&&currentMode==="reaction") vidEls[activeVid].loop=S.reactionLoop;
   if(key==="idleLineEnabled"||key==="idleBgmEnabled") resetIdleLineTimer();
   if(key==="voiceEnabled"&&!S.voiceEnabled){
-    if(voiceAudio) voiceAudio.pause();
+    stopVoiceAudio();
+    if(candidatePlayingId) stopCandidatePlay();
     stopCountdownAudio();
     if("speechSynthesis" in window) speechSynthesis.cancel();
   }
@@ -3503,7 +3599,7 @@ async function prepareMp4Audio(file){
    セット済み音声 (audios) とは分けて数える。 */
 let candidateSearchQuery="";     // 管理一覧の検索語 (描き直しでも保持)
 let candidatePickKey=null;       // 候補からセットする先の音声キー
-let candidateAudioEl=null, candidatePlayingId=null, candidatePlayUrl=null;
+let candidatePlayingId=null, candidatePlayUrl=null; // 試聴も解錠済みの voiceAudioEl で鳴らす
 const candidateList=()=>[...candidates.values()]
   .sort((a,b)=>String(a.label).localeCompare(String(b.label),"ja")||(b.created||0)-(a.created||0));
 function candidateUsedIn(id){
@@ -3523,7 +3619,10 @@ function updateCandidatePlayButtons(){
   });
 }
 function stopCandidatePlay(){
-  if(candidateAudioEl){ try{ candidateAudioEl.pause(); }catch(e){} candidateAudioEl=null; }
+  if(candidatePlayingId){
+    voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+    try{ voiceAudioEl.pause(); }catch(e){}
+  }
   if(candidatePlayUrl){ URL.revokeObjectURL(candidatePlayUrl); candidatePlayUrl=null; }
   candidatePlayingId=null;
   updateCandidatePlayButtons();
@@ -3532,21 +3631,26 @@ async function playCandidate(id){
   if(candidatePlayingId===id){ stopCandidatePlay(); return; }
   const meta=candidates.get(id); if(!meta) return;
   stopCandidatePlay();
-  if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
+  stopVoiceAudio();
   if("speechSynthesis" in window) speechSynthesis.cancel();
   let r=null;
   try{ r=await readStoredBlob("audioBlobs","key","candidate:"+id,meta.name); }
   catch(e){ r=null; }
   if(!r){ toast("この候補音声の保存データが壊れています。取り込み直してください",8000); return; }
   candidatePlayUrl=URL.createObjectURL(r.blob);
-  candidateAudioEl=new Audio(candidatePlayUrl);
   candidatePlayingId=id;
-  candidateAudioEl.addEventListener("ended",stopCandidatePlay);
-  candidateAudioEl.addEventListener("error",()=>{
+  voiceAudioEl.onended=stopCandidatePlay;
+  voiceAudioEl.onerror=()=>{
     toast("この候補音声を再生できませんでした",6000); stopCandidatePlay();
-  });
+  };
+  voiceAudioEl.muted=false;
+  voiceAudioEl.src=candidatePlayUrl;
   updateCandidatePlayButtons();
-  candidateAudioEl.play().catch(()=>{ toast("再生できませんでした",6000); stopCandidatePlay(); });
+  const pr=voiceAudioEl.play();
+  if(pr&&pr.then) pr.then(()=>{ voiceUnlocked=true; }).catch(()=>{
+    if(candidatePlayingId!==id) return; // 止められた・差し替えられただけ
+    toast("再生できませんでした",6000); stopCandidatePlay();
+  });
 }
 const stripExt=name=>String(name||"").replace(/\.[^.]+$/,"");
 const extOf=name=>{ const m=/\.[^.]+$/.exec(String(name||"")); return m?m[0]:".mp3"; };
@@ -5069,7 +5173,7 @@ async function refreshFromDB(force){
       const prevVideos=videos.size, prevAudios=audios.size+candidates.size;
       const hadCurrent=currentVideoId;
       videos.clear(); (vmetas||[]).forEach(m=>videos.set(m.id,m));
-      splitAudioMetas(ametas);
+      splitAudioMetas(ametas); markAudioMetasLoaded();
       for(const id of [...urlCache.keys()]){
         if(!videos.has(id)){ URL.revokeObjectURL(urlCache.get(id)); urlCache.delete(id); }
       }
@@ -5111,9 +5215,10 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
     const [vmetas,ametas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta")]);
     (vmetas||[]).forEach(m=>videos.set(m.id,m));
     splitAudioMetas(ametas);
+    markAudioMetasLoaded(); // 音声の割り当てが分かったのでセリフ判定を解禁
     await migrateLegacyCountdownAfterAudio();
     dbLoaded=true;
-  }catch(e){ toast("端末内ストレージを開けませんでした："+errText(e)+"（プライベートブラウズでは保存できません）。画面に戻るか再読み込みすると自動で再接続を試みます",12000); }
+  }catch(e){ markAudioMetasLoaded(); toast("端末内ストレージを開けませんでした："+errText(e)+"（プライベートブラウズでは保存できません）。画面に戻るか再読み込みすると自動で再接続を試みます",12000); }
   lastDbCheck=Date.now();
   // 割り当て先が消えている場合は外す (読み込み失敗時は割り当てを保持する)
   if(dbLoaded){
