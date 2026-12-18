@@ -488,7 +488,7 @@
   .ccard .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .ccard .artName{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.65)}
   .ccard .cname{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14% 6px 4px;
-    background:linear-gradient(transparent,rgba(8,5,16,.88) 45%);font-size:11.5px;font-weight:800;
+    background:linear-gradient(transparent,rgba(8,5,16,.88) 45%);font-size:11.5px;font-weight:800;padding-bottom:29px;
     text-align:center;line-height:1.25;word-break:break-all}
   .ccard .cost{position:absolute;top:4px;left:4px;z-index:3;width:24px;height:24px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#9fd8ff,#2b7fd4 70%);border:1.5px solid #dff2ff;
@@ -532,6 +532,52 @@
     .ccard .dmgNum{animation:none}}
   .deckGrid .ccard{width:100%}
   .deckGrid .ccard .art{font-size:15px}
+  .deckStatus{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0;
+    padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045);
+    font-size:13px;font-weight:700;color:var(--dim)}
+  .deckStatus b{font-size:19px;color:var(--accent2)}
+  .deckStatus .warn{color:#ffb3b3}
+  .poolFilters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+  .poolFilters button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--dim);
+    border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800}
+  .poolFilters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .poolCard{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .poolCard .ccard{width:100%}
+  .poolCard.inDeck .ccard{border-color:#7be3a8;box-shadow:0 0 0 1.5px rgba(62,207,142,.65)}
+  .deckToggle{min-height:34px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.07);color:var(--dim);font-size:12px;font-weight:900;padding:5px 4px}
+  .deckToggle.on{background:rgba(62,207,142,.2);border-color:rgba(62,207,142,.75);color:#a9f0c6}
+  .ccard .traitRow{position:absolute;left:3px;right:3px;bottom:57px;z-index:3;display:flex;
+    justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
+  .ccard .traitChip{font-size:9.5px;font-weight:900;line-height:1;padding:3px 5px;border-radius:999px;
+    background:rgba(20,12,34,.82);border:1px solid rgba(255,255,255,.55);color:#ffe9a8}
+  .ccard .traitChip.guard{color:#bfe3ff}.ccard .traitChip.storm{color:#c9ffe2}
+  .ccard .traitChip.excite{color:#ffd3e4}
+  .ccard.spellCard{border-color:rgba(191,227,255,.75)}
+  .ccard .spellBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
+    padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#bfe3ff,#5b8fe8);color:#10233f}
+  .ccard .spellEffect{position:absolute;left:4px;right:4px;bottom:5px;z-index:3;text-align:center;
+    font-size:11px;font-weight:900;padding:4px 2px;border-radius:8px;background:rgba(20,35,70,.9);
+    border:1px solid rgba(191,227,255,.7);color:#e8f4ff}
+  .ccard .growthBadge{position:absolute;top:32px;right:4px;z-index:3;font-size:9.5px;font-weight:900;
+    padding:2px 6px;border-radius:999px;background:rgba(255,92,138,.92);color:#fff}
+  .ccard.mulliganRedraw{border-color:#ffb3b3;box-shadow:0 0 0 2px rgba(255,90,90,.8);filter:saturate(.65) brightness(.8)}
+  .ccard .mulliganBadge{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:4;
+    white-space:nowrap;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;
+    background:rgba(62,207,142,.94);color:#062b18}
+  .ccard.mulliganRedraw .mulliganBadge{background:rgba(205,52,66,.95);color:#fff}
+  .segRow{display:flex;gap:7px;margin:0 0 12px}
+  .segRow button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--dim);font-size:14px;font-weight:900}
+  .segRow button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .traitEditGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
+  .traitEditGrid button{min-height:52px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--dim);font-size:13px;font-weight:900;line-height:1.35;padding:6px}
+  .traitEditGrid button small{display:block;font-size:10.5px;font-weight:600;color:inherit;opacity:.85}
+  .traitEditGrid button.on{background:rgba(255,92,138,.22);border-color:var(--accent);color:#ffd3e4}
+  .effectText{border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045);
+    padding:9px 12px;margin:0 0 11px;color:var(--dim);font-size:13px;line-height:1.65}
+  .effectText b{color:var(--accent2)}
 
   /* 対戦画面 */
   #gameBattle{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;
@@ -598,7 +644,7 @@
   .cardSheet .bigCardWrap{display:flex;justify-content:center;margin:4px 0 12px}
   .cardSheet .bigCardWrap .ccard{width:min(58vw,220px)}
   .cardSheet .bigCardWrap .ccard .art{font-size:24px}
-  .cardSheet .bigCardWrap .ccard .cname{font-size:15px;padding-bottom:7px}
+  .cardSheet .bigCardWrap .ccard .cname{font-size:15px;padding-bottom:42px}
   .cardSheet .bigCardWrap .ccard .cost{width:34px;height:34px;font-size:19px;top:7px;left:7px}
   .cardSheet .bigCardWrap .ccard .stat{min-width:32px;height:32px;font-size:18px;bottom:7px}
   .cardSheet .bigCardWrap .ccard .atk{left:7px}
@@ -1122,41 +1168,90 @@ function cleanSceneBarrageComments(v){
   }
   return out;
 }
-/* カードバトルのデッキ (40枚) と設定。カード画像本体は IndexedDB
-   (gameMeta/gameBlobs) にだけ保存し、ここには名前・コスト・攻撃力・
-   体力だけを持つ。初期デッキはコストカーブ
-   1×6 / 2×8 / 3×8 / 4×6 / 5×5 / 6×3 / 7×2 / 8×1 / 9×1 の計40枚で、
-   攻撃力・体力はコスト相応に少しばらつきを持たせた。
+/* カードバトルのカードプール (80枚)・デッキ選択 (40枚) と設定。
+   カード画像本体は IndexedDB (gameMeta/gameBlobs) にだけ保存し、ここには
+   名前・コスト・攻撃力・体力・種類・特性・呪文効果を持つ。
+   旧版の40枚はそのまま先頭40枚として保持し、効果・呪文入りの40枚を
+   後ろに追加する。初期デッキはプールからバランスよく選んだ40枚。
    カード名は一般的な機能名のみ (画像は未設定でグラデーション表示) */
+const CARD_TRAITS={
+  rush:{ label:"突撃", desc:"召喚したターンから相手フォロワーへ攻撃できる（リーダーへは不可）" },
+  guard:{ label:"守護", desc:"このフォロワーがいる限り、相手は守護フォロワー以外を攻撃できない" },
+  storm:{ label:"疾走", desc:"召喚したターンから相手フォロワー・リーダーへ攻撃できる" },
+  excite:{ label:"興奮", desc:"自分のターン開始時に攻撃力+1／体力+1（倒されるまで成長し続ける）" }
+};
+const SPELL_KINDS={
+  damage:{ label:"ダメージ", desc:"相手フォロワー1体にダメージ" },
+  heal:{ label:"回復", desc:"自分のリーダーを回復（上限20）" },
+  draw:{ label:"ドロー", desc:"カードを引く" }
+};
+/* [名前,コスト,攻撃力,体力,特性[]] / 呪文は [名前,コスト,0,1,[],呪文種別,数値] */
 const CARD_PRESET=[
-  /* コスト1 ×6 */
+  /* 旧プール40枚: コスト1×6 / 2×8 / 3×8 / 4×6 / 5×5 / 6×3 / 7×2 / 8×1 / 9×1 */
   ["見習い",1,1,2],["小妖精",1,2,1],["村の青年",1,1,1],
   ["子狼",1,2,1],["新米弓兵",1,1,2],["旅の商人",1,1,1],
-  /* コスト2 ×8 */
   ["兵士",2,2,2],["弓兵",2,3,2],["盾持ち",2,1,4],["狩人",2,2,2],
   ["槍兵",2,2,3],["僧侶",2,2,2],["盗賊",2,3,1],["斥候",2,2,2],
-  /* コスト3 ×8 */
   ["騎士",3,3,3],["魔術師",3,3,2],["重装兵",3,2,4],["狂戦士",3,4,2],
   ["剣士",3,3,3],["守護者",3,2,3],["吟遊詩人",3,3,3],["暗殺者",3,4,2],
-  /* コスト4 ×6 */
   ["上級騎士",4,4,4],["炎の魔術師",4,5,3],["巨人",4,3,5],
   ["剣豪",4,4,3],["聖騎士",4,4,4],["氷の魔術師",4,3,4],
-  /* コスト5 ×5 */
   ["竜騎士",5,5,5],["大魔術師",5,6,4],["ゴーレム",5,4,6],
   ["勇者",5,5,5],["暗黒騎士",5,5,4],
-  /* コスト6 ×3 */
   ["飛竜",6,6,6],["巨像",6,5,7],["大賢者",6,7,5],
-  /* コスト7 ×2 */
   ["古龍",7,7,7],["魔将軍",7,8,6],
-  /* コスト8 ×1 / コスト9 ×1 */
-  ["古代竜",8,8,8],["伝説の巨龍",9,9,9]
+  ["古代竜",8,8,8],["伝説の巨龍",9,9,9],
+  /* 追加40枚: 突撃6（体力やや低め） */
+  ["疾風の斥候",1,2,1,["rush"]],["突撃兵",2,3,2,["rush"]],
+  ["猛牛",3,4,2,["rush"]],["騎兵隊長",4,5,3,["rush"]],
+  ["暴走ゴーレム",5,6,4,["rush"]],["突撃竜",6,7,5,["rush"]],
+  /* 守護6（体力高め・攻撃低め） */
+  ["盾の妖精",1,0,3,["guard"]],["城壁兵",2,1,5,["guard"]],
+  ["鉄壁の騎士",3,2,6,["guard"]],["守護像",4,3,7,["guard"]],
+  ["聖盾の巨人",5,4,8,["guard"]],["古代の門番",7,5,10,["guard"]],
+  /* 疾走5（スタッツやや低め） */
+  ["風の盗賊",2,2,1,["storm"]],["疾走の狼",3,3,2,["storm"]],
+  ["空駆ける騎士",4,4,3,["storm"]],["雷の獣",5,5,4,["storm"]],
+  ["嵐の竜",7,7,6,["storm"]],
+  /* 興奮5（初期スタッツ低め、生き残ると成長） */
+  ["興奮する小鬼",1,1,1,["excite"]],["熱血兵士",2,1,3,["excite"]],
+  ["興奮する獣",3,2,3,["excite"]],["高揚する騎士",4,3,4,["excite"]],
+  ["興奮する巨人",5,4,5,["excite"]],
+  /* 呪文10: ダメージ4 / 回復3 / ドロー3 */
+  ["小さな火球",1,0,1,[],"damage",2],["炎の矢",2,0,1,[],"damage",3],
+  ["雷撃",3,0,1,[],"damage",4],["大爆発",4,0,1,[],"damage",6],
+  ["小さな回復",1,0,1,[],"heal",3],["癒しの光",2,0,1,[],"heal",5],
+  ["大回復",4,0,1,[],"heal",8],
+  ["速読",1,0,1,[],"draw",1],["占い",2,0,1,[],"draw",2],
+  ["大図書",4,0,1,[],"draw",3],
+  /* 通常フォロワー8（コストカーブ補完） */
+  ["若い魔導士",1,1,2],["森の射手",2,2,2],["鎧の戦士",3,3,3],
+  ["双剣士",4,4,4],["岩の巨人",5,5,5],["氷竜",6,6,6],
+  ["炎の巨像",7,8,6],["星の竜",8,8,8]
+];
+/* 初期デッキ40枚 (カード番号)。コスト1×7/2×9/3×8/4×5/5×5/6×3/7×2/9×1、
+   突撃4・守護4・疾走2・興奮3・呪文4を含む */
+const DEFAULT_DECK_NUMS=[
+  1,2,5,41,47,58,63,
+  7,8,9,42,48,53,11,71,
+  15,17,19,43,49,60,65,75,
+  23,25,44,50,76,68,
+  29,31,32,33,62,
+  34,35,78,
+  37,57,
+  40
 ];
 function presetCards(){
   return CARD_PRESET.map((c,i)=>({ id:"card"+(i+1), name:c[0],
-    cost:c[1], atk:c[2], hp:c[3] }));
+    cost:c[1], atk:c[2], hp:c[3],
+    type:c[5]?"spell":"follower",
+    traits:Array.isArray(c[4])?c[4].slice():[],
+    spellKind:c[5]||"damage", spellValue:c[6]||2 }));
 }
+function defaultDeckIds(){ return DEFAULT_DECK_NUMS.map(n=>"card"+n); }
 function defaultGame(){
-  return { sound:true, cpuMirror:false, wins:0, losses:0, cards:presetCards() };
+  return { sound:true, cpuMirror:false, wins:0, losses:0,
+    cards:presetCards(), deck:defaultDeckIds() };
 }
 function cleanGame(v){
   const d=defaultGame();
@@ -1167,17 +1262,29 @@ function cleanGame(v){
   d.cpuMirror=v.cpuMirror===true;
   d.wins=clampInt(v.wins,0,999999,0);
   d.losses=clampInt(v.losses,0,999999,0);
-  /* 旧形式のゲーム設定や壊れたデータは初期デッキに戻す。
-     カードは常に40枚で、足りない分は初期デッキの同じ位置で補う */
+  /* カードは常に80枚プール。旧版の40枚は先頭にそのまま残り、
+     足りない分（追加40枚）は初期値で補う */
   if(Array.isArray(v.cards)){
     d.cards=presetCards().map((preset,i)=>{
       const c=(v.cards[i]&&typeof v.cards[i]==="object")?v.cards[i]:{};
+      const traits=Array.isArray(c.traits)
+        ? [...new Set(c.traits.filter(t=>CARD_TRAITS[t]))] : preset.traits.slice();
       return { id:preset.id,
         name:typeof c.name==="string"?c.name.slice(0,20):preset.name,
         cost:clampInt(c.cost,0,10,preset.cost),
         atk:clampInt(c.atk,0,15,preset.atk),
-        hp:clampInt(c.hp,1,15,preset.hp) };
+        hp:clampInt(c.hp,1,15,preset.hp),
+        type:(c.type==="spell"||c.type==="follower")?c.type:preset.type,
+        traits:traits,
+        spellKind:SPELL_KINDS[c.spellKind]?c.spellKind:preset.spellKind,
+        spellValue:clampInt(c.spellValue,1,15,preset.spellValue) };
     });
+  }
+  /* デッキ選択が無い旧データは初期デッキ40枚を採用する。
+     編集中の40枚未満もそのまま保持する（対戦開始時にチェック） */
+  if(Array.isArray(v.deck)){
+    const valid=new Set(d.cards.map(c=>c.id));
+    d.deck=[...new Set(v.deck.filter(id=>valid.has(id)))].slice(0,80);
   }
   return d;
 }
@@ -5328,26 +5435,58 @@ function cardGradient(cost){
   const h=CARD_HUES[Math.max(0,Math.min(10,cost))];
   return `linear-gradient(155deg,hsl(${h},52%,34%),hsl(${(h+45)%360},58%,17%))`;
 }
-/* カード1枚のHTML。c は {cardId,name,cost,atk,hp,maxHp?,evolved?} 形。
+function cardEffectText(c){
+  if(c.type==="spell"){
+    const k=SPELL_KINDS[c.spellKind]||SPELL_KINDS.damage;
+    if(c.spellKind==="damage") return "呪文：相手フォロワー1体に"+c.spellValue+"ダメージ";
+    if(c.spellKind==="heal") return "呪文：自分のリーダーを"+c.spellValue+"回復（上限20）";
+    return "呪文：カードを"+c.spellValue+"枚引く";
+  }
+  const traits=(c.traits||[]).filter(t=>CARD_TRAITS[t]);
+  return traits.length
+    ? traits.map(t=>"【"+CARD_TRAITS[t].label+"】"+CARD_TRAITS[t].desc).join("／")
+    : "効果なし";
+}
+function spellEffectShort(c){
+  if(c.spellKind==="damage") return "ダメージ "+c.spellValue;
+  if(c.spellKind==="heal") return "回復 "+c.spellValue;
+  return "ドロー "+c.spellValue;
+}
+/* カード1枚のHTML。c はカード定義または対戦中インスタンス形。
    画像があれば画像を、無ければグラデーション＋名前を表示する */
 function cardHTML(c,opts){
   opts=opts||{};
   const hasImg=c.cardId&&gameImages.has(c.cardId);
-  const hurt=c.maxHp!=null&&c.hp<c.maxHp;
-  const cls=["ccard"].concat(opts.classes||[]).join(" ");
+  const isSpell=c.type==="spell";
+  const hurt=!isSpell&&c.maxHp!=null&&c.hp<c.maxHp;
+  const cls=["ccard"].concat(isSpell?["spellCard"]:[]).concat(opts.classes||[]).join(" ");
   const attrs=(opts.act?` data-act="${opts.act}"`:"")+
     (opts.uid!=null?` data-uid="${opts.uid}"`:"")+
     (opts.idx!=null?` data-idx="${opts.idx}"`:"")+
     (opts.side?` data-side="${opts.side}"`:"");
-  return `<button class="${cls}" type="button"${attrs} aria-label="${esc(c.name)} コスト${c.cost} 攻撃力${c.atk} 体力${c.hp}${c.evolved?" 進化済み":""}">
+  const traits=isSpell?[]:(c.traits||[]).filter(t=>CARD_TRAITS[t]);
+  const aria=isSpell
+    ? `${c.name} 呪文 コスト${c.cost} ${cardEffectText(c)}`
+    : `${c.name} コスト${c.cost} 攻撃力${c.atk} 体力${c.hp}`+
+      (traits.length?" "+traits.map(t=>CARD_TRAITS[t].label).join("・"):"")+
+      (c.growth?" 興奮で+"+c.growth+"成長中":"")+(c.evolved?" 進化済み":"")+
+      (opts.mulliganState?" "+opts.mulliganState:"");
+  return `<button class="${cls}" type="button"${attrs} aria-label="${esc(aria)}">
     <span class="art" style="background:${cardGradient(c.cost)}">${
       hasImg?`<img data-card-img="${esc(c.cardId)}" alt="">`
             :`<span class="artName">${esc(c.name)}</span>`}</span>
     <span class="cost">${c.cost}</span>
-    ${c.evolved?`<span class="evoBadge">進化</span>`:""}
+    ${isSpell?`<span class="spellBadge">呪文</span>`
+             :(c.evolved?`<span class="evoBadge">進化</span>`:"")}
+    ${c.growth?`<span class="growthBadge">興奮 +${c.growth}</span>`:""}
+    ${opts.mulliganState?`<span class="mulliganBadge">${esc(opts.mulliganState)}</span>`:""}
+    ${traits.length?`<span class="traitRow">${traits.map(t=>
+      `<span class="traitChip ${t}">${CARD_TRAITS[t].label}</span>`).join("")}</span>`:""}
     <span class="cname">${esc(c.name)}</span>
-    <span class="stat atk">${c.atk}</span>
-    <span class="stat hp${hurt?" hurt":""}">${c.hp}</span>
+    ${isSpell
+      ? `<span class="spellEffect">${esc(spellEffectShort(c))}</span>`
+      : `<span class="stat atk">${c.atk}</span>
+         <span class="stat hp${hurt?" hurt":""}">${c.hp}</span>`}
     ${opts.dmg?`<span class="dmgNum">-${opts.dmg}</span>`:""}
   </button>`;
 }
@@ -5469,39 +5608,77 @@ function gameSwitchRow(key,label,hint){
   return `<div class="switchRow"><span class="lab">${label}<span class="hint">${hint}</span></span>
     <button class="switch" type="button" data-act="${key}" aria-pressed="${!!S.game[key==="toggle-mirror"?"cpuMirror":"sound"]}" aria-label="${label}"></button></div>`;
 }
+let gamePoolFilter="all";
+function deckCards(){
+  const byId=new Map(S.game.cards.map((c,i)=>[c.id,{c:c,i:i}]));
+  return S.game.deck.map(id=>byId.get(id)).filter(Boolean);
+}
 function renderGameHome(){
   const home=$("#gameHome");
+  const deck=deckCards();
+  const deckSet=new Set(S.game.deck);
   const curve={};
-  S.game.cards.forEach(c=>{ curve[c.cost]=(curve[c.cost]||0)+1; });
+  deck.forEach(({c})=>{ curve[c.cost]=(curve[c.cost]||0)+1; });
   const curveHTML=Object.keys(curve).sort((a,b)=>a-b).map(cost=>
     `<div class="curveChip">コスト${cost}<b>${curve[cost]}</b></div>`).join("");
-  const grid=S.game.cards.map((c,i)=>cardHTML(
-    { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp },
-    { act:"edit-card", idx:i })).join("");
+  const filters=[
+    ["all","全部80"],["deck","デッキ内"],["follower","フォロワー"],["spell","呪文"],
+    ["rush","突撃"],["guard","守護"],["storm","疾走"],["excite","興奮"]
+  ];
+  const visible=S.game.cards.map((c,i)=>({c:c,i:i})).filter(({c})=>
+    gamePoolFilter==="all" ? true
+    : gamePoolFilter==="deck" ? deckSet.has(c.id)
+    : gamePoolFilter==="follower" ? c.type!=="spell"
+    : gamePoolFilter==="spell" ? c.type==="spell"
+    : (c.type!=="spell"&&(c.traits||[]).includes(gamePoolFilter)));
+  const grid=visible.map(({c,i})=>{
+    const inDeck=deckSet.has(c.id);
+    return `<div class="poolCard${inDeck?" inDeck":""}">${cardHTML(
+      { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp,
+        type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue },
+      { act:"edit-card", idx:i })}
+      <button class="deckToggle${inDeck?" on":""}" type="button" data-act="toggle-deck"
+        data-idx="${i}" aria-pressed="${inDeck}">${inDeck?"採用中 ✓":"採用する"}</button></div>`;
+  }).join("");
+  const deckOk=S.game.deck.length===40;
   home.innerHTML=`
-    <button class="btn primary gameStartBtn" type="button" data-act="start">対戦開始（CPU戦）</button>
+    <button class="btn primary gameStartBtn" type="button" data-act="start"
+      ${deckOk?"":"disabled"}>対戦開始（CPU戦）</button>
+    ${deckOk?"":`<p class="gameRecord" style="color:#ffb3b3">デッキが40枚ちょうどでないと対戦を開始できません（現在${S.game.deck.length}枚）</p>`}
     <p class="gameRecord">通算 ${S.game.wins}勝 ${S.game.losses}敗</p>
     ${gameSwitchRow("toggle-mirror","CPUも同じデッキを使う",
-      S.game.cpuMirror?"CPUも編集したデッキ（画像・名前・数値）で戦います"
+      S.game.cpuMirror?"CPUも編集したデッキ40枚（画像・名前・数値・効果）で戦います"
                       :"オフの間、CPUは初期デッキの40枚で戦います")}
-    ${gameSwitchRow("toggle-sound","効果音","カードを出す・攻撃・進化の音")}
+    ${gameSwitchRow("toggle-sound","効果音","カードを出す・攻撃・進化・呪文の音")}
     <div class="gameRules">
       <h3>ルール</h3>
       <ul>
         <li>リーダーの体力は<b>20</b>。相手を0にすれば勝ち。山札から引けなくなったら負け。</li>
-        <li>デッキは<b>40枚</b>。先攻3枚・後攻4枚で開始し、引き直しが1回できます。進化ポイント（EP）は先攻1・後攻2。</li>
+        <li>カードプール<b>80枚</b>から<b>40枚</b>を選んでデッキを作ります。先攻3枚・後攻4枚で開始し、<b>マリガン</b>は残す／引き直すを1枚ずつ選んで1回だけ引き直せます。進化ポイント（EP）は<b>先攻1・後攻3</b>。</li>
         <li>PPは毎ターン最大値+1（上限10）、ターン開始に全回復して1枚ドロー。手札上限9枚、フィールド上限5体。</li>
-        <li>出したターンは攻撃できません（召喚酔い）。フォロワー同士の攻撃は互いに攻撃力分のダメージ。</li>
-        <li><b>進化</b>：EPを1消費して攻撃力・体力+2。先攻は4ターン目、後攻は3ターン目から、1ターンに1体まで。進化したターンは召喚酔い中でも相手フォロワーに攻撃できます（リーダーへは不可）。</li>
-        <li>手札のカードをタップすると拡大表示され、そこからフィールドに出せます。攻撃は自分のフォロワーをタップして攻撃先を選んでください。</li>
+        <li>出したターンは原則攻撃できません（召喚酔い）。フォロワー同士の攻撃は互いに攻撃力分のダメージ。</li>
+        <li><b>突撃</b>：召喚したターンから相手フォロワーへ攻撃可能（リーダーへは不可）。</li>
+        <li><b>守護</b>：このフォロワーが相手フィールドにいる限り、攻撃対象は守護フォロワーだけになります。</li>
+        <li><b>疾走</b>：召喚したターンから相手フォロワー・リーダーへ攻撃可能。</li>
+        <li><b>興奮</b>：自分のターン開始時に攻撃力+1／体力+1。倒されるまで成長し続けます。</li>
+        <li><b>呪文</b>：フィールドには出ず、コストを払って即時発動します。ダメージ（相手フォロワー1体）／回復（自分のリーダー、上限20）／ドローがあります。</li>
+        <li><b>進化</b>：EPを1消費して攻撃力・体力+2。先攻は4ターン目、後攻は3ターン目から、1ターンに1体まで。進化したターンは召喚酔い中でも相手フォロワーに攻撃できます（リーダーへは不可。疾走持ちはリーダーへも可）。</li>
+        <li>手札のカードをタップすると拡大表示され、そこから出したり呪文を使ったりできます。攻撃は自分のフォロワーをタップして攻撃先を選んでください。</li>
       </ul>
     </div>
-    <h3>デッキ（40枚）</h3>
-    <p class="note">カードをタップすると、画像・名前・コスト・攻撃力・体力を編集できます。画像は端末内のみに保存されます。</p>
-    <div class="curveRow">${curveHTML}</div>
-    <div class="deckGrid">${grid}</div>
+    <h3>デッキ編集（プール80枚 → 40枚）</h3>
+    <div class="deckStatus"><span>デッキ</span><b>${S.game.deck.length} / 40枚</b>
+      ${deckOk?`<span>対戦できます</span>`:`<span class="warn">あと${40-S.game.deck.length>0?(40-S.game.deck.length)+"枚採用してください":(S.game.deck.length-40)+"枚外してください"}</span>`}
+    </div>
+    <p class="note">カードをタップすると画像・名前・コスト・種類・特性・呪文効果を編集できます。「採用する／採用中」でデッキに入れる40枚を選びます。画像は端末内のみに保存されます。</p>
+    <div class="curveRow">${curveHTML||`<div class="curveChip">デッキが空です</div>`}</div>
+    <div class="poolFilters">${filters.map(([key,label])=>
+      `<button type="button" data-act="pool-filter" data-filter="${key}"
+        class="${gamePoolFilter===key?"on":""}" aria-pressed="${gamePoolFilter===key}">${label}</button>`).join("")}</div>
+    <div class="deckGrid">${grid||`<p class="note">この条件のカードはありません。</p>`}</div>
     <div class="btnRow">
-      <button class="btn danger" type="button" data-act="reset-deck" id="resetDeckBtn">初期デッキに戻す（画像は残ります）</button>
+      <button class="btn" type="button" data-act="reset-selection">おすすめ40枚に戻す</button>
+      <button class="btn danger" type="button" data-act="reset-deck" id="resetDeckBtn">カードを初期値に戻す（画像は残ります）</button>
     </div>`;
   fillCardImages(home);
 }
@@ -5509,19 +5686,50 @@ function renderCardEditor(){
   const i=cardEditIdx, c=S.game.cards[i];
   pendingCardId=c.id; // キーボード操作で画像選択を開いても取り込み先が分かるように
   const hasImg=gameImages.has(c.id);
+  const isSpell=c.type==="spell";
+  const inDeck=S.game.deck.includes(c.id);
   $("#cardEditorBody").innerHTML=`
-    <h3>カード編集 ${i+1} / 40</h3>
+    <h3>カード編集 ${i+1} / 80${inDeck?"（デッキ採用中）":""}</h3>
     <div class="bigCardWrap">${cardHTML(
-      { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp })}</div>
+      { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp,
+        type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue })}</div>
+    <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
     <div class="field"><label for="cardNameIn">名前</label>
       <input class="textIn" id="cardNameIn" maxlength="20" value="${esc(c.name)}"
         placeholder="カード${i+1}" autocomplete="off"></div>
-    ${[["cost","コスト",0,10],["atk","攻撃力",0,15],["hp","体力",1,15]].map(([f,lab])=>`
+    <div class="segRow" role="group" aria-label="カードの種類">
+      <button type="button" data-act="set-type" data-type="follower"
+        class="${!isSpell?"on":""}" aria-pressed="${!isSpell}">フォロワー</button>
+      <button type="button" data-act="set-type" data-type="spell"
+        class="${isSpell?"on":""}" aria-pressed="${isSpell}">呪文</button>
+    </div>
+    ${[["cost","コスト"]].concat(isSpell?[["spellValue","効果の数値"]]:[["atk","攻撃力"],["hp","体力"]])
+      .map(([f,lab])=>`
     <div class="statEditRow"><span class="lab">${lab}</span>
       <button class="stepBtn" type="button" data-act="step" data-field="${f}" data-delta="-1" aria-label="${lab}を減らす">−</button>
       <span class="statVal">${c[f]}</span>
       <button class="stepBtn" type="button" data-act="step" data-field="${f}" data-delta="1" aria-label="${lab}を増やす">＋</button>
     </div>`).join("")}
+    ${isSpell?`
+    <div class="segRow" role="group" aria-label="呪文の効果">
+      ${Object.keys(SPELL_KINDS).map(k=>`
+      <button type="button" data-act="set-spell-kind" data-kind="${k}"
+        class="${c.spellKind===k?"on":""}" aria-pressed="${c.spellKind===k}">${SPELL_KINDS[k].label}</button>`).join("")}
+    </div>
+    <p class="note">${esc(SPELL_KINDS[c.spellKind].desc)}。数値は上の「効果の数値」で変更できます。</p>`
+    :`
+    <h3 style="font-size:14px;margin:2px 0 8px">特性（複数付けられます）</h3>
+    <div class="traitEditGrid">
+      ${Object.keys(CARD_TRAITS).map(t=>`
+      <button type="button" data-act="toggle-trait" data-trait="${t}"
+        class="${(c.traits||[]).includes(t)?"on":""}"
+        aria-pressed="${(c.traits||[]).includes(t)}">${CARD_TRAITS[t].label}
+        <small>${esc(CARD_TRAITS[t].desc)}</small></button>`).join("")}
+    </div>`}
+    <div class="btnRow">
+      <button class="btn ${inDeck?"":"primary"}" type="button" data-act="toggle-deck-editor">
+        ${inDeck?"デッキから外す":"デッキに採用する"}</button>
+    </div>
     <div class="btnRow">
       <label class="btn ${hasImg?"":"primary"} fileLabel" for="gameImageInput" tabindex="0" role="button"
         data-import-card="${esc(c.id)}">${hasImg?"画像を変更":"画像を取り込む"}</label>
@@ -5536,7 +5744,7 @@ function renderCardEditor(){
   fillCardImages($("#cardEditorBody"));
 }
 function openCardEditor(i){
-  cardEditIdx=Math.max(0,Math.min(39,i));
+  cardEditIdx=Math.max(0,Math.min(79,i));
   renderCardEditor();
   $("#cardEditor").hidden=false;
 }
@@ -5544,19 +5752,24 @@ function closeCardEditor(){
   $("#cardEditor").hidden=true;
   renderGameHome();
 }
-/* カード拡大表示。手札からは「出す」ボタン付きで開く */
+/* カード拡大表示。手札からは「出す／使う」ボタン付きで開く */
 let previewUid=null;
 function openCardPreview(inst,opts){
   opts=opts||{};
   previewUid=opts.playUid!=null?opts.playUid:null;
+  const isSpell=inst.type==="spell";
   $("#cardPreviewBody").innerHTML=`
     <div class="bigCardWrap">${cardHTML(inst)}</div>
-    <p class="note" style="text-align:center">コスト${inst.cost}／攻撃力${inst.atk}／体力${inst.hp}${
-      inst.maxHp!=null&&inst.hp<inst.maxHp?"（最大"+inst.maxHp+"）":""}${inst.evolved?"／進化済み":""}</p>
+    <p class="note" style="text-align:center">${isSpell
+      ? `呪文／コスト${inst.cost}`
+      : `コスト${inst.cost}／攻撃力${inst.atk}／体力${inst.hp}${
+          inst.maxHp!=null&&inst.hp<inst.maxHp?"（最大"+inst.maxHp+"）":""}${
+          inst.growth?"／興奮で+"+inst.growth+"成長中":""}${inst.evolved?"／進化済み":""}`}</p>
+    <div class="effectText"><b>効果</b>　${esc(cardEffectText(inst))}</div>
     ${opts.note?`<p class="note" style="text-align:center">${esc(opts.note)}</p>`:""}
     <div class="btnRow">
       ${opts.playUid!=null?`<button class="btn primary" type="button" data-act="play-card"
-        ${opts.playable?"":"disabled"}>フィールドに出す</button>`:""}
+        ${opts.playable?"":"disabled"}>${isSpell?"呪文を使う":"フィールドに出す"}</button>`:""}
       <button class="btn" type="button" data-act="close-preview">閉じる</button>
     </div>`;
   fillCardImages($("#cardPreviewBody"));
@@ -5573,52 +5786,74 @@ let battleToken=0;     // 対戦を閉じたらCPUの進行を止めるための
 let uidSeq=1;
 const battleSleep=ms=>new Promise(r=>setTimeout(r,ms));
 const otherSide=side=>side==="player"?"cpu":"player";
+const hasTrait=(inst,t)=>!!inst&&inst.type!=="spell"&&(inst.traits||[]).includes(t);
 function makeInst(def){
   return { uid:uidSeq++, cardId:def.id, name:def.name, cost:def.cost,
-    atk:def.atk, hp:def.hp, maxHp:def.hp, evolved:false,
+    atk:def.atk, hp:def.hp, maxHp:def.hp, evolved:false, growth:0,
+    type:def.type==="spell"?"spell":"follower",
+    traits:Array.isArray(def.traits)?def.traits.slice():[],
+    spellKind:def.spellKind||"damage", spellValue:def.spellValue||2,
     ready:false, attacked:false, evoRush:false };
 }
-function buildDeck(defs){
-  const deck=defs.map(makeInst);
-  for(let i=deck.length-1;i>0;i--){
+function shuffleInsts(arr){
+  for(let i=arr.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
-    const t=deck[i]; deck[i]=deck[j]; deck[j]=t;
+    const t=arr[i]; arr[i]=arr[j]; arr[j]=t;
   }
-  return deck;
+  return arr;
 }
+function buildDeck(defs){ return shuffleInsts(defs.map(makeInst)); }
 function battleLog(msg){
   if(!B) return;
   B.log.push(msg);
   if(B.log.length>60) B.log.splice(0,B.log.length-60);
 }
 function newSide(isFirst){
-  return { hp:20, pp:0, ppMax:0, ep:isFirst?1:2, turnCount:0,
+  return { hp:20, pp:0, ppMax:0, ep:isFirst?1:3, turnCount:0,
     isFirst:isFirst, evolvedThisTurn:false, deck:[], hand:[], field:[] };
 }
+function playerDeckDefs(){
+  return deckCards().map(({c,i})=>({ id:c.id, name:cardLabel(c,i), cost:c.cost,
+    atk:c.atk, hp:c.hp, type:c.type, traits:(c.traits||[]).slice(),
+    spellKind:c.spellKind, spellValue:c.spellValue }));
+}
+function cpuDeckDefs(){
+  if(S.game.cpuMirror) return playerDeckDefs();
+  const presets=presetCards();
+  return defaultDeckIds().map(id=>{
+    const c=presets.find(x=>x.id===id);
+    return { id:"cpu"+c.id.slice(4), name:c.name, cost:c.cost, atk:c.atk, hp:c.hp,
+      type:c.type, traits:c.traits.slice(), spellKind:c.spellKind, spellValue:c.spellValue };
+  });
+}
 function startBattle(){
+  if(S.game.deck.length!==40){
+    toast("デッキを40枚ちょうどにしてください（現在"+S.game.deck.length+"枚）",5000);
+    renderGameHome();
+    return;
+  }
   battleToken++;
   const playerFirst=Math.random()<.5;
-  const cpuDefs=S.game.cpuMirror
-    ? S.game.cards.map((c,i)=>({ id:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp }))
-    : presetCards().map(c=>({ id:"cpu"+c.id.slice(4), name:c.name, cost:c.cost, atk:c.atk, hp:c.hp }));
   B={ phase:"mulligan", turn:playerFirst?"player":"cpu", token:battleToken,
-    mulliganUsed:false, selectedUid:null, busy:false, winner:null, endReason:"",
-    fx:{}, fxLeader:{}, log:[],
+    mulliganUsed:false, mulliganRedraw:new Set(), selectedUid:null,
+    pendingSpellUid:null, busy:false, winner:null, endReason:"",
+    fx:{}, fxLeader:{}, fxHeal:{}, log:[],
     sides:{ player:newSide(playerFirst), cpu:newSide(!playerFirst) } };
-  B.sides.player.deck=buildDeck(S.game.cards.map((c,i)=>
-    ({ id:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp })));
-  B.sides.cpu.deck=buildDeck(cpuDefs);
+  B.sides.player.deck=buildDeck(playerDeckDefs());
+  B.sides.cpu.deck=buildDeck(cpuDeckDefs());
   drawCards("player",playerFirst?3:4,true);
   drawCards("cpu",playerFirst?4:3,true);
-  /* CPUのマリガン: 低コストが1枚も無ければ1回だけ引き直す */
+  /* CPUのマリガン: コスト2以下を残し、それ以外だけ1回引き直す */
   const cpu=B.sides.cpu;
-  if(!cpu.hand.some(c=>c.cost<=2)){
-    cpu.deck.push(...cpu.hand.splice(0));
-    cpu.deck=buildDeck(cpu.deck.map(c=>({ id:c.cardId, name:c.name, cost:c.cost, atk:c.atk, hp:c.maxHp })));
-    drawCards("cpu",playerFirst?4:3,true);
-    battleLog("CPUは手札を引き直しました");
+  const cpuRedraw=cpu.hand.filter(c=>c.cost>2);
+  if(cpuRedraw.length){
+    cpu.hand=cpu.hand.filter(c=>c.cost<=2);
+    cpu.deck.push(...cpuRedraw);
+    shuffleInsts(cpu.deck);
+    drawCards("cpu",cpuRedraw.length,true);
+    battleLog("CPUは手札"+cpuRedraw.length+"枚を引き直しました");
   }
-  battleLog(playerFirst?"あなたは先攻です（EP1）":"あなたは後攻です（EP2）");
+  battleLog(playerFirst?"あなたは先攻です（EP1）":"あなたは後攻です（EP3）");
   $("#gameHome").hidden=true;
   $("#gameBattleWrap").hidden=false;
   $("#gameResult").hidden=true;
@@ -5649,7 +5884,14 @@ function beginTurn(side){
   s.pp=s.ppMax;
   s.evolvedThisTurn=false;
   s.field.forEach(f=>{ f.ready=true; f.attacked=false; f.evoRush=false; });
+  /* 興奮: 自分のターン開始時に成長（出した直後の相手ターンではまだ成長しない） */
+  s.field.filter(f=>hasTrait(f,"excite")).forEach(f=>{
+    f.atk+=1; f.hp+=1; f.maxHp+=1; f.growth=(f.growth||0)+1;
+    B.fx[f.uid]={ cls:"fxEvolve" };
+    battleLog("「"+f.name+"」は興奮して成長しました（"+f.atk+"/"+f.hp+"・+"+f.growth+"）");
+  });
   B.selectedUid=null;
+  B.pendingSpellUid=null;
   battleLog((side==="player"?"あなた":"CPU")+"の"+s.turnCount+"ターン目（PP"+s.ppMax+"）");
   return drawCards(side,1);
 }
@@ -5660,23 +5902,82 @@ function evolveTimingOk(side){
 function canEvolve(side,inst){
   const s=B.sides[side];
   return B.phase==="play"&&B.turn===side&&s.ep>0&&!s.evolvedThisTurn&&
-    evolveTimingOk(side)&&!inst.evolved;
+    evolveTimingOk(side)&&inst.type!=="spell"&&!inst.evolved;
 }
+/* 突撃・疾走・進化ターンは相手フォロワーへ攻撃可能。
+   リーダーへは通常（ready）か疾走のみ。特性を進化より優先する */
 function canAttackInst(inst){
-  return inst.atk>=1&&!inst.attacked&&(inst.ready||inst.evoRush);
+  return inst.type!=="spell"&&inst.atk>=1&&!inst.attacked&&
+    (inst.ready||inst.evoRush||hasTrait(inst,"rush")||hasTrait(inst,"storm"));
 }
-function attackTargetsLeaderOk(inst){ return inst.ready&&!inst.attacked&&inst.atk>=1; }
+function attackTargetsLeaderOk(inst){
+  return inst.type!=="spell"&&inst.atk>=1&&!inst.attacked&&
+    (inst.ready||hasTrait(inst,"storm"));
+}
+function guardFollowers(side){ return B.sides[side].field.filter(f=>hasTrait(f,"guard")); }
+function canAttackTarget(side,inst,target){
+  if(!canAttackInst(inst)) return false;
+  const guards=guardFollowers(otherSide(side));
+  if(target.type==="leader")
+    return attackTargetsLeaderOk(inst)&&!guards.length;
+  if(guards.length&&!hasTrait(target.inst,"guard")) return false;
+  return true;
+}
+function spellPlayable(side,inst){
+  const s=B.sides[side];
+  if(inst.type!=="spell"||s.pp<inst.cost) return false;
+  if(inst.spellKind==="damage"&&!B.sides[otherSide(side)].field.length) return false;
+  return true;
+}
+function handPlayable(side,inst){
+  const s=B.sides[side];
+  if(B.phase!=="play"||B.turn!==side||s.pp<inst.cost) return false;
+  return inst.type==="spell" ? spellPlayable(side,inst) : s.field.length<5;
+}
 function playCard(side,inst){
   const s=B.sides[side];
   const hi=s.hand.findIndex(c=>c.uid===inst.uid);
-  if(hi<0||s.pp<inst.cost||s.field.length>=5) return false;
+  if(hi<0||inst.type==="spell"||s.pp<inst.cost||s.field.length>=5) return false;
   s.hand.splice(hi,1);
   s.pp-=inst.cost;
   inst.ready=false; inst.attacked=false; inst.evoRush=false;
   s.field.push(inst);
   B.fx[inst.uid]={ cls:"fxSummon" };
-  battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」("+inst.atk+"/"+inst.hp+")を出しました");
+  const traits=(inst.traits||[]).filter(t=>CARD_TRAITS[t])
+    .map(t=>CARD_TRAITS[t].label).join("・");
+  battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」("+inst.atk+"/"+inst.hp+
+    (traits?"・"+traits:"")+")を出しました");
   gameBlip(520,.08);
+  return true;
+}
+function castSpell(side,inst,target){
+  const s=B.sides[side], foe=B.sides[otherSide(side)];
+  const hi=s.hand.findIndex(c=>c.uid===inst.uid);
+  if(hi<0||!spellPlayable(side,inst)) return false;
+  if(inst.spellKind==="damage"&&
+     (!target||!foe.field.some(f=>f.uid===target.uid))) return false;
+  s.hand.splice(hi,1);
+  s.pp-=inst.cost;
+  const who=side==="player"?"あなた":"CPU";
+  if(inst.spellKind==="damage"){
+    target.hp-=inst.spellValue;
+    B.fx[target.uid]={ cls:"fxHit", dmg:inst.spellValue };
+    battleLog(who+"は呪文「"+inst.name+"」で「"+target.name+"」に"+
+      inst.spellValue+"ダメージ");
+    gameBlip(300,.14);
+    cleanupDead();
+  }else if(inst.spellKind==="heal"){
+    const before=s.hp;
+    s.hp=Math.min(20,s.hp+inst.spellValue);
+    B.fxHeal[side]=s.hp-before;
+    battleLog(who+"は呪文「"+inst.name+"」でリーダーを"+(s.hp-before)+
+      "回復しました（体力"+s.hp+"）");
+    gameBlip(760,.14);
+  }else{
+    battleLog(who+"は呪文「"+inst.name+"」で"+inst.spellValue+"枚引きました");
+    gameBlip(640,.12);
+    drawCards(side,inst.spellValue);
+  }
   return true;
 }
 function evolveCard(side,inst){
@@ -5706,8 +6007,7 @@ function cleanupDead(){
 function attackWith(side,inst,target){
   /* target: {type:"leader"} | {type:"follower",inst} */
   const foe=otherSide(side);
-  if(!canAttackInst(inst)) return false;
-  if(target.type==="leader"&&!attackTargetsLeaderOk(inst)) return false;
+  if(!canAttackTarget(side,inst,target)) return false;
   inst.attacked=true;
   B.fx[inst.uid]={ cls:side==="player"?"fxLungeUp":"fxLungeDown" };
   if(target.type==="leader"){
@@ -5736,6 +6036,7 @@ function finishBattle(winner,reason){
   B.winner=winner;
   B.endReason=reason;
   B.selectedUid=null;
+  B.pendingSpellUid=null;
   if(winner==="player"){ S.game.wins++; }else{ S.game.losses++; }
   saveSettings(true);
   battleLog(winner==="player"?"あなたの勝ちです":"CPUの勝ちです");
@@ -5751,6 +6052,20 @@ function finishBattle(winner,reason){
 /* ---------- CPUの思考 ---------- */
 function cpuChooseTarget(inst){
   const me=B.sides.cpu, foe=B.sides.player;
+  const guards=guardFollowers("player");
+  if(guards.length){
+    /* 守護がいる間は守護だけを攻撃。倒せる守護を優先し、
+       倒せない大型守護へは無駄撃ちを避ける（進化ターン・疾走/突撃の
+       出したてで他に仕事が無い場合や、リーサル圏内を削る場合は攻撃） */
+    const killable=guards.filter(f=>f.hp<=inst.atk)
+      .sort((a,b)=>b.atk-a.atk||a.hp-b.hp);
+    if(killable.length) return { type:"follower", inst:killable[0] };
+    const weakest=guards.slice().sort((a,b)=>a.hp-b.hp||a.atk-b.atk)[0];
+    const expendable=!inst.ready||inst.evoRush;
+    if(expendable||inst.hp>weakest.atk||weakest.hp-inst.atk<=2)
+      return { type:"follower", inst:weakest };
+    return null;
+  }
   const readyAtk=me.field.filter(f=>attackTargetsLeaderOk(f))
     .reduce((a,f)=>a+f.atk,0);
   if(attackTargetsLeaderOk(inst)&&readyAtk>=foe.hp) return { type:"leader" };
@@ -5763,9 +6078,10 @@ function cpuChooseTarget(inst){
       return { type:"follower", inst:t };
   }
   if(attackTargetsLeaderOk(inst)) return { type:"leader" };
-  if(inst.evoRush&&foe.field.length){
+  if(canAttackInst(inst)&&foe.field.length){
     const t=foe.field.slice().sort((a,b)=>b.atk-a.atk)[0];
-    return { type:"follower", inst:t };
+    /* 出したての突撃・疾走・進化は、有利交換か相打ち以上なら使う */
+    if(t.hp<=inst.atk||inst.hp>t.atk) return { type:"follower", inst:t };
   }
   return null;
 }
@@ -5778,8 +6094,8 @@ async function cpuAttacks(token){
     for(const inst of attackers){
       const target=cpuChooseTarget(inst);
       if(!target) continue;
-      B.fx={}; B.fxLeader={};
-      attackWith("cpu",inst,target);
+      B.fx={}; B.fxLeader={}; B.fxHeal={};
+      if(!attackWith("cpu",inst,target)) continue;
       renderBattle();
       acted=true;
       await battleSleep(880);
@@ -5788,15 +6104,66 @@ async function cpuAttacks(token){
     if(!acted) return;
   }
 }
+function cpuSpellChoice(){
+  const me=B.sides.cpu, foe=B.sides.player;
+  const spells=me.hand.filter(c=>spellPlayable("cpu",c));
+  if(!spells.length) return null;
+  /* ドロー: 手札が少ない／PPに余裕があるときに先に使う */
+  const draw=spells.filter(c=>c.spellKind==="draw")
+    .sort((a,b)=>a.cost-b.cost)[0];
+  if(draw&&(me.hand.length<=5||me.pp>=draw.cost+3)) return { inst:draw };
+  /* ダメージ: 倒せる相手（守護・高攻撃力を優先）へ。大型を削って
+     トレード圏内に入れる場合も使う */
+  const dmgSpells=spells.filter(c=>c.spellKind==="damage")
+    .sort((a,b)=>a.spellValue-b.spellValue);
+  for(const sp of dmgSpells){
+    const killable=foe.field.filter(f=>f.hp<=sp.spellValue)
+      .sort((a,b)=>(hasTrait(b,"guard")-hasTrait(a,"guard"))||b.atk-a.atk||b.hp-a.hp);
+    if(killable.length&&(killable[0].atk>=2||hasTrait(killable[0],"guard")||
+        sp.spellValue<=killable[0].hp+1))
+      return { inst:sp, target:killable[0] };
+  }
+  for(const sp of dmgSpells){
+    const big=foe.field.filter(f=>f.atk>=5&&f.hp-sp.spellValue<=4)
+      .sort((a,b)=>b.atk-a.atk)[0];
+    if(big) return { inst:sp, target:big };
+  }
+  /* 回復: 体力が下がっていて、回復量をほぼ活かせるとき */
+  const heal=spells.filter(c=>c.spellKind==="heal"&&
+      me.hp<=12&&20-me.hp>=Math.max(2,c.spellValue-1))
+    .sort((a,b)=>b.spellValue-a.spellValue)[0];
+  if(heal) return { inst:heal };
+  if(draw&&me.pp>=draw.cost) return { inst:draw };
+  return null;
+}
+async function cpuUseSpells(token){
+  for(;;){
+    if(!B||B.token!==token||B.phase==="over") return;
+    const choice=cpuSpellChoice();
+    if(!choice) return;
+    B.fx={}; B.fxLeader={}; B.fxHeal={};
+    if(!castSpell("cpu",choice.inst,choice.target)) return;
+    renderBattle();
+    await battleSleep(820);
+  }
+}
 async function cpuPlayCards(token){
   for(;;){
     if(!B||B.token!==token||B.phase==="over") return;
-    const me=B.sides.cpu;
+    const me=B.sides.cpu, foe=B.sides.player;
     if(me.field.length>=5) return;
-    const playable=me.hand.filter(c=>c.cost<=me.pp)
-      .sort((a,b)=>b.cost-a.cost||(b.atk+b.hp)-(a.atk+a.hp));
+    const score=c=>{
+      let v=c.cost*10+c.atk+c.hp;
+      if(hasTrait(c,"guard")&&(foe.field.length||foe.hp<=14)) v+=14;
+      if(hasTrait(c,"storm")) v+=10;
+      if(hasTrait(c,"rush")&&foe.field.length) v+=9;
+      if(hasTrait(c,"excite")) v+=Math.max(0,8-me.turnCount);
+      return v;
+    };
+    const playable=me.hand.filter(c=>c.type!=="spell"&&c.cost<=me.pp)
+      .sort((a,b)=>score(b)-score(a));
     if(!playable.length) return;
-    B.fx={}; B.fxLeader={};
+    B.fx={}; B.fxLeader={}; B.fxHeal={};
     playCard("cpu",playable[0]);
     renderBattle();
     await battleSleep(760);
@@ -5815,18 +6182,22 @@ async function cpuEvolve(token,mode){
     pick=cands.filter(f=>attackTargetsLeaderOk(f)&&f.atk>=4)
       .sort((a,b)=>b.atk-a.atk)[0]||null;
   }else{
-    /* 進化で倒せる相手がいるフォロワーを優先 (生き残るものを先に) */
-    const scored=cands.map(f=>{
-      const kills=foe.field.filter(t=>t.hp<=f.atk+2);
+    /* 進化で倒せる相手がいるフォロワーを優先 (生き残るものを先に)。
+       守護がいる場合は守護を倒せる進化を優先する */
+    const guards=guardFollowers("player");
+    const targets=guards.length?guards:foe.field;
+    const scored=cands.filter(f=>!f.attacked).map(f=>{
+      const kills=targets.filter(t=>t.hp<=f.atk+2);
       if(!kills.length) return null;
       const best=kills.sort((a,b)=>b.atk-a.atk)[0];
       const survives=f.hp+2>best.atk;
-      return { f:f, score:(survives?100:0)+best.atk*10+(!f.ready?5:0)+f.atk };
+      return { f:f, score:(survives?100:0)+best.atk*10+
+        (hasTrait(best,"guard")?40:0)+(!f.ready?5:0)+f.atk };
     }).filter(Boolean).sort((a,b)=>b.score-a.score);
     pick=scored.length?scored[0].f:null;
   }
   if(!pick) return false;
-  B.fx={}; B.fxLeader={};
+  B.fx={}; B.fxLeader={}; B.fxHeal={};
   evolveCard("cpu",pick);
   renderBattle();
   await battleSleep(820);
@@ -5835,18 +6206,27 @@ async function cpuEvolve(token,mode){
 async function cpuTurn(token){
   if(!B||B.token!==token) return;
   B.phase="play";
+  B.fx={}; B.fxLeader={}; B.fxHeal={};
   if(!beginTurn("cpu")){ renderBattle(); return; }
   renderBattle();
   await battleSleep(850);
   if(!B||B.token!==token||B.phase==="over") return;
+  await cpuUseSpells(token);          // ドロー等を先に
   await cpuEvolve(token,"face");
   await cpuAttacks(token);
   if(!B||B.token!==token||B.phase==="over") return;
   await cpuPlayCards(token);
+  await cpuAttacks(token);            // 突撃・疾走の攻撃
   if(!B||B.token!==token||B.phase==="over") return;
+  await cpuUseSpells(token);          // ダメージ・回復
   if(await cpuEvolve(token,"trade")) await cpuAttacks(token);
   if(!B||B.token!==token||B.phase==="over") return;
+  await cpuPlayCards(token);
+  await cpuAttacks(token);
+  await cpuUseSpells(token);
+  if(!B||B.token!==token||B.phase==="over") return;
   battleLog("CPUはターンを終了しました");
+  B.fx={}; B.fxLeader={}; B.fxHeal={};
   if(!beginTurn("player")){ renderBattle(); return; }
   renderBattle();
   gameBlip(440,.08);
@@ -5859,9 +6239,10 @@ function leaderBarHTML(side){
     `<i class="${i<s.pp?"on":""}"></i>`).join("");
   const selected=B.selectedUid!=null
     ? B.sides.player.field.find(f=>f.uid===B.selectedUid) : null;
-  const targetable=isCpu&&selected&&attackTargetsLeaderOk(selected)&&
-    B.phase==="play"&&B.turn==="player";
-  const dmg=B.fxLeader[side];
+  const targetable=isCpu&&selected&&
+    canAttackTarget("player",selected,{type:"leader"})&&
+    B.phase==="play"&&B.turn==="player"&&B.pendingSpellUid==null;
+  const dmg=B.fxLeader[side], heal=B.fxHeal[side];
   return `<div class="leaderBar">
     <span class="who">${isCpu?"CPU":"あなた"}${s.isFirst?"（先攻）":"（後攻）"}</span>
     ${isCpu?`<span class="handBacks" aria-label="CPUの手札${s.hand.length}枚">${
@@ -5869,7 +6250,8 @@ function leaderBarHTML(side){
     <button class="hpBadge${s.hp<=6?" low":""}${targetable?" targetable":""}" type="button"
       data-act="${isCpu?"enemy-leader":"player-leader"}"
       aria-label="${isCpu?"CPU":"あなた"}のリーダー 体力${s.hp}${targetable?" タップで攻撃":""}"
-      style="position:relative">♥ ${s.hp}${dmg?`<span class="dmgNum">-${dmg}</span>`:""}</button>
+      style="position:relative">♥ ${s.hp}${dmg?`<span class="dmgNum">-${dmg}</span>`:""}${
+        heal?`<span class="dmgNum" style="color:#a9f0c6">+${heal}</span>`:""}</button>
     <span class="ppPips" aria-label="PP ${s.pp}/${s.ppMax}">${pips}</span>
     <span class="meta">PP <b>${s.pp}/${s.ppMax}</b>・EP <b>${s.ep}</b><br>山札 ${s.deck.length}枚${isCpu?"":"・手札 "+s.hand.length+"枚"}</span>
   </div>`;
@@ -5881,12 +6263,15 @@ function fieldRowHTML(side){
   const cards=s.field.map(f=>{
     const classes=[];
     if(f.evolved) classes.push("evolved");
-    if(!f.ready&&!f.evoRush) classes.push("sick");
+    if(!f.ready&&!f.evoRush&&!hasTrait(f,"rush")&&!hasTrait(f,"storm"))
+      classes.push("sick");
     if(side==="player"&&B.phase==="play"&&B.turn==="player"&&canAttackInst(f))
       classes.push("canAttack");
     if(side==="player"&&B.selectedUid===f.uid) classes.push("selected");
-    if(side==="cpu"&&selected&&canAttackInst(selected)&&
-       B.phase==="play"&&B.turn==="player") classes.push("targetable");
+    if(side==="cpu"&&B.phase==="play"&&B.turn==="player"&&
+       ((B.pendingSpellUid!=null)||
+        (selected&&canAttackTarget("player",selected,{type:"follower",inst:f}))))
+      classes.push("targetable");
     const fx=B.fx[f.uid]||{};
     if(fx.cls) classes.push(fx.cls);
     return cardHTML(f,{ act:"field-card", uid:f.uid, side:side,
@@ -5896,25 +6281,39 @@ function fieldRowHTML(side){
   return `<div class="fieldRow" aria-label="${side==="cpu"?"CPU":"あなた"}のフィールド">${cards.join("")}</div>`;
 }
 function battleHint(){
-  if(B.phase==="mulligan")
-    return (B.sides.player.isFirst?"あなたは先攻（EP1）":"あなたは後攻（EP2）")+
-      "。手札を見て、引き直すか対戦を開始してください。";
+  if(B.phase==="mulligan"){
+    if(B.mulliganUsed)
+      return "引き直し完了。対戦開始を押してください。";
+    const n=B.mulliganRedraw.size;
+    return (B.sides.player.isFirst?"あなたは先攻（EP1）":"あなたは後攻（EP3）")+
+      "。手札をタップして「残す／引き直す」を選んでください"+
+      (n?"（引き直し"+n+"枚）":"")+"。";
+  }
   if(B.phase==="over") return "対戦終了";
   if(B.turn==="cpu") return "CPUのターンです…";
   const s=B.sides.player;
+  if(B.pendingSpellUid!=null){
+    const sp=s.hand.find(c=>c.uid===B.pendingSpellUid);
+    return sp?("呪文「"+sp.name+"」の対象（相手フォロワー）をタップしてください。")
+             :"対象を選んでください。";
+  }
   const selected=B.selectedUid!=null
     ? s.field.find(f=>f.uid===B.selectedUid) : null;
   if(selected){
-    if(canAttackInst(selected)&&!selected.ready)
-      return "「"+selected.name+"」は進化したターンなので、相手フォロワーにだけ攻撃できます。攻撃先をタップしてください。";
+    const guards=guardFollowers("cpu");
+    if(canAttackInst(selected)&&guards.length)
+      return "相手に守護がいるため、「"+selected.name+"」は守護フォロワーにだけ攻撃できます。";
+    if(canAttackInst(selected)&&!attackTargetsLeaderOk(selected))
+      return "「"+selected.name+"」はこのターン、相手フォロワーにだけ攻撃できます。攻撃先をタップしてください。";
     if(canAttackInst(selected))
       return "「"+selected.name+"」の攻撃先（相手フォロワー／相手リーダー）をタップしてください。";
     if(selected.attacked) return "「"+selected.name+"」は攻撃済みです。";
     return "「"+selected.name+"」は召喚酔いで攻撃できません。進化すれば相手フォロワーに攻撃できます。";
   }
   const parts=[];
+  if(guardFollowers("cpu").length) parts.push("相手の守護を倒すまで他を攻撃できません");
   if(s.field.some(canAttackInst)) parts.push("緑に光るフォロワーをタップして攻撃先を選べます");
-  if(s.hand.some(c=>c.cost<=s.pp)&&s.field.length<5) parts.push("手札のカードをタップして出せます");
+  if(s.hand.some(c=>handPlayable("player",c))) parts.push("手札のカードをタップして出したり呪文を使ったりできます");
   if(s.ep>0&&evolveTimingOk("player")&&!s.evolvedThisTurn&&
      s.field.some(f=>!f.evolved)) parts.push("進化できます（EP残り"+s.ep+"）");
   else if(s.ep>0&&!evolveTimingOk("player"))
@@ -5931,7 +6330,13 @@ function renderBattle(){
     ? `calc(min(6px,(min(96vw,840px) - ${hn} * min(23vw,16dvh,116px)) / ${hn-1}))`
     : "0px";
   const hand=s.hand.map(c=>{
-    const playable=B.phase==="play"&&B.turn==="player"&&c.cost<=s.pp&&s.field.length<5;
+    if(B.phase==="mulligan"){
+      const redraw=B.mulliganRedraw.has(c.uid);
+      return cardHTML(c,{ act:"hand-card", uid:c.uid,
+        classes:redraw?["mulliganRedraw"]:[],
+        mulliganState:B.mulliganUsed?"":(redraw?"引き直す":"残す") });
+    }
+    const playable=handPlayable("player",c);
     return cardHTML(c,{ act:"hand-card", uid:c.uid,
       classes:playable?[]:["unplayable"] });
   }).join("");
@@ -5939,8 +6344,12 @@ function renderBattle(){
     ? s.field.find(f=>f.uid===B.selectedUid) : null;
   let actions="";
   if(B.phase==="mulligan"){
-    actions=`<button class="btn" type="button" data-act="mulligan" ${B.mulliganUsed?"disabled":""}>引き直す（1回）</button>
+    const n=B.mulliganRedraw.size;
+    actions=`${B.mulliganUsed?"":`<button class="btn" type="button" data-act="mulligan"
+        ${n?"":"disabled"}>選んだ${n}枚を引き直す</button>`}
       <button class="btn primary" id="endTurnBtn" type="button" data-act="confirm-start">対戦開始</button>`;
+  }else if(B.phase==="play"&&B.turn==="player"&&B.pendingSpellUid!=null){
+    actions=`<button class="btn" type="button" data-act="cancel-spell">呪文をやめる</button>`;
   }else if(B.phase==="play"&&B.turn==="player"&&selected){
     actions=`${canEvolve("player",selected)
         ?`<button class="btn primary" type="button" data-act="evolve">進化する（EP${s.ep}）</button>`:""}
@@ -5950,7 +6359,7 @@ function renderBattle(){
     actions=`<button class="btn primary" id="endTurnBtn" type="button" data-act="end-turn"
       ${B.turn==="player"&&!B.busy?"":"disabled"}>${B.turn==="player"?"ターン終了":"CPUのターン"}</button>`;
   }
-  const banner=B.phase==="mulligan"?"マリガン（手札の確認）"
+  const banner=B.phase==="mulligan"?"マリガン（残す／引き直すを選択）"
     : B.phase==="over"?(B.winner==="player"?"あなたの勝ち":"CPUの勝ち")
     : B.turn==="player"?"あなたのターン（"+s.turnCount+"ターン目）"
     : "CPUのターン（"+B.sides.cpu.turnCount+"ターン目）";
@@ -5975,13 +6384,18 @@ function playerAttack(target){
   const s=B.sides.player;
   const inst=s.field.find(f=>f.uid===B.selectedUid);
   if(!inst||B.busy) return;
-  B.fx={}; B.fxLeader={};
+  B.fx={}; B.fxLeader={}; B.fxHeal={};
   if(attackWith("player",inst,target)){
     B.selectedUid=null;
     B.busy=true;
     renderBattle();
     setTimeout(()=>{ if(B){ B.busy=false; renderBattle(); } },460);
-  }else renderBattle();
+  }else{
+    if(guardFollowers("cpu").length&&
+       !(target.type==="follower"&&hasTrait(target.inst,"guard")))
+      toast("守護フォロワーがいる間は、守護以外を攻撃できません",3500);
+    renderBattle();
+  }
 }
 function onBattleClick(e){
   const el=e.target.closest("[data-act]");
@@ -5989,13 +6403,15 @@ function onBattleClick(e){
   const act=el.dataset.act;
   const s=B.sides.player;
   if(act==="mulligan"){
-    if(B.phase!=="mulligan"||B.mulliganUsed) return;
+    if(B.phase!=="mulligan"||B.mulliganUsed||!B.mulliganRedraw.size) return;
     B.mulliganUsed=true;
-    const n=s.hand.length;
-    s.deck.push(...s.hand.splice(0));
-    s.deck=buildDeck(s.deck.map(c=>({ id:c.cardId, name:c.name, cost:c.cost, atk:c.atk, hp:c.maxHp })));
-    drawCards("player",n,true);
-    battleLog("手札を引き直しました");
+    const redraw=s.hand.filter(c=>B.mulliganRedraw.has(c.uid));
+    s.hand=s.hand.filter(c=>!B.mulliganRedraw.has(c.uid));
+    s.deck.push(...redraw);
+    shuffleInsts(s.deck);
+    B.mulliganRedraw.clear();
+    drawCards("player",redraw.length,true);
+    battleLog("手札"+redraw.length+"枚を引き直しました");
     gameBlip(440,.08);
     renderBattle();
     return;
@@ -6003,7 +6419,9 @@ function onBattleClick(e){
   if(act==="confirm-start"){
     if(B.phase!=="mulligan") return;
     B.phase="play";
+    B.mulliganRedraw.clear();
     if(B.sides.player.isFirst){
+      B.fx={}; B.fxLeader={}; B.fxHeal={};
       if(beginTurn("player")) gameBlip(440,.08);
       renderBattle();
     }else{
@@ -6015,13 +6433,15 @@ function onBattleClick(e){
   if(act==="end-turn"){
     if(B.phase!=="play"||B.turn!=="player"||B.busy) return;
     B.selectedUid=null;
-    B.fx={}; B.fxLeader={};
+    B.pendingSpellUid=null;
+    B.fx={}; B.fxLeader={}; B.fxHeal={};
     battleLog("あなたはターンを終了しました");
     renderBattle();
     cpuTurn(B.token);
     return;
   }
   if(act==="deselect"){ B.selectedUid=null; renderBattle(); return; }
+  if(act==="cancel-spell"){ B.pendingSpellUid=null; renderBattle(); return; }
   if(act==="preview-selected"){
     const inst=s.field.find(f=>f.uid===B.selectedUid);
     if(inst) openCardPreview(inst);
@@ -6030,20 +6450,33 @@ function onBattleClick(e){
   if(act==="evolve"){
     const inst=s.field.find(f=>f.uid===B.selectedUid);
     if(!inst||B.busy) return;
-    B.fx={}; B.fxLeader={};
+    B.fx={}; B.fxLeader={}; B.fxHeal={};
     if(evolveCard("player",inst)) renderBattle();
     return;
   }
   if(act==="hand-card"){
     const inst=s.hand.find(c=>c.uid===Number(el.dataset.uid));
     if(!inst) return;
+    if(B.phase==="mulligan"){
+      if(B.mulliganUsed){ openCardPreview(inst); return; }
+      if(B.mulliganRedraw.has(inst.uid)) B.mulliganRedraw.delete(inst.uid);
+      else B.mulliganRedraw.add(inst.uid);
+      gameBlip(B.mulliganRedraw.has(inst.uid)?380:560,.05);
+      renderBattle();
+      return;
+    }
     let note="", playable=false;
-    if(B.phase==="mulligan") note="マリガン中です。対戦開始後にフィールドに出せます。";
-    else if(B.phase==="over") note="対戦は終了しています。";
+    if(B.phase==="over") note="対戦は終了しています。";
     else if(B.turn!=="player") note="CPUのターンです。";
-    else if(s.field.length>=5) note="フィールドが上限（5体）です。";
+    else if(B.pendingSpellUid!=null) note="先に呪文の対象を選ぶか、呪文をやめてください。";
+    else if(inst.type==="spell"&&inst.spellKind==="damage"&&
+            !B.sides.cpu.field.length)
+      note="相手フィールドにフォロワーがいないため使えません。";
+    else if(inst.type!=="spell"&&s.field.length>=5) note="フィールドが上限（5体）です。";
     else if(inst.cost>s.pp) note="PPが足りません（必要"+inst.cost+"／残り"+s.pp+"）。";
     else playable=true;
+    if(playable&&inst.type==="spell"&&inst.spellKind==="heal"&&s.hp>=20)
+      note="リーダーの体力は満タンです（使うと回復分は無駄になります）。";
     openCardPreview(inst,{ playUid:inst.uid, playable:playable, note:note });
     return;
   }
@@ -6052,6 +6485,21 @@ function onBattleClick(e){
     const inst=B.sides[side].field.find(f=>f.uid===Number(el.dataset.uid));
     if(!inst) return;
     if(B.phase==="play"&&B.turn==="player"&&!B.busy){
+      if(B.pendingSpellUid!=null){
+        if(side==="cpu"){
+          const sp=s.hand.find(c=>c.uid===B.pendingSpellUid);
+          B.pendingSpellUid=null;
+          B.fx={}; B.fxLeader={}; B.fxHeal={};
+          if(sp&&castSpell("player",sp,inst)){
+            B.busy=true;
+            renderBattle();
+            setTimeout(()=>{ if(B){ B.busy=false; renderBattle(); } },460);
+          }else renderBattle();
+          return;
+        }
+        toast("呪文の対象は相手フォロワーです",3000);
+        return;
+      }
       if(side==="player"){
         B.selectedUid=B.selectedUid===inst.uid?null:inst.uid;
         renderBattle();
@@ -6068,13 +6516,21 @@ function onBattleClick(e){
   }
   if(act==="enemy-leader"){
     if(B.phase==="play"&&B.turn==="player"&&!B.busy){
+      if(B.pendingSpellUid!=null){
+        toast("この呪文は相手フォロワーに使います",3000);
+        return;
+      }
       const attacker=s.field.find(f=>f.uid===B.selectedUid);
-      if(attacker&&attackTargetsLeaderOk(attacker)){
+      if(attacker&&canAttackTarget("player",attacker,{type:"leader"})){
         playerAttack({ type:"leader" });
         return;
       }
-      if(attacker&&canAttackInst(attacker)&&!attacker.ready){
-        toast("進化したターンはリーダーに攻撃できません",3500);
+      if(attacker&&guardFollowers("cpu").length){
+        toast("守護フォロワーがいる間はリーダーを攻撃できません",3500);
+        return;
+      }
+      if(attacker&&canAttackInst(attacker)&&!attackTargetsLeaderOk(attacker)){
+        toast("このターンは相手フォロワーにだけ攻撃できます",3500);
         return;
       }
     }
@@ -6127,12 +6583,37 @@ function closeGame(){
   restartCommentTimer();
 }
 let resetDeckArmed=false, resetDeckTimer=null;
+function toggleDeckCard(idx){
+  const c=S.game.cards[idx];
+  if(!c) return;
+  const at=S.game.deck.indexOf(c.id);
+  if(at>=0) S.game.deck.splice(at,1);
+  else S.game.deck.push(c.id);
+  saveSettings();
+}
 $("#gameHome").addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");
   if(!el) return;
   const act=el.dataset.act;
   if(act==="start"){ startBattle(); return; }
   if(act==="edit-card"){ openCardEditor(Number(el.dataset.idx)); return; }
+  if(act==="toggle-deck"){
+    toggleDeckCard(Number(el.dataset.idx));
+    renderGameHome();
+    return;
+  }
+  if(act==="pool-filter"){
+    gamePoolFilter=el.dataset.filter||"all";
+    renderGameHome();
+    return;
+  }
+  if(act==="reset-selection"){
+    S.game.deck=defaultDeckIds();
+    saveSettings(true);
+    renderGameHome();
+    toast("おすすめ40枚に戻しました（カードの編集内容はそのままです）");
+    return;
+  }
   if(act==="toggle-mirror"){
     S.game.cpuMirror=!S.game.cpuMirror; saveSettings(); renderGameHome(); return;
   }
@@ -6144,22 +6625,23 @@ $("#gameHome").addEventListener("click",e=>{
   if(act==="reset-deck"){
     if(!resetDeckArmed){
       resetDeckArmed=true;
-      el.textContent="本当に初期デッキに戻す（もう一度押す）";
-      toast("名前・コスト・攻撃力・体力が初期値に戻ります。画像と勝敗記録は残ります",6000);
+      el.textContent="本当にカードを初期値に戻す（もう一度押す）";
+      toast("80枚の名前・コスト・数値・種類・特性・呪文効果とデッキ選択が初期値に戻ります。画像と勝敗記録は残ります",6000);
       clearTimeout(resetDeckTimer);
       resetDeckTimer=setTimeout(()=>{
         resetDeckArmed=false;
         const b=$("#resetDeckBtn");
-        if(b) b.textContent="初期デッキに戻す（画像は残ります）";
+        if(b) b.textContent="カードを初期値に戻す（画像は残ります）";
       },8000);
       return;
     }
     clearTimeout(resetDeckTimer);
     resetDeckArmed=false;
     S.game.cards=presetCards();
+    S.game.deck=defaultDeckIds();
     saveSettings(true);
     renderGameHome();
-    toast("初期デッキに戻しました");
+    toast("カードとデッキを初期値に戻しました");
   }
 });
 $("#gameBattle").addEventListener("click",onBattleClick);
@@ -6173,9 +6655,20 @@ $("#cardPreview").addEventListener("click",e=>{
   if(el.dataset.act==="play-card"){
     if(!B||B.phase!=="play"||B.turn!=="player"||B.busy) return;
     const inst=B.sides.player.hand.find(c=>c.uid===previewUid);
-    if(!inst) return;
-    B.fx={}; B.fxLeader={};
-    if(playCard("player",inst)){
+    if(!inst||!handPlayable("player",inst)) return;
+    if(inst.type==="spell"&&inst.spellKind==="damage"){
+      /* 対象選択へ。PPは対象を確定したときに払う */
+      B.pendingSpellUid=inst.uid;
+      B.selectedUid=null;
+      closeCardPreview();
+      renderBattle();
+      return;
+    }
+    B.fx={}; B.fxLeader={}; B.fxHeal={};
+    const done=inst.type==="spell"
+      ? castSpell("player",inst)
+      : playCard("player",inst);
+    if(done){
       closeCardPreview();
       renderBattle();
     }
@@ -6190,12 +6683,40 @@ $("#cardEditor").addEventListener("click",e=>{
   const act=el.dataset.act;
   const c=S.game.cards[cardEditIdx];
   if(act==="close-editor"){ closeCardEditor(); return; }
-  if(act==="prev-card"){ cardEditIdx=(cardEditIdx+39)%40; renderCardEditor(); return; }
-  if(act==="next-card"){ cardEditIdx=(cardEditIdx+1)%40; renderCardEditor(); return; }
+  if(act==="prev-card"){ cardEditIdx=(cardEditIdx+79)%80; renderCardEditor(); return; }
+  if(act==="next-card"){ cardEditIdx=(cardEditIdx+1)%80; renderCardEditor(); return; }
   if(act==="delete-image"){ deleteGameImage(c.id); return; }
+  if(act==="toggle-deck-editor"){
+    toggleDeckCard(cardEditIdx);
+    renderCardEditor();
+    return;
+  }
+  if(act==="set-type"){
+    c.type=el.dataset.type==="spell"?"spell":"follower";
+    saveSettings();
+    renderCardEditor();
+    return;
+  }
+  if(act==="set-spell-kind"){
+    if(SPELL_KINDS[el.dataset.kind]) c.spellKind=el.dataset.kind;
+    saveSettings();
+    renderCardEditor();
+    return;
+  }
+  if(act==="toggle-trait"){
+    const t=el.dataset.trait;
+    if(!CARD_TRAITS[t]) return;
+    c.traits=Array.isArray(c.traits)?c.traits:[];
+    const at=c.traits.indexOf(t);
+    if(at>=0) c.traits.splice(at,1); else c.traits.push(t);
+    saveSettings();
+    renderCardEditor();
+    return;
+  }
   if(act==="step"){
     const f=el.dataset.field, d=Number(el.dataset.delta);
-    const lim={ cost:[0,10], atk:[0,15], hp:[1,15] }[f];
+    const lim={ cost:[0,10], atk:[0,15], hp:[1,15], spellValue:[1,15] }[f];
+    if(!lim) return;
     c[f]=Math.max(lim[0],Math.min(lim[1],c[f]+d));
     saveSettings();
     renderCardEditor();
