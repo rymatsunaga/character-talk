@@ -1939,7 +1939,9 @@ function showLine(text,stage){
 /* 音声はキーで紐付く: タップ／インクは "tap:headFace:0:0"、
    場面遷移は "transition:full-upper:0"、カウントダウンは "countdown:10"、
    カウントダウン後のセリフは "countdownAfter:upper11:0" (遷移先場面ごと)、
-   カウントダウン終了後のタップセリフは "tapAfter:headFace:0"。
+   カウントダウン終了後のタップセリフは "tapAfter:headFace:0"、
+   起動時は "misc:greeting"、興奮度UP時は "misc:levelUp:0" (低→中)／
+   "misc:levelUp:1" (中→高)。
    音声ファイルがあればそれを、なければ端末読み上げで代用する */
 async function speakKey(key,text){
   const token=++voiceToken;
@@ -3307,10 +3309,14 @@ function renderBasic(){
       <input class="textIn" id="nameIn" maxlength="20" value="${esc(S.name)}"></div>
     <div class="field"><label for="greetingIn">起動時のセリフ</label>
       <input class="textIn" id="greetingIn" maxlength="120" value="${esc(S.miscLines.greeting)}" placeholder="${esc(DEFAULT_MISC_LINES.greeting)}"></div>
+    ${audioRowHTML("misc:greeting","音声なし")}
     <div class="field"><label for="levelUp0In">興奮度UP時のセリフ（低→中）</label>
       <input class="textIn" id="levelUp0In" maxlength="120" value="${esc(S.miscLines.levelUp[0])}" placeholder="${esc(DEFAULT_MISC_LINES.levelUp[0])}"></div>
+    ${audioRowHTML("misc:levelUp:0")}
     <div class="field"><label for="levelUp1In">興奮度UP時のセリフ（中→高）</label>
       <input class="textIn" id="levelUp1In" maxlength="120" value="${esc(S.miscLines.levelUp[1])}" placeholder="${esc(DEFAULT_MISC_LINES.levelUp[1])}"></div>
+    ${audioRowHTML("misc:levelUp:1")}
+    <p class="note">起動時・興奮度UP時のセリフにも音声ファイルを付けられます（候補音声から選ぶ・候補へ保存・試聴も同じです）。音声があればそれを（文が空欄でも再生されます）、なければ端末の読み上げで読みます。起動時の音声は自動再生制限のため、開いた直後ではなく最初のタップで鳴ります。一括取り込み（「セリフ」タブ）では <b>greeting.mp3</b>（起動時）・<b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の名前で紐付きます。</p>
     <h3>場面名</h3>
     <p class="note">場面は木構造です（ルート「待機」の下に待機1〜4、その下にさらに子場面）。名前を変えると「行動」ボタン・動画割り当てなどの表示に反映されます。空欄にすると既定の機能名に戻ります。</p>
     ${SCENES.map(sc=>`<div class="field" style="margin-left:${sceneDepth(sc.id)*18}px">
@@ -3375,6 +3381,7 @@ function renderBasic(){
   $("#greetingIn").addEventListener("input",e=>{ S.miscLines.greeting=e.target.value; saveSettings(); });
   $("#levelUp0In").addEventListener("input",e=>{ S.miscLines.levelUp[0]=e.target.value; saveSettings(); });
   $("#levelUp1In").addEventListener("input",e=>{ S.miscLines.levelUp[1]=e.target.value; saveSettings(); });
+  bindAudioRows(p);
   p.querySelectorAll("[data-scene-name]").forEach(inp=>inp.addEventListener("input",()=>{
     const id=inp.dataset.sceneName, v=inp.value.trim();
     if(v) S.sceneNames[id]=v; else delete S.sceneNames[id];
@@ -3602,6 +3609,42 @@ function audioRowHTML(key,emptyLabel){
       <button class="smallBtn" type="button" data-audio-del-key="${key}">音声を外す</button>`:`<span class="aname">${emptyLabel||"音声なし（端末読み上げ）"}</span>`}
   </div>`;
 }
+/* 音声行のある設定パネル (基本／セリフ) を、表示中のタブに合わせて描き直す。
+   基本タブの起動時・興奮度UP時セリフの音声行もここを通る */
+function rerenderSettingsAudio(){
+  if($("#settings").hidden) return;
+  if(settingsTab==="basic"){
+    const p=$("#panel-basic"), st=p.scrollTop;
+    renderBasic(); p.scrollTop=st;
+  }else if(settingsTab==="tap") renderTapPanel();
+}
+/* 音声行のボタン (付ける／再生／外す／候補から選ぶ／候補へ保存) の配線。
+   基本タブとセリフタブで共用する */
+function bindAudioRows(root){
+  root.querySelectorAll("[data-audio-attach-key]").forEach(b=>b.addEventListener("click",()=>{
+    pendingAudioKey=b.dataset.audioAttachKey;
+    $("#audioSlotInput").click();
+  }));
+  root.querySelectorAll("[data-audio-play-key]").forEach(b=>b.addEventListener("click",()=>{
+    const key=b.dataset.audioPlayKey;
+    const was=S.voiceEnabled; S.voiceEnabled=true;
+    speakKey(key,textForAudioKey(key));
+    S.voiceEnabled=was;
+  }));
+  root.querySelectorAll("[data-audio-del-key]").forEach(b=>b.addEventListener("click",async()=>{
+    const key=b.dataset.audioDelKey;
+    await idbDel("audioMeta",key); await idbDel("audioBlobs",key);
+    audios.delete(key); brokenAudios.delete(key); invalidateCdAudio(key);
+    if(key.startsWith("idleBgm:")) invalidateIdleBgm(key);
+    rerenderSettingsAudio(); toast("音声を外しました");
+  }));
+  root.querySelectorAll("[data-audio-cand-key]").forEach(b=>b.addEventListener("click",()=>{
+    openCandidatePicker(b.dataset.audioCandKey);
+  }));
+  root.querySelectorAll("[data-audio-save-cand-key]").forEach(b=>b.addEventListener("click",()=>{
+    copySlotToCandidate(b.dataset.audioSaveCandKey);
+  }));
+}
 /* 音声キーのセリフ文 (再生テストで音声が無いときの読み上げ用) */
 function textForAudioKey(key){
   const p=key.split(":");
@@ -3613,6 +3656,9 @@ function textForAudioKey(key){
   if(p[0]==="transition") return ((S.transitionLines||{})[p[1]]||[])[Number(p[2])]||"";
   if(p[0]==="idleLine") return ((((S.idleLines||{})[p[1]]||[])[Number(p[2])])||[])[Number(p[3])]||"";
   if(p[0]==="idleBgm") return ""; // 背景音は音声のみ (読み上げなし)
+  if(p[0]==="misc") return p[1]==="greeting"
+    ? (S.miscLines.greeting||"")
+    : ((S.miscLines.levelUp||[])[Number(p[2])]||"");
   return (((S.lines[p[0]]||{})[p[1]]||[])[Number(p[2])]||[])[Number(p[3])]||"";
 }
 
@@ -3627,6 +3673,8 @@ function audioKeyLabel(key){
   if(p[0]==="countdown") return "カウントダウン「"+p[1]+"」";
   if(p[0]==="idleLine") return "待機セリフ・"+sceneLabel(p[1])+"・"+stageLab(p[2])+"・"+(Number(p[3])+1)+"番";
   if(p[0]==="idleBgm") return "背景音・"+sceneLabel(p[1])+"・"+stageLab(p[2]);
+  if(p[0]==="misc") return p[1]==="greeting"?"起動時のセリフ"
+    :"興奮度UP時のセリフ（"+(Number(p[2])===0?"低→中":"中→高")+"）";
   if(p[0]==="countdownAfter") return p.length>2
     ? sceneLabel(p[1])+"用・カウントダウン後"+(Number(p[2])+1)+"番"
     : "カウントダウン後"+(Number(p[1])+1)+"番";
@@ -3815,7 +3863,7 @@ async function copyCandidateToSlot(id,key){
   await storeAudio(key,fileLike,{sourceCandidateId:id});
   stopCandidatePlay();
   closeCandidatePicker();
-  renderTapPanel();
+  rerenderSettingsAudio();
   toast("「"+meta.label+"」を"+audioKeyLabel(key)+"にセットしました"+prepNote,prepNote?8000:5000);
 }
 /* セット済み音声を候補へコピーして取っておく (差し替える前の退避にも) */
@@ -3834,8 +3882,8 @@ async function copySlotToCandidate(key){
     await createCandidate({ name:meta.name, type:blob.type, size:blob.size,
       arrayBuffer:()=>blob.arrayBuffer() },label);
   }catch(e){ toast("候補へ保存できませんでした："+errText(e),8000); return; }
-  renderTapPanel();
-  toast("候補音声に保存しました（「"+label+"」。下の候補一覧で名前を変えられます）",6000);
+  rerenderSettingsAudio();
+  toast("候補音声に保存しました（「"+label+"」。「セリフ」タブの候補一覧で名前を変えられます）",6000);
 }
 function candidateSubText(c){
   const used=candidateUsedIn(c.id);
@@ -4030,7 +4078,7 @@ function renderTapPanel(){
     </div>
     <div id="candidateManageList">${candidateManageListHTML()}</div>
     <h3>音声ファイルの一括取り込み・削除</h3>
-    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / upper3 / upper31 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21 / upper31）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
+    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / upper3 / upper31 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21 / upper31）、起動時のセリフは <b>greeting.mp3</b>、興奮度UP時のセリフは <b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
@@ -4072,29 +4120,7 @@ function renderTapPanel(){
     if(!S.countdownAfterLines[dest]) S.countdownAfterLines[dest]=["",""];
     S.countdownAfterLines[dest][Number(i)]=t.value; saveSettings();
   }));
-  p.querySelectorAll("[data-audio-attach-key]").forEach(b=>b.addEventListener("click",()=>{
-    pendingAudioKey=b.dataset.audioAttachKey;
-    $("#audioSlotInput").click();
-  }));
-  p.querySelectorAll("[data-audio-play-key]").forEach(b=>b.addEventListener("click",()=>{
-    const key=b.dataset.audioPlayKey;
-    const was=S.voiceEnabled; S.voiceEnabled=true;
-    speakKey(key,textForAudioKey(key));
-    S.voiceEnabled=was;
-  }));
-  p.querySelectorAll("[data-audio-del-key]").forEach(b=>b.addEventListener("click",async()=>{
-    const key=b.dataset.audioDelKey;
-    await idbDel("audioMeta",key); await idbDel("audioBlobs",key);
-    audios.delete(key); brokenAudios.delete(key); invalidateCdAudio(key);
-    if(key.startsWith("idleBgm:")) invalidateIdleBgm(key);
-    renderTapPanel(); toast("音声を外しました");
-  }));
-  p.querySelectorAll("[data-audio-cand-key]").forEach(b=>b.addEventListener("click",()=>{
-    openCandidatePicker(b.dataset.audioCandKey);
-  }));
-  p.querySelectorAll("[data-audio-save-cand-key]").forEach(b=>b.addEventListener("click",()=>{
-    copySlotToCandidate(b.dataset.audioSaveCandKey);
-  }));
+  bindAudioRows(p);
   const candSearch=$("#candidateSearch");
   if(candSearch) candSearch.addEventListener("input",()=>{
     candidateSearchQuery=candSearch.value;
@@ -4636,6 +4662,8 @@ async function importAudioBulk(files){
      idle-bgm-upper11-2.mp3            背景音 (idle-bgm-場面記号-段階。
                                        背景音だけ mp4 も可で、音声だけ
                                        取り出して保存する)
+     greeting.mp3                      起動時のセリフ
+     levelup-0.mp3 / levelup-1.mp3     興奮度UP時のセリフ (低→中／中→高)
      規則に合わない音声 (mp4含む) は捨てずに候補音声へ保存する */
   const sceneAlt="(upper11|upper12|upper21|upper31|upper1|upper2|upper3|full|upper|lower|scene3|scene4)";
   const reCdAfterScene=/countdown[-_]after[-_](upper111|upper112|upper121|upper131|upper11|upper12|upper21|upper31)[-_]([1-2])(?![0-9])/i;
@@ -4646,6 +4674,8 @@ async function importAudioBulk(files){
   const re=/(tap|ink)[-_](headFace|arm|chest|belly|legs|other)[-_]([0-2])[-_]([1-3])/i;
   const reIdleLine=new RegExp("idle[-_]line[-_]"+sceneAlt+"[-_]([0-2])[-_]([1-3])(?![0-9])","i");
   const reIdleBgm=new RegExp("idle[-_]bgm[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
+  const reLevelUp=/level[-_]?up[-_]([0-1])(?![0-9])/i;
+  const reGreeting=/(?:^|[-_])greeting(?=[-_.])/i;
   const cdDestOf=sym=>({upper111:"upper11",upper112:"upper12",
     upper121:"upper21",upper131:"upper31"}[sym]||sym);
   let ok=0, ng=0, bgmConverted=0, bgmDecodeFailed=0;
@@ -4666,6 +4696,10 @@ async function importAudioBulk(files){
     }else if((m=f.name.match(reTrans))){
       const id=m[1].toLowerCase()+"-"+m[2].toLowerCase();
       if(TRANSITIONS.some(t=>t.id===id)) key=`transition:${id}:${m[3]}`;
+    }else if((m=f.name.match(reLevelUp))){
+      key=`misc:levelUp:${m[1]}`;
+    }else if(reGreeting.test(f.name)){
+      key="misc:greeting";
     }else if((m=f.name.match(reTapAfter))){
       const zone=ZONES.find(z=>z.id.toLowerCase()===m[1].toLowerCase()).id;
       key=`tapAfter:${zone}:${Number(m[2])-1}`;
@@ -5004,8 +5038,11 @@ $("#levelUp").addEventListener("click",()=>{
   unlockedLevel++;
   excitement=LEVEL_CAPS[unlockedLevel-1]+1;
   updateGauges();
-  showLine(miscLine("levelUp",unlockedLevel-1),stageOf(excitement));
-  speak("talk","other",stageOf(excitement),-1,$("#lineText").textContent);
+  const upIdx=unlockedLevel-1, upText=miscLine("levelUp",upIdx);
+  const upKey=`misc:levelUp:${upIdx}`;
+  showLine(upText,stageOf(excitement));
+  /* 音声ファイルがあればそれを (文が空欄でも)、なければ読み上げ */
+  if(upText||audios.has(upKey)||!audioMetasLoaded) speakKey(upKey,upText);
   playIdle(true); resetIdleLineTimer(); restartCommentTimer();
 });
 $("#inkToggle").addEventListener("click",()=>{
@@ -5114,7 +5151,7 @@ $("#audioSlotInput").addEventListener("change",async e=>{
       note=prep.converted?"（mp4から音声だけ取り出して保存しました）"
         :"（mp4のまま保存しました。再生できない場合はmp3等で取り込み直してください）";
     }else await storeAudio(pendingAudioKey,f);
-    renderTapPanel(); toast("音声を付けました"+note,note?8000:2600);
+    rerenderSettingsAudio(); toast("音声を付けました"+note,note?8000:2600);
   }catch(err){ toast("音声を保存できませんでした："+errText(err),8000); }
   e.target.value="";
 });
@@ -5280,7 +5317,10 @@ async function refreshFromDB(force){
       for(const k of [...brokenAudios]) if(!audios.has(k)) brokenAudios.delete(k);
       const ae=document.activeElement;
       const editing=ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT");
-      if(!editing && !$("#settings").hidden && (settingsTab==="video"||settingsTab==="tap")) selectTab(settingsTab);
+      if(!editing && !$("#settings").hidden){
+        if(settingsTab==="video") selectTab(settingsTab);
+        else rerenderSettingsAudio(); // 基本／セリフタブの音声行を読み直しに合わせる
+      }
       invalidateIdleBgm(); // 読み直した音声に合わせて背景音も読み直す
       if(!hadCurrent || !videos.has(hadCurrent) || currentMode==="none") playIdle(true);
       resetIdleLineTimer();
@@ -5330,6 +5370,12 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
   await playIdle(true);
   clearTimeout(readyFallback);
   idleAudioReady=true; // 読み込みが終わってから待機セリフ・背景音を始める
+  /* 起動時セリフに音声が付いている場合だけ鳴らす。自動再生制限で
+     拒否されても読み上げには化けさせず、speakKey の仕組みで次の
+     タップで鳴らし直す (そのタップで別のセリフが鳴ればそちら優先で
+     無言になる)。読み込み中にすでにタップ等で喋っていたら出さない */
+  if(dbLoaded&&audios.has("misc:greeting")&&voiceToken===0&&!document.hidden)
+    speakKey("misc:greeting",miscLine("greeting"));
   resetIdleLineTimer();
   restartCommentTimer();
   validateLegacyRecords().catch(()=>{});
