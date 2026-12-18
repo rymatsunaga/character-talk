@@ -101,14 +101,15 @@
   body.transitioning #topRight{z-index:21;pointer-events:none}
   body.transitioning #menuBtn{pointer-events:auto}
   body.transitioning #inkBox,body.transitioning #levelUp,
-  body.transitioning #guideBtn,body.transitioning #hideUiBtn,body.transitioning #actionBtn
+  body.transitioning #guideBtn,body.transitioning #hideUiBtn,body.transitioning #actionBtn,
+  body.transitioning #gameBtn
     {opacity:.55;pointer-events:none}
   /* カウントダウン中はカウントダウンボタンだけ残し、他のボタン・UIは消す
      (数字表示とピンク/♥演出は出す)。もう一度押すと中止できるよう、
      ボタンのある下部バーはタップ遮断レイヤーより前に出す */
   body.counting #inkBox,body.counting #topRight,body.counting #levelUp,
   body.counting #guide,body.counting #placeholder,body.counting #bubble,
-  body.counting #actionBtn{display:none!important}
+  body.counting #actionBtn,body.counting #gameBtn{display:none!important}
   body.counting #bottomBar{z-index:21}
   body.counting #countdownBtn{background:rgba(255,92,158,.85);border-color:#ffb3d1;color:#fff}
 
@@ -459,6 +460,76 @@
     -webkit-tap-highlight-color:transparent;user-select:none}
   label.fileLabel:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   #importStatus{min-height:1.7em;color:var(--accent2);font-weight:600;word-break:break-all}
+
+  /* ---------- ブロック崩し ---------- */
+  #gameBtn{border-color:rgba(255,179,200,.55);color:#ffd3e4}
+  #gameOverlay{z-index:48}
+  #gameHome{max-width:860px}
+  .gameSettings{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);
+    padding:6px 14px 10px;margin:4px 0 14px}
+  .gameSettings h3{margin-top:12px}
+  .gameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px;margin:8px 0 4px}
+  .stageCard{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);
+    padding:9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .stageCard.editing{border-color:var(--accent);background:rgba(255,92,138,.09)}
+  .stageThumbWrap{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;background:#0d0916}
+  .stageThumbWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .stageThumbWrap img.blurred{filter:blur(16px) saturate(1.15);transform:scale(1.14)}
+  .stageThumbPh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;color:var(--dim);font-size:12.5px;text-align:center;padding:10px;
+    border:1.5px dashed rgba(255,255,255,.18);border-radius:11px}
+  .stageBadge{position:absolute;top:7px;left:7px;z-index:2;font-size:11px;font-weight:800;
+    padding:3px 9px;border-radius:999px;background:rgba(16,11,26,.72);color:#ffd3e4;
+    border:1px solid rgba(255,179,200,.55)}
+  .stageBadge.cleared{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stageName{font-weight:700;font-size:14.5px;line-height:1.35;word-break:break-all}
+  .stageSub{color:var(--dim);font-size:12px;line-height:1.5}
+  .stageBtns{display:flex;gap:7px;margin-top:auto}
+  .stageBtns .smallBtn{flex:1}
+  .stageBtns .playBtn{background:var(--accent);border-color:var(--accent);color:#fff}
+  #gameEditor{border:1px solid rgba(255,92,138,.45);border-radius:16px;
+    background:rgba(255,92,138,.06);padding:6px 14px 14px;margin:14px 0}
+  #gameEditor h3{margin-top:12px}
+  .paintWrap{position:relative;margin:8px auto;border-radius:12px;overflow:hidden;background:#0d0916;
+    border:1px solid var(--line)}
+  .paintWrap img{display:block;width:100%;height:100%;object-fit:cover}
+  #paintCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+    touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+  .paintPh{aspect-ratio:3/4;max-height:60dvh;margin:8px auto;width:min(100%,45dvh);
+    display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dim);
+    font-size:13.5px;line-height:1.7;padding:18px;border:1.5px dashed rgba(255,255,255,.2);border-radius:12px}
+  #gamePlay{flex:1;min-height:0;display:flex;flex-direction:column}
+  #gamePlay[hidden]{display:none}
+  #gameHud{flex:none;display:flex;align-items:center;gap:10px;padding:2px 14px 8px;min-height:46px}
+  #gameHud .hudBtn{min-height:40px;padding:8px 13px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(255,255,255,.07);color:var(--text);font-size:13px;font-weight:700;flex:none}
+  #gameStageName{font-weight:800;font-size:15px;flex:1;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  #gameLives{color:#ff7aa2;font-size:16px;letter-spacing:2px;flex:none}
+  #gameRemaining{color:var(--dim);font-size:12.5px;font-weight:700;flex:none;white-space:nowrap}
+  #gameCanvasWrap{position:relative;flex:1;min-height:0;margin:0 6px calc(var(--safe-b) + 6px);
+    border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#33204a 0%,#171024 60%,#0d0916 100%);
+    border:1px solid var(--line)}
+  #gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;
+    -webkit-user-select:none;user-select:none}
+  #gameHint{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;z-index:3;
+    padding:7px 16px;border-radius:999px;background:rgba(16,11,26,.55);
+    border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13.5px;font-weight:700;
+    pointer-events:none;white-space:nowrap;animation:greetingHintPulse 2.2s ease-in-out infinite}
+  #gameHint[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){#gameHint{animation:none}}
+  #gameResult{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(88%,360px);background:var(--panel);border:1px solid rgba(255,92,138,.55);
+    border-radius:20px;padding:20px 18px 14px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+  #gameResult[hidden]{display:none}
+  #gameResult h3{margin:0 0 6px;font-size:24px;color:var(--accent2)}
+  #gameResult p{margin:0 0 6px;color:var(--dim);font-size:13.5px;line-height:1.65}
+  #gameResult .btnRow{justify-content:center}
+  #gameGallery{position:absolute;inset:0;z-index:6;background:#000;display:flex;
+    align-items:center;justify-content:center}
+  #gameGallery[hidden]{display:none}
+  #gameGallery img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  #gameGalleryClose{position:absolute;top:calc(var(--safe-t) + 12px);right:14px}
 </style>
 </head>
 <body>
@@ -509,6 +580,10 @@
       <div class="who"><span id="moodDot"></span><span id="bubbleName">Character Talk</span></div>
       <p id="lineText" class="round"></p>
     </div>
+    <button id="gameBtn" class="barBtn" type="button" title="ブロック崩し"
+      aria-label="ブロック崩しを開く">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="4.4" rx="1"/><rect x="13" y="4" width="8" height="4.4" rx="1"/><rect x="8" y="10.2" width="8" height="4.4" rx="1"/><circle cx="12" cy="17.6" r="1.7" fill="currentColor" stroke="none"/><path d="M6.5 21h11"/></svg>
+    </button>
     <button id="countdownBtn" class="barBtn" type="button" hidden title="カウントダウン"
       aria-label="カウントダウンを開始（遷移先を選ぶ）">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h4"/><path d="M12 2.5V6"/><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8"/></svg>
@@ -588,6 +663,40 @@
   <div class="panel" id="panel-video" hidden></div>
 </section>
 
+<section id="gameOverlay" class="overlay" hidden aria-label="ブロック崩し">
+  <div class="ovHead">
+    <h2>ブロック崩し</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">画像は端末内のみ</span>
+    <button class="closeBtn" id="gameClose" type="button" aria-label="ゲームを閉じてホームへ戻る">✕</button>
+  </div>
+  <div class="panel" id="gameHome"></div>
+  <div id="gamePlay" hidden>
+    <div id="gameHud">
+      <button class="hudBtn" id="gameBackList" type="button">← ステージ</button>
+      <span id="gameStageName"></span>
+      <span id="gameLives" aria-label="残りライフ"></span>
+      <span id="gameRemaining"></span>
+      <button class="hudBtn" id="gamePause" type="button" aria-label="一時停止">⏸</button>
+    </div>
+    <div id="gameCanvasWrap">
+      <canvas id="gameCanvas" aria-label="ブロック崩しのプレイ画面。指でドラッグしてパドルを動かし、タップでボールを発射します"></canvas>
+      <div id="gameHint" hidden>タップで発射</div>
+      <div id="gameResult" hidden>
+        <h3 id="gameResultTitle"></h3>
+        <p id="gameResultText"></p>
+        <div class="btnRow">
+          <button class="btn primary" id="gameRetry" type="button">もう一度</button>
+          <button class="btn" id="gameViewImage" type="button" hidden>画像を見る</button>
+          <button class="btn" id="gameResultList" type="button">ステージ選択</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="gameGallery" hidden>
+    <img id="gameGalleryImg" alt="クリア済みステージの画像">
+    <button class="closeBtn" id="gameGalleryClose" type="button" aria-label="画像を閉じる">✕</button>
+  </div>
+</section>
+
 <section id="player" class="overlay" hidden aria-label="動画プレイヤー">
   <div class="ovHead">
     <button id="playerBack" type="button" aria-label="動画一覧に戻る">← 戻る</button>
@@ -649,6 +758,7 @@
 <input class="hiddenFile" id="candidateInput" type="file" aria-hidden="true" tabindex="-1" multiple />
 <input class="hiddenFile" id="backupInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="textPackInput" type="file" aria-hidden="true" tabindex="-1" />
+<input class="hiddenFile" id="gameImageInput" type="file" aria-hidden="true" tabindex="-1" accept="image/*" />
 <script>
 "use strict";
 /* ============================================================
@@ -935,9 +1045,59 @@ function cleanSceneBarrageComments(v){
   }
   return out;
 }
+/* ブロック崩しの全体設定とステージ設定。画像本体は IndexedDB (gameBlobs)
+   にだけ保存し、ここには名前・首位置・塗り (マスク)・クリア記録だけを持つ。
+   塗りは列×行のグリッドで、行ごとに "0"/"1" の文字列で表す
+   (maskCols/maskRows は塗った時点の列・行数。列・行を変えたら
+   セル中心の座標で新しいグリッドへ引き継ぐ)。初期ステージ名は空欄で、
+   表示は「ステージ1」等の機能名になる */
+function defaultGameStage(i){
+  return { id:"stage"+(i+1), name:"", neck:25, cleared:false,
+    mask:null, maskCols:0, maskRows:0 };
+}
+function defaultGame(){
+  return { cols:8, rows:12, speed:4, sound:true,
+    stages:Array.from({length:10},(_,i)=>defaultGameStage(i)) };
+}
+function cleanGame(v){
+  const d=defaultGame();
+  if(!v||typeof v!=="object"||Array.isArray(v)) return d;
+  const clampInt=(x,min,max,def)=>{ x=Math.round(Number(x));
+    return isFinite(x)?Math.min(max,Math.max(min,x)):def; };
+  d.cols=clampInt(v.cols,4,16,8);
+  d.rows=clampInt(v.rows,4,24,12);
+  d.speed=clampInt(v.speed,1,10,4);
+  d.sound=v.sound!==false;
+  if(Array.isArray(v.stages)){
+    const seen=new Set();
+    d.stages=v.stages.slice(0,30).map((st,i)=>{
+      st=(st&&typeof st==="object")?st:{};
+      let id=(typeof st.id==="string"&&st.id)?st.id.slice(0,40):"stage"+(i+1);
+      while(seen.has(id)) id+="x";
+      seen.add(id);
+      let mask=null, mc=clampInt(st.maskCols,1,64,0), mr=clampInt(st.maskRows,1,64,0);
+      if(Array.isArray(st.mask)&&mc&&mr&&st.mask.length===mr&&
+         st.mask.every(r=>typeof r==="string"&&r.length===mc&&/^[01]+$/.test(r)))
+        mask=st.mask.slice();
+      else { mc=0; mr=0; }
+      return { id:id,
+        name:typeof st.name==="string"?st.name.slice(0,30):"",
+        neck:clampInt(st.neck,0,90,25),
+        cleared:st.cleared===true, mask:mask, maskCols:mc, maskRows:mr };
+    });
+    while(d.stages.length<10){
+      const st=defaultGameStage(d.stages.length);
+      if(seen.has(st.id)) st.id="stage"+Date.now().toString(36)+d.stages.length;
+      seen.add(st.id);
+      d.stages.push(st);
+    }
+  }
+  return d;
+}
 function defaultSettings(){
   return {
     name:"Character Talk", affection:0, tapCount:0,
+    game:defaultGame(), // ブロック崩し (列・行・速度・ステージ設定)
     voiceEnabled:true, voicePitch:1.1, voiceRate:1.0,
     bubbleEnabled:false, // セリフ吹き出しは初期オフ (旧保存データに無ければオフ)
     commentsEnabled:true, commentOpacity:100, commentIntervals:[2,1,0.5],
@@ -1022,6 +1182,8 @@ function loadSettings(){
     d.idleBgmVolume = Math.min(100,Math.max(0,Math.round(Number.isFinite(Number(d.idleBgmVolume))?Number(d.idleBgmVolume):50)));
     d.sceneNames=cleanNameMap(d.sceneNames,SCENES);
     d.partNames=cleanNameMap(d.partNames,PARTS);
+    /* 旧保存データにはゲーム設定が無いので、その場合は初期値 (10枠・空欄) */
+    d.game=cleanGame(d.game);
     d.talkChoices=cleanTalkChoices(d.talkChoices)||clone(DEFAULT_TALK_CHOICES);
     d.miscLines=cleanMiscLines(d.miscLines)||clone(DEFAULT_MISC_LINES);
     return d;
@@ -1076,7 +1238,8 @@ function openDB(){
   let promise;
   promise = new Promise((resolve,reject)=>{
     let req;
-    try{ req = indexedDB.open("character-talk-v1",1); }
+    /* v2 でブロック崩しのステージ画像用ストアを追加 (既存データはそのまま) */
+    try{ req = indexedDB.open("character-talk-v1",2); }
     catch(e){ if(dbPromise===promise) dbPromise=null; reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -1084,6 +1247,8 @@ function openDB(){
       if(!db.objectStoreNames.contains("videoBlobs")) db.createObjectStore("videoBlobs",{keyPath:"id"});
       if(!db.objectStoreNames.contains("audioMeta")) db.createObjectStore("audioMeta",{keyPath:"key"});
       if(!db.objectStoreNames.contains("audioBlobs")) db.createObjectStore("audioBlobs",{keyPath:"key"});
+      if(!db.objectStoreNames.contains("gameMeta")) db.createObjectStore("gameMeta",{keyPath:"key"});
+      if(!db.objectStoreNames.contains("gameBlobs")) db.createObjectStore("gameBlobs",{keyPath:"key"});
     };
     req.onsuccess = ()=>{
       const db = req.result;
@@ -1163,7 +1328,8 @@ async function fillStorageInfo(el, withCounts){
     }
   }catch(e){}
   if(withCounts) txt+=(txt?"":"端末内ストレージ")+"（動画 "+videos.size+"本・音声 "+audios.size+"本"+
-    (candidates.size?"・候補音声 "+candidates.size+"本":"")+"）";
+    (candidates.size?"・候補音声 "+candidates.size+"本":"")+
+    (gameImages.size?"・ゲーム画像 "+gameImages.size+"枚":"")+"）";
   el.textContent=(txt||"端末内ストレージ")+"／永続ストレージ: "+persistLabel();
 }
 const idbGetAll = (store)=>idb(store,"readonly",s=>s.getAll());
@@ -1180,7 +1346,9 @@ const EXT_MIME={
   "3gp":"video/3gpp","3gpp":"video/3gpp",mpg:"video/mpeg",mpeg:"video/mpeg",
   mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",wave:"audio/wav",
   ogg:"audio/ogg",oga:"audio/ogg",opus:"audio/ogg",flac:"audio/flac",
-  aif:"audio/aiff",aiff:"audio/aiff",caf:"audio/x-caf"
+  aif:"audio/aiff",aiff:"audio/aiff",caf:"audio/x-caf",
+  jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",
+  gif:"image/gif",heic:"image/heic",heif:"image/heif",bmp:"image/bmp"
 };
 function mimeFromName(name){
   const ext=String(name||"").split(".").pop().toLowerCase();
@@ -1262,6 +1430,7 @@ let guideVisible = false;
 let videos = new Map();          // id -> meta (本体はIDB)
 let audios = new Map();          // key -> meta (セリフ枠にセット済みの音声)
 let candidates = new Map();      // id -> meta (候補音声。audioMeta に candidate: 前置きキーで保存)
+let gameImages = new Map();      // ステージid -> meta (ブロック崩しの画像。本体は gameBlobs)
 const urlCache = new Map();      // videoId -> objectURL
 const brokenVideos = new Set();  // 保存データが壊れていて再取り込みが必要な動画id
 const brokenAudios = new Set();  // 同・音声キー
@@ -2140,7 +2309,7 @@ const BGM_SILENT="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhY
 function idleBaseEligible(){
   return idleAudioReady && !document.hidden && !transitioning && !countdownActive &&
     currentMode!=="reaction" && currentMode!=="transition" &&
-    $("#settings").hidden && $("#player").hidden;
+    $("#settings").hidden && $("#player").hidden && $("#gameOverlay").hidden;
 }
 function idleSheetOpen(){
   return $("#drawer").classList.contains("on") || $("#talkSheet").classList.contains("on") ||
@@ -2406,7 +2575,7 @@ function homeVisible(){
   /* 自動コメントの可否判定。UI非表示中も流れるコメントは見せるので
      uiHidden は条件に入れない (コメント表示トグルは restartCommentTimer 側) */
   return !transitioning && !countdownActive && $("#settings").hidden && $("#player").hidden && $("#actionSheet").hidden &&
-    !$("#drawer").classList.contains("on");
+    $("#gameOverlay").hidden && !$("#drawer").classList.contains("on");
 }
 function restartCommentTimer(){
   clearInterval(commentTimer); commentTimer=null;
@@ -3427,7 +3596,7 @@ function renderBasic(){
     <p class="note">キャラ名・場面名・パーツ名・セリフ・コメント・話しかける選択肢など、変更できる文言だけを空欄に戻します（キャラ名・場面名・パーツ名は既定の機能名に、コメントの見た目の配分は初期値に戻ります）。動画・音声とその割り当て、好感度、その他の設定はそのまま残ります。初期化する前に、必要なら上の「文言を書き出す」か下のバックアップで書き出しておいてください。</p>
     <div class="btnRow"><button class="btn danger" id="resetTextsBtn" type="button">文言を初期化</button></div>
     <h3>バックアップ</h3>
-    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）をJSONで書き出します。動画ファイル自体は含まれないので、動画タブの各動画から個別に保存してください。</p>
+    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・ブロック崩しのステージ設定をJSONで書き出します。動画ファイルとゲームのステージ画像自体は含まれないので、動画は動画タブの各動画から個別に保存し、ステージ画像はゲーム画面で取り込み直してください。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportBtn" type="button">書き出す</button>
       <label class="btn fileLabel" for="backupInput" tabindex="0" role="button">読み込む</label>
@@ -3496,7 +3665,8 @@ function renderBasic(){
   let armed=false;
   $("#eraseAll").addEventListener("click",async e=>{
     if(!armed){ armed=true; e.target.textContent="本当に消す（もう一度押す）"; return; }
-    await Promise.all([idbClear("videoMeta"),idbClear("videoBlobs"),idbClear("audioMeta"),idbClear("audioBlobs")]);
+    await Promise.all([idbClear("videoMeta"),idbClear("videoBlobs"),idbClear("audioMeta"),idbClear("audioBlobs"),
+      idbClear("gameMeta"),idbClear("gameBlobs")]);
     localStorage.removeItem(LS_KEY);
     location.reload();
   });
@@ -4841,6 +5011,7 @@ function exportBackup(){
     comments:S.comments, sceneBarrageComments:S.sceneBarrageComments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
+    game:S.game, // ブロック崩しの列・行・速度・ステージ設定 (画像本体は含まない)
     assignmentsByTitle:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,S.assignments.idle[sc.id].map(titleOf)])),
       reaction:Object.fromEntries(ZONES.map(z=>[z.id,S.assignments.reaction[z.id].map(titleOf)])),
@@ -4875,6 +5046,8 @@ async function importBackup(file){
     if(data.partNames) S.partNames=cleanNameMap(data.partNames,PARTS);
     if(data.talkChoices) S.talkChoices=cleanTalkChoices(data.talkChoices)||S.talkChoices;
     if(data.miscLines) S.miscLines=cleanMiscLines(data.miscLines)||S.miscLines;
+    /* ゲーム設定が無い旧バックアップは今のゲーム設定を残す */
+    if(data.game) S.game=cleanGame(data.game);
     if(data.assignmentsByTitle){
       const byTitle=new Map([...videos.values()].map(m=>[m.title,m.id]));
       const mapArr=arr=>(arr||[]).map(t=>t&&byTitle.has(t)?byTitle.get(t):null).concat([null,null,null]).slice(0,3);
@@ -4903,6 +5076,7 @@ async function importBackup(file){
     S.idleLineInterval=Math.min(60,Math.max(3,Math.round(Number(S.idleLineInterval)||10)));
     S.idleBgmVolume=Math.min(100,Math.max(0,Math.round(Number.isFinite(Number(S.idleBgmVolume))?Number(S.idleBgmVolume):50)));
     S.assignments=normalizeAssignments(S.assignments);
+    S.game=cleanGame(S.game);
     saveSettings(true);
     updateGauges(); updateInkUI(); updateSceneUI(); if(guideVisible) renderGuide();
     applyToggleSideEffects("bubbleEnabled"); // 読み込んだ吹き出し設定をその場で反映
@@ -5052,6 +5226,878 @@ function resetTexts(){
   toast("文言を初期化しました。動画・音声と割り当てはそのままです",5000);
 }
 
+/* ---------- ブロック崩し: ステージ設定・塗りエディタ ---------- */
+/* ステージ画像は端末内 (IndexedDB gameMeta/gameBlobs) にだけ保存する。
+   ブロック対象は画像プレビュー上をなぞって塗ったセルで、塗られていない
+   部分は最初から見える。首位置スライダーは「首から下を自動で塗る」
+   ための補助。列・行を変えたら塗りはセル中心の座標で引き継ぐ */
+let gameEditIdx=0;              // 設定中のステージ番号
+let gamePaintMode="paint";      // paint | erase
+let gameBrush=1;                // 筆の太さ (セル数)
+let pendingGameStageId=null;    // 画像取り込み先のステージid
+const gameUrlCache=new Map();   // ステージid -> objectURL
+const gameStageLabel=i=>{
+  const st=S.game.stages[i];
+  return (st&&st.name&&st.name.trim())?st.name.trim():"ステージ"+(i+1);
+};
+/* 首位置 (%) より下を塗るマスク。首の線がかかる行から下を全部塗るので、
+   首から下がすき間なく覆われる */
+function maskAuto(neck,cols,rows){
+  const start=Math.max(0,Math.min(rows,Math.floor(neck/100*rows)));
+  return Array.from({length:rows},(_,r)=>(r>=start?"1":"0").repeat(cols));
+}
+/* 列・行の変更時に塗りを引き継ぐ: 新しいセルの中心が旧グリッドの
+   どのセルに入るかで再判定する */
+function remapMask(mask,mc,mr,nc,nr){
+  if(!mask||!mc||!mr) return null;
+  return Array.from({length:nr},(_,r)=>{
+    const or=Math.min(mr-1,Math.floor((r+.5)/nr*mr));
+    let s="";
+    for(let c=0;c<nc;c++){
+      const oc=Math.min(mc-1,Math.floor((c+.5)/nc*mc));
+      s+=mask[or][oc];
+    }
+    return s;
+  });
+}
+/* 塗りが未設定なら首から下を自動で塗り、列・行が変わっていたら引き継ぐ */
+function ensureStageMask(st){
+  if(!st.mask){
+    st.mask=maskAuto(st.neck,S.game.cols,S.game.rows);
+    st.maskCols=S.game.cols; st.maskRows=S.game.rows;
+  }else if(st.maskCols!==S.game.cols||st.maskRows!==S.game.rows){
+    st.mask=remapMask(st.mask,st.maskCols,st.maskRows,S.game.cols,S.game.rows);
+    st.maskCols=S.game.cols; st.maskRows=S.game.rows;
+  }
+  return st.mask;
+}
+function maskCount(st){
+  ensureStageMask(st);
+  let n=0;
+  for(const row of st.mask) for(const ch of row) if(ch==="1") n++;
+  return n;
+}
+async function loadGameImages(){
+  try{
+    const metas=await idbGetAll("gameMeta");
+    gameImages.clear();
+    (metas||[]).forEach(m=>gameImages.set(m.key,m));
+  }catch(e){ /* 開くときに再試行する */ }
+}
+async function gameImageURL(id){
+  if(gameUrlCache.has(id)) return gameUrlCache.get(id);
+  const meta=gameImages.get(id);
+  if(!meta) return null;
+  let r=null;
+  try{ r=await readStoredBlob("gameBlobs","key",id,meta.name); }
+  catch(e){ r=null; }
+  if(!r) return null;
+  const url=URL.createObjectURL(r.blob);
+  gameUrlCache.set(id,url);
+  return url;
+}
+function revokeGameURL(id){
+  if(gameUrlCache.has(id)){ URL.revokeObjectURL(gameUrlCache.get(id)); gameUrlCache.delete(id); }
+}
+function isImageFile(file){
+  return /^image\//.test(file.type||"")||
+    /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(file.name||"");
+}
+/* 大きすぎる画像は長辺1440pxへ縮小して保存する (端末容量の節約)。
+   HEIC は他環境で表示できないことがあるため必ず変換する */
+async function prepareGameImage(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+    const w=img.naturalWidth, h=img.naturalHeight;
+    if(!w||!h) throw new Error("画像を読み取れませんでした");
+    const isHeic=/heic|heif/i.test(file.type||"")||/\.(heic|heif)$/i.test(file.name||"");
+    const maxDim=Math.max(w,h);
+    if(!isHeic&&maxDim<=1440&&file.size<=3*1024*1024) return { file:file, w:w, h:h };
+    const scale=Math.min(1,1440/maxDim);
+    const cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+    const cv=document.createElement("canvas");
+    cv.width=cw; cv.height=ch;
+    cv.getContext("2d").drawImage(img,0,0,cw,ch);
+    const toBlob=(type,q)=>new Promise(res=>cv.toBlob(res,type,q));
+    let blob=await toBlob("image/webp",.9);
+    let ext=".webp";
+    if(!blob||blob.type!=="image/webp"){ blob=await toBlob("image/jpeg",.9); ext=".jpg"; }
+    if(!blob) throw new Error("画像を変換できませんでした");
+    const base=(file.name||"stage").replace(/\.[^.]*$/,"")||"stage";
+    const out=new File([blob],base+ext,{type:blob.type});
+    return { file:out, w:cw, h:ch };
+  }finally{ URL.revokeObjectURL(url); }
+}
+async function importGameImage(stageId,file){
+  if(!isImageFile(file)||!file.size){
+    toast("画像ファイルではないようです（jpg / png / webp 等を選んでください）",7000);
+    return;
+  }
+  const hadImage=gameImages.has(stageId);
+  try{
+    toast("画像を取り込んでいます："+file.name,8000);
+    requestPersist();
+    const prep=await prepareGameImage(file);
+    await storeBlobRecord("gameBlobs","key",stageId,prep.file,()=>{
+      toast("接続が切れたため自動で再試行しています…："+file.name,8000);
+    });
+    const meta={ key:stageId, name:prep.file.name, size:prep.file.size,
+      type:fixType(prep.file.type,prep.file.name), w:prep.w, h:prep.h,
+      format:"arraybuffer", updatedAt:Date.now() };
+    await idbPut("gameMeta",meta);
+    gameImages.set(stageId,meta);
+    revokeGameURL(stageId);
+    const st=S.game.stages.find(s=>s.id===stageId);
+    if(st){
+      /* 初めて画像をセットしたときは今の首位置で自動で塗り直し、
+         画像の変更 (差し替え) のときは塗りをそのまま残す */
+      if(!hadImage){
+        st.mask=maskAuto(st.neck,S.game.cols,S.game.rows);
+        st.maskCols=S.game.cols; st.maskRows=S.game.rows;
+      }else ensureStageMask(st);
+      st.cleared=false; // 新しい画像は未クリアから
+    }
+    saveSettings(true);
+    renderGameHome();
+    toast("ステージ画像をセットしました。プレビューをなぞってブロック範囲を塗れます",6000);
+  }catch(err){ toast("画像を取り込めませんでした："+errText(err),9000); }
+}
+async function deleteGameImage(stageId){
+  try{
+    await idbDel("gameMeta",stageId);
+    await idbDel("gameBlobs",stageId);
+  }catch(e){}
+  gameImages.delete(stageId);
+  revokeGameURL(stageId);
+  const st=S.game.stages.find(s=>s.id===stageId);
+  if(st) st.cleared=false;
+  saveSettings(true);
+  renderGameHome();
+  toast("ステージ画像を消しました（名前・塗り・首位置は残っています）");
+}
+function renderGameHome(){
+  const home=$("#gameHome");
+  if(gameEditIdx>=S.game.stages.length) gameEditIdx=S.game.stages.length-1;
+  const cards=S.game.stages.map((st,i)=>{
+    const has=gameImages.has(st.id);
+    const n=maskCount(st);
+    return `<div class="stageCard${i===gameEditIdx?" editing":""}" data-stage-card="${i}">
+      <div class="stageThumbWrap">
+        ${has?`<img data-stage-thumb="${esc(st.id)}" class="${st.cleared?"":"blurred"}" alt="${esc(gameStageLabel(i))}の画像${st.cleared?"":"（未クリアのためぼかし表示）"}">`
+             :`<div class="stageThumbPh">画像未設定<br>「設定」から<br>取り込んでください</div>`}
+        ${has?(st.cleared?`<span class="stageBadge cleared">クリア済み</span>`
+                         :`<span class="stageBadge">未クリア</span>`):""}
+      </div>
+      <div class="stageName" data-stage-name="${i}">${esc(gameStageLabel(i))}</div>
+      <div class="stageSub">${has?`ブロック <span data-mask-count="${i}">${n}</span> 個${st.cleared?"／画像タップで全開放表示":""}`
+                                  :"画像をセットすると遊べます"}</div>
+      <div class="stageBtns">
+        <button class="smallBtn playBtn" type="button" data-game-play="${i}" ${has?"":"disabled"}>遊ぶ</button>
+        <button class="smallBtn" type="button" data-game-edit="${i}">設定</button>
+      </div>
+    </div>`;
+  }).join("");
+  home.innerHTML=`
+    <p class="note" style="margin-top:2px">ステージ画像を自分でセットして、ブロックにしたい範囲を画像の上をなぞって塗ります。塗ったセルだけがブロックで覆われ、壊すと下の画像が見えてきます。全部壊すとクリアで、画像が全開放され一覧でも見られるようになります。画像はこの端末の中だけに保存されます。</p>
+    <div class="gameSettings">
+      <h3>全体設定</h3>
+      ${sliderField("gameCols","ブロックの列数",4,16,1,S.game.cols,"列")}
+      ${sliderField("gameRows","ブロックの行数",4,24,1,S.game.rows,"行")}
+      ${sliderField("gameSpeed","ボールの速さ",1,10,1,S.game.speed,"")}
+      <p class="note">列・行を変えると、各ステージの塗りはセルの中心座標で新しいグリッドへ引き継がれます。速さは1がゆっくり、10が速いです。</p>
+      <div class="switchRow"><span class="lab">効果音<span class="hint">ブロックやパドルに当たったときの音</span></span>
+        <button class="switch" type="button" id="gameSoundSwitch" aria-pressed="${S.game.sound}" aria-label="効果音"></button></div>
+    </div>
+    <h3>ステージ（${S.game.stages.length}枠）</h3>
+    <div class="gameGrid">${cards}</div>
+    <div class="btnRow">
+      <button class="btn" id="gameAddStage" type="button" ${S.game.stages.length>=30?"disabled":""}>ステージ枠を追加</button>
+    </div>
+    <div id="gameEditor"></div>`;
+  /* サムネイルは保存済み画像から読み込む (未クリアはぼかし) */
+  home.querySelectorAll("[data-stage-thumb]").forEach(img=>{
+    gameImageURL(img.dataset.stageThumb).then(url=>{
+      if(url&&img.isConnected) img.src=url;
+    });
+  });
+  const remapAll=(cols,rows)=>{
+    for(const st of S.game.stages){
+      if(st.mask){
+        st.mask=remapMask(st.mask,st.maskCols,st.maskRows,cols,rows);
+        st.maskCols=cols; st.maskRows=rows;
+      }
+    }
+    S.game.cols=cols; S.game.rows=rows;
+    saveSettings();
+    S.game.stages.forEach((st,i)=>{
+      const el=home.querySelector('[data-mask-count="'+i+'"]');
+      if(el) el.textContent=maskCount(st);
+    });
+    drawGameEditor();
+  };
+  bindSlider("gameCols","列",v=>remapAll(v,S.game.rows));
+  bindSlider("gameRows","行",v=>remapAll(S.game.cols,v));
+  bindSlider("gameSpeed","",v=>{ S.game.speed=v; saveSettings(); });
+  $("#gameSoundSwitch").addEventListener("click",e=>{
+    S.game.sound=!S.game.sound;
+    e.target.setAttribute("aria-pressed",S.game.sound);
+    saveSettings();
+  });
+  home.querySelectorAll("[data-game-play]").forEach(b=>
+    b.addEventListener("click",()=>startGame(Number(b.dataset.gamePlay))));
+  home.querySelectorAll("[data-game-edit]").forEach(b=>
+    b.addEventListener("click",()=>{
+      gameEditIdx=Number(b.dataset.gameEdit);
+      renderGameHome();
+      const ed=$("#gameEditor");
+      if(ed) ed.scrollIntoView({block:"start",behavior:"smooth"});
+    }));
+  /* クリア済みサムネイルのタップで全開放画像を表示 */
+  home.querySelectorAll("[data-stage-thumb]").forEach(img=>{
+    img.addEventListener("click",async()=>{
+      const st=S.game.stages.find(s=>s.id===img.dataset.stageThumb);
+      if(!st||!st.cleared) return;
+      const url=await gameImageURL(st.id);
+      if(!url) return;
+      $("#gameGalleryImg").src=url;
+      $("#gameGallery").hidden=false;
+    });
+  });
+  $("#gameAddStage").addEventListener("click",()=>{
+    if(S.game.stages.length>=30) return;
+    const st=defaultGameStage(S.game.stages.length);
+    st.id="stage"+Date.now().toString(36)+Math.floor(Math.random()*1e4);
+    S.game.stages.push(st);
+    gameEditIdx=S.game.stages.length-1;
+    saveSettings(true);
+    renderGameHome();
+    const ed=$("#gameEditor");
+    if(ed) ed.scrollIntoView({block:"start",behavior:"smooth"});
+    toast(gameStageLabel(gameEditIdx)+"の枠を追加しました");
+  });
+  renderGameEditor();
+}
+function renderGameEditor(){
+  const ed=$("#gameEditor");
+  if(!ed) return;
+  const i=gameEditIdx, st=S.game.stages[i];
+  if(!st){ ed.innerHTML=""; return; }
+  pendingGameStageId=st.id; // 取り込み先は編集中のステージ (キーボード操作でも分かるように)
+  ensureStageMask(st);
+  const meta=gameImages.get(st.id);
+  const ratio=(meta&&meta.w&&meta.h)?meta.w/meta.h:3/4;
+  ed.innerHTML=`
+    <h3>${esc(gameStageLabel(i))}の設定</h3>
+    <div class="field"><label for="gameStageNameIn">ステージ名</label>
+      <input class="textIn" id="gameStageNameIn" maxlength="30" value="${esc(st.name)}"
+        placeholder="ステージ${i+1}"></div>
+    <div class="btnRow">
+      <label class="btn ${meta?"":"primary"} fileLabel" for="gameImageInput" tabindex="0" role="button"
+        data-game-import="${esc(st.id)}">${meta?"画像を変更":"画像を取り込む"}</label>
+      ${meta?`<button class="btn danger" id="gameDeleteImage" type="button">画像を消す</button>`:""}
+      ${st.cleared?`<button class="btn" id="gameResetCleared" type="button">クリア記録を消す</button>`:""}
+    </div>
+    ${meta?`<p class="note">画像の上を指でなぞると、そのセルがブロックになります（ピンクのセル）。塗っていない部分は最初から見えます。ブロック <b data-editor-count>${maskCount(st)}</b> 個／全 ${S.game.cols*S.game.rows} セル。</p>
+    <div class="paintWrap" id="paintWrap" style="aspect-ratio:${meta.w||3}/${meta.h||4};width:min(100%,${(60*ratio).toFixed(2)}dvh)">
+      <img id="paintImg" alt="${esc(gameStageLabel(i))}の画像プレビュー">
+      <canvas id="paintCanvas" aria-label="ブロック範囲を塗るプレビュー。なぞったセルがブロックになります"></canvas>
+    </div>
+    <div class="chips" role="group" aria-label="塗る／消すの切り替え">
+      <button class="chip" type="button" data-paint-mode="paint" aria-pressed="${gamePaintMode==="paint"}">塗る</button>
+      <button class="chip" type="button" data-paint-mode="erase" aria-pressed="${gamePaintMode==="erase"}">消す</button>
+    </div>
+    ${sliderField("gameBrush","筆の太さ",1,5,1,gameBrush,"セル")}
+    ${sliderField("gameNeck","首の位置（上から）",0,90,1,st.neck,"%")}
+    <p class="note">首の位置は下の「首から下を自動で塗る」のための目安です（プレビューの白い線）。顔だけ見せて体を覆いたいときは、線を首に合わせて押してください。そのあと手で塗り足し・消しもできます。</p>
+    <div class="btnRow">
+      <button class="btn primary" id="gameAutoPaint" type="button">首から下を自動で塗る</button>
+      <button class="btn" id="gamePaintAll" type="button">全塗り</button>
+      <button class="btn" id="gamePaintNone" type="button">全消し</button>
+    </div>`
+    :`<div class="paintPh">まだ画像がありません。<br>上の「画像を取り込む」から<br>ステージ画像を選んでください。</div>
+    ${sliderField("gameNeck","首の位置（上から）",0,90,1,st.neck,"%")}
+    <p class="note">画像を取り込むと、まず首の位置から下が自動で塗られます。あとからプレビューをなぞって調整できます。</p>`}
+    <div class="btnRow">
+      <button class="btn danger" id="gameDeleteStage" type="button">このステージ枠を削除</button>
+    </div>`;
+  $("#gameStageNameIn").addEventListener("input",e=>{
+    st.name=e.target.value;
+    saveSettings();
+    const nameEl=document.querySelector('[data-stage-name="'+i+'"]');
+    if(nameEl) nameEl.textContent=gameStageLabel(i);
+    const h=ed.querySelector("h3");
+    if(h) h.textContent=gameStageLabel(i)+"の設定";
+  });
+  const importLabel=ed.querySelector("[data-game-import]");
+  if(importLabel) importLabel.addEventListener("click",()=>{
+    pendingGameStageId=st.id;
+  });
+  const delImg=$("#gameDeleteImage");
+  if(delImg){
+    let armed=false;
+    delImg.addEventListener("click",e=>{
+      if(!armed){ armed=true; e.target.textContent="本当に消す（もう一度押す）"; return; }
+      deleteGameImage(st.id);
+    });
+  }
+  const resetCleared=$("#gameResetCleared");
+  if(resetCleared) resetCleared.addEventListener("click",()=>{
+    st.cleared=false;
+    saveSettings(true);
+    renderGameHome();
+    toast("クリア記録を消しました。一覧ではぼかし表示に戻ります");
+  });
+  bindSlider("gameNeck","%",v=>{ st.neck=v; saveSettings(); drawGameEditor(); });
+  if(meta){
+    gameImageURL(st.id).then(url=>{
+      const img=$("#paintImg");
+      if(url&&img&&img.isConnected){
+        img.addEventListener("load",drawGameEditor,{once:true});
+        img.src=url;
+      }
+      drawGameEditor();
+    });
+    ed.querySelectorAll("[data-paint-mode]").forEach(b=>
+      b.addEventListener("click",()=>{
+        gamePaintMode=b.dataset.paintMode;
+        ed.querySelectorAll("[data-paint-mode]").forEach(x=>
+          x.setAttribute("aria-pressed",x===b?"true":"false"));
+      }));
+    bindSlider("gameBrush","セル",v=>{ gameBrush=v; });
+    const afterPaint=()=>{
+      saveSettings(true);
+      const c=ed.querySelector("[data-editor-count]");
+      if(c) c.textContent=maskCount(st);
+      const cardCount=document.querySelector('[data-mask-count="'+i+'"]');
+      if(cardCount) cardCount.textContent=maskCount(st);
+      drawGameEditor();
+    };
+    $("#gameAutoPaint").addEventListener("click",()=>{
+      st.mask=maskAuto(st.neck,S.game.cols,S.game.rows);
+      st.maskCols=S.game.cols; st.maskRows=S.game.rows;
+      afterPaint();
+      toast("首（上から"+st.neck+"%）から下を塗りました");
+    });
+    $("#gamePaintAll").addEventListener("click",()=>{
+      st.mask=Array.from({length:S.game.rows},()=>"1".repeat(S.game.cols));
+      st.maskCols=S.game.cols; st.maskRows=S.game.rows;
+      afterPaint();
+    });
+    $("#gamePaintNone").addEventListener("click",()=>{
+      st.mask=Array.from({length:S.game.rows},()=>"0".repeat(S.game.cols));
+      st.maskCols=S.game.cols; st.maskRows=S.game.rows;
+      afterPaint();
+    });
+    bindPaintCanvas(st,afterPaint);
+    requestAnimationFrame(drawGameEditor);
+  }
+  let stageArmed=false;
+  $("#gameDeleteStage").addEventListener("click",async e=>{
+    if(!stageArmed){
+      stageArmed=true;
+      e.target.textContent="本当に削除する（もう一度押す）";
+      toast("ステージ枠とその画像・塗り・クリア記録を削除します",5000);
+      return;
+    }
+    const id=st.id;
+    S.game.stages.splice(i,1);
+    /* 最低10枠は保つ */
+    while(S.game.stages.length<10){
+      const blank=defaultGameStage(S.game.stages.length);
+      blank.id="stage"+Date.now().toString(36)+S.game.stages.length;
+      S.game.stages.push(blank);
+    }
+    if(gameEditIdx>=S.game.stages.length) gameEditIdx=S.game.stages.length-1;
+    saveSettings(true);
+    try{ await idbDel("gameMeta",id); await idbDel("gameBlobs",id); }catch(err){}
+    gameImages.delete(id);
+    revokeGameURL(id);
+    renderGameHome();
+    toast("ステージ枠を削除しました");
+  });
+}
+/* プレビュー上のグリッド・塗り・首の線を描く */
+function drawGameEditor(){
+  const cv=$("#paintCanvas");
+  if(!cv||$("#gameOverlay").hidden) return;
+  const st=S.game.stages[gameEditIdx];
+  if(!st) return;
+  ensureStageMask(st);
+  const rect=cv.getBoundingClientRect();
+  if(rect.width<10||rect.height<10) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(rect.width*dpr);
+  cv.height=Math.round(rect.height*dpr);
+  const ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols=S.game.cols, rows=S.game.rows;
+  const cw=rect.width/cols, ch=rect.height/rows;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    if(st.mask[r][c]!=="1") continue;
+    ctx.fillStyle="rgba(255,92,138,.62)";
+    ctx.fillRect(c*cw+1,r*ch+1,cw-2,ch-2);
+    ctx.fillStyle="rgba(255,255,255,.28)";
+    ctx.fillRect(c*cw+1,r*ch+1,cw-2,Math.max(2,ch*.18));
+  }
+  ctx.strokeStyle="rgba(255,255,255,.4)";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let c=1;c<cols;c++){ ctx.moveTo(c*cw,0); ctx.lineTo(c*cw,rect.height); }
+  for(let r=1;r<rows;r++){ ctx.moveTo(0,r*ch); ctx.lineTo(rect.width,r*ch); }
+  ctx.stroke();
+  /* 首の位置の線 */
+  const neckY=rect.height*st.neck/100;
+  ctx.strokeStyle="#fff";
+  ctx.lineWidth=2;
+  ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.moveTo(0,neckY); ctx.lineTo(rect.width,neckY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font="700 11px sans-serif";
+  ctx.fillStyle="rgba(16,11,26,.65)";
+  const label="首 "+st.neck+"%";
+  const tw=ctx.measureText(label).width+12;
+  ctx.fillRect(4,Math.max(2,neckY-20),tw,16);
+  ctx.fillStyle="#fff";
+  ctx.fillText(label,10,Math.max(13,neckY-8));
+}
+/* なぞって塗る／消す。筆の太さはセル単位の四角い筆先 */
+function bindPaintCanvas(st,afterPaint){
+  const cv=$("#paintCanvas");
+  if(!cv) return;
+  let drawing=false, lastCell=null;
+  const cellAt=e=>{
+    const rect=cv.getBoundingClientRect();
+    const c=Math.floor((e.clientX-rect.left)/rect.width*S.game.cols);
+    const r=Math.floor((e.clientY-rect.top)/rect.height*S.game.rows);
+    return { c:Math.max(0,Math.min(S.game.cols-1,c)),
+             r:Math.max(0,Math.min(S.game.rows-1,r)) };
+  };
+  const stamp=(c,r)=>{
+    ensureStageMask(st);
+    const lo=-Math.floor((gameBrush-1)/2), hi=Math.ceil((gameBrush-1)/2);
+    const val=gamePaintMode==="paint"?"1":"0";
+    for(let dr=lo;dr<=hi;dr++) for(let dc=lo;dc<=hi;dc++){
+      const rr=r+dr, cc=c+dc;
+      if(rr<0||rr>=S.game.rows||cc<0||cc>=S.game.cols) continue;
+      const row=st.mask[rr];
+      if(row[cc]!==val) st.mask[rr]=row.slice(0,cc)+val+row.slice(cc+1);
+    }
+  };
+  const paintTo=e=>{
+    const cell=cellAt(e);
+    if(lastCell){
+      const steps=Math.max(Math.abs(cell.c-lastCell.c),Math.abs(cell.r-lastCell.r))*2;
+      for(let s=1;s<=steps;s++){
+        stamp(Math.round(lastCell.c+(cell.c-lastCell.c)*s/steps),
+              Math.round(lastCell.r+(cell.r-lastCell.r)*s/steps));
+      }
+    }else stamp(cell.c,cell.r);
+    lastCell=cell;
+    drawGameEditor();
+    const ed=$("#gameEditor");
+    const cnt=ed&&ed.querySelector("[data-editor-count]");
+    if(cnt) cnt.textContent=maskCount(st);
+  };
+  cv.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    drawing=true; lastCell=null;
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    paintTo(e);
+  });
+  cv.addEventListener("pointermove",e=>{ if(drawing) paintTo(e); });
+  const end=()=>{ if(!drawing) return; drawing=false; lastCell=null; afterPaint(); };
+  cv.addEventListener("pointerup",end);
+  cv.addEventListener("pointercancel",end);
+  cv.addEventListener("contextmenu",e=>e.preventDefault());
+}
+
+/* ---------- ブロック崩し: プレイ ---------- */
+let G=null; // プレイ中の状態
+let gameAudioCtx=null;
+function gameBlip(freq,dur){
+  if(!S.game.sound) return;
+  try{
+    gameAudioCtx=gameAudioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(gameAudioCtx.state==="suspended") gameAudioCtx.resume();
+    const t=gameAudioCtx.currentTime;
+    const osc=gameAudioCtx.createOscillator(), gain=gameAudioCtx.createGain();
+    osc.type="sine"; osc.frequency.value=freq;
+    gain.gain.setValueAtTime(.12,t);
+    gain.gain.exponentialRampToValueAtTime(.001,t+(dur||.07));
+    osc.connect(gain); gain.connect(gameAudioCtx.destination);
+    osc.start(t); osc.stop(t+(dur||.07)+.02);
+  }catch(e){}
+}
+async function openGame(){
+  if(transitioning||countdownActive) return;
+  closeDrawer(); closeTalk(); closeActionSheet();
+  cancelBarrage();
+  $("#danmaku").innerHTML="";
+  stopVoiceAudio();
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  $("#gameOverlay").hidden=false;
+  $("#gameGallery").hidden=true;
+  $("#gamePlay").hidden=true;
+  $("#gameHome").hidden=false;
+  renderGameHome();
+  syncIdleAudio(); // 待機セリフ・背景音を止める
+  await loadGameImages();
+  if(!$("#gameOverlay").hidden&&!$("#gameHome").hidden) renderGameHome();
+}
+function stopGameLoop(){
+  if(G&&G.raf) cancelAnimationFrame(G.raf);
+  if(G) G.raf=0;
+}
+function closeGame(){
+  stopGameLoop();
+  G=null;
+  $("#gameOverlay").hidden=true;
+  $("#gameGallery").hidden=true;
+  playIdle(false);
+  resetIdleLineTimer();
+  restartCommentTimer();
+}
+function backToStageList(){
+  stopGameLoop();
+  G=null;
+  $("#gamePlay").hidden=true;
+  $("#gameHome").hidden=false;
+  renderGameHome();
+}
+function updateGameHud(){
+  if(!G) return;
+  $("#gameStageName").textContent=gameStageLabel(G.idx);
+  $("#gameLives").textContent="♥".repeat(Math.max(0,G.lives))+"♡".repeat(Math.max(0,3-G.lives));
+  $("#gameRemaining").textContent="残り "+G.remaining;
+  $("#gamePause").textContent=G.paused?"▶":"⏸";
+  $("#gamePause").setAttribute("aria-label",G.paused?"再開":"一時停止");
+  const hint=$("#gameHint");
+  if(G.cleared&&G.viewing){ hint.textContent="タップでメニュー"; hint.hidden=false; }
+  else if(G.ball.waiting&&!G.over){ hint.textContent="タップで発射"; hint.hidden=false; }
+  else hint.hidden=true;
+}
+/* 画像は全体が見えるよう収め、下にパドル用の帯を確保する。
+   壁・天井は画像の縁で、塗ったセルだけがブロックになる */
+function gameLayout(){
+  const wrap=$("#gameCanvasWrap");
+  const w=wrap.clientWidth, h=wrap.clientHeight;
+  const paddleZone=78;
+  const availH=Math.max(120,h-paddleZone);
+  const scale=Math.min(w/G.img.naturalWidth,availH/G.img.naturalHeight);
+  const imgW=G.img.naturalWidth*scale, imgH=G.img.naturalHeight*scale;
+  return { w:w, h:h, imgX:(w-imgW)/2, imgY:Math.max(0,(availH-imgH)/2),
+    imgW:imgW, imgH:imgH, paddleY:h-46 };
+}
+function resizeGameCanvas(){
+  if(!G) return;
+  const cv=$("#gameCanvas"), wrap=$("#gameCanvasWrap");
+  const old=G.field;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(wrap.clientWidth*dpr);
+  cv.height=Math.round(wrap.clientHeight*dpr);
+  G.dpr=dpr;
+  G.field=gameLayout();
+  G.paddle.w=Math.max(64,Math.min(124,G.field.imgW*.24));
+  G.ball.r=Math.max(6,Math.min(10,G.field.imgW/G.cols*.22));
+  if(old&&old.w){
+    G.ball.x*=G.field.w/old.w;
+    G.ball.y*=G.field.h/old.h;
+    G.paddle.x*=G.field.w/old.w;
+  }
+  clampPaddle();
+  if(G.ball.waiting) placeBallOnPaddle();
+  drawGame();
+}
+function clampPaddle(){
+  if(!G||!G.field) return;
+  const half=G.paddle.w/2;
+  G.paddle.x=Math.max(G.field.imgX+half,
+    Math.min(G.field.imgX+G.field.imgW-half,G.paddle.x));
+}
+function placeBallOnPaddle(){
+  G.ball.x=G.paddle.x;
+  G.ball.y=G.field.paddleY-G.ball.r-2;
+  G.ball.vx=0; G.ball.vy=0;
+}
+function ballSpeed(){
+  /* 速さ1〜10 → 画面高さに比例した px/秒。壊すほど少しだけ速くなる */
+  const base=(240+(S.game.speed-1)*60)*(G.field.h/720);
+  const progress=G.total?1+(1-G.remaining/G.total)*.25:1;
+  return base*progress;
+}
+async function startGame(idx){
+  const st=S.game.stages[idx];
+  if(!st) return;
+  if(!gameImages.has(st.id)){
+    toast("画像が未設定です。「設定」からステージ画像を取り込んでください",6000);
+    gameEditIdx=idx; renderGameHome();
+    return;
+  }
+  ensureStageMask(st);
+  const total=maskCount(st);
+  if(!total){
+    toast("ブロックが塗られていません。設定で画像をなぞって塗ってください",7000);
+    gameEditIdx=idx; renderGameHome();
+    const ed=$("#gameEditor");
+    if(ed) ed.scrollIntoView({block:"start",behavior:"smooth"});
+    return;
+  }
+  const url=await gameImageURL(st.id);
+  if(!url){
+    toast("ステージ画像を読み込めませんでした。設定から取り込み直してください",8000);
+    return;
+  }
+  const img=new Image();
+  img.src=url;
+  try{ await img.decode(); }
+  catch(e){ toast("ステージ画像を表示できませんでした。別の画像で取り込み直してください",8000); return; }
+  stopGameLoop();
+  const blocks=st.mask.map(row=>[...row].map(ch=>ch==="1"));
+  G={ idx:idx, img:img, cols:S.game.cols, rows:S.game.rows,
+    blocks:blocks, total:total, remaining:total, lives:3,
+    ball:{ x:0,y:0,vx:0,vy:0,r:8,waiting:true },
+    paddle:{ x:0,w:90,h:12 },
+    field:null, dpr:1, raf:0, last:0,
+    paused:false, over:false, cleared:false, viewing:false };
+  $("#gameHome").hidden=true;
+  $("#gamePlay").hidden=false;
+  $("#gameResult").hidden=true;
+  resizeGameCanvas();
+  G.paddle.x=G.field.imgX+G.field.imgW/2;
+  clampPaddle();
+  placeBallOnPaddle();
+  updateGameHud();
+  drawGame();
+  G.last=performance.now();
+  G.raf=requestAnimationFrame(gameLoop);
+}
+function launchBall(){
+  if(!G||!G.ball.waiting||G.over||G.paused) return;
+  const speed=ballSpeed();
+  const angle=(Math.random()*36-18)*Math.PI/180; // 真上から±18°
+  G.ball.vx=Math.sin(angle)*speed;
+  G.ball.vy=-Math.cos(angle)*speed;
+  G.ball.waiting=false;
+  gameBlip(520,.08);
+  updateGameHud();
+}
+function gameLoop(now){
+  if(!G) return;
+  G.raf=requestAnimationFrame(gameLoop);
+  const dt=Math.min(.033,(now-G.last)/1000||0);
+  G.last=now;
+  if(!G.paused&&!G.over&&!G.ball.waiting) stepGame(dt);
+  drawGame();
+}
+function stepGame(dt){
+  const b=G.ball, f=G.field;
+  const speed=Math.hypot(b.vx,b.vy)||ballSpeed();
+  const steps=Math.max(1,Math.ceil(speed*dt/(b.r*.6)));
+  const sdt=dt/steps;
+  for(let s=0;s<steps;s++){
+    if(G.over||G.ball.waiting) return;
+    const px=b.x, py=b.y;
+    b.x+=b.vx*sdt; b.y+=b.vy*sdt;
+    /* 壁・天井 (画像の縁) */
+    if(b.x<f.imgX+b.r){ b.x=f.imgX+b.r; b.vx=Math.abs(b.vx); gameBlip(240,.05); }
+    if(b.x>f.imgX+f.imgW-b.r){ b.x=f.imgX+f.imgW-b.r; b.vx=-Math.abs(b.vx); gameBlip(240,.05); }
+    if(b.y<f.imgY+b.r){ b.y=f.imgY+b.r; b.vy=Math.abs(b.vy); gameBlip(240,.05); }
+    /* パドル: 当たる位置で反射角が変わる */
+    if(b.vy>0&&b.y+b.r>=f.paddleY&&py+b.r<=f.paddleY+G.paddle.h+2&&
+       Math.abs(b.x-G.paddle.x)<=G.paddle.w/2+b.r*.6){
+      const offset=Math.max(-1,Math.min(1,(b.x-G.paddle.x)/(G.paddle.w/2)));
+      const angle=offset*65*Math.PI/180;
+      const sp=ballSpeed();
+      b.vx=Math.sin(angle)*sp;
+      b.vy=-Math.cos(angle)*sp;
+      b.y=f.paddleY-b.r-1;
+      gameBlip(340,.06);
+      continue;
+    }
+    /* ブロック */
+    hitBlock(px,py);
+    if(G.over) return;
+    /* 落下 */
+    if(b.y-b.r>f.h){
+      loseLife();
+      return;
+    }
+  }
+}
+function hitBlock(px,py){
+  const b=G.ball, f=G.field;
+  const cw=f.imgW/G.cols, ch=f.imgH/G.rows;
+  const c0=Math.max(0,Math.floor((b.x-b.r-f.imgX)/cw));
+  const c1=Math.min(G.cols-1,Math.floor((b.x+b.r-f.imgX)/cw));
+  const r0=Math.max(0,Math.floor((b.y-b.r-f.imgY)/ch));
+  const r1=Math.min(G.rows-1,Math.floor((b.y+b.r-f.imgY)/ch));
+  let best=null;
+  for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
+    if(!G.blocks[r][c]) continue;
+    const x=f.imgX+c*cw, y=f.imgY+r*ch;
+    const nx=Math.max(x,Math.min(x+cw,b.x)), ny=Math.max(y,Math.min(y+ch,b.y));
+    const dist=Math.hypot(b.x-nx,b.y-ny);
+    if(dist<=b.r&&(!best||dist<best.dist)) best={r:r,c:c,x:x,y:y,dist:dist};
+  }
+  if(!best) return;
+  G.blocks[best.r][best.c]=false;
+  G.remaining--;
+  gameBlip(620+(G.rows-best.r)*18,.07);
+  /* 反射方向は直前の位置で決める */
+  if(px<=best.x-b.r*.5&&b.vx>0) b.vx=-Math.abs(b.vx);
+  else if(px>=best.x+cw+b.r*.5&&b.vx<0) b.vx=Math.abs(b.vx);
+  else if(py<=best.y-b.r*.5&&b.vy>0) b.vy=-Math.abs(b.vy);
+  else if(py>=best.y+ch+b.r*.5&&b.vy<0) b.vy=Math.abs(b.vy);
+  else{
+    const penX=Math.min(Math.abs(b.x-best.x),Math.abs(b.x-(best.x+cw)));
+    const penY=Math.min(Math.abs(b.y-best.y),Math.abs(b.y-(best.y+ch)));
+    if(penX<penY) b.vx=(b.x<best.x+cw/2?-1:1)*Math.abs(b.vx||ballSpeed()*.4);
+    else b.vy=(b.y<best.y+ch/2?-1:1)*Math.abs(b.vy||ballSpeed()*.4);
+  }
+  /* 速さを現在の基準にそろえ直す (壊すほど少し速く) */
+  const cur=Math.hypot(b.vx,b.vy);
+  if(cur>0){
+    const sp=ballSpeed();
+    b.vx*=sp/cur; b.vy*=sp/cur;
+  }
+  updateGameHud();
+  if(G.remaining<=0) clearGame();
+}
+function loseLife(){
+  G.lives--;
+  updateGameHud();
+  if(G.lives<=0){
+    G.over=true;
+    gameBlip(180,.35);
+    showGameResult(false);
+    return;
+  }
+  gameBlip(220,.18);
+  G.ball.waiting=true;
+  placeBallOnPaddle();
+  updateGameHud();
+  toast("残りライフ "+G.lives+"。タップで発射",2600);
+}
+function clearGame(){
+  G.over=true;
+  G.cleared=true;
+  G.ball.waiting=true;
+  const st=S.game.stages[G.idx];
+  if(st&&!st.cleared){
+    st.cleared=true;
+    saveSettings(true);
+  }
+  gameBlip(660,.12);
+  setTimeout(()=>gameBlip(880,.12),120);
+  setTimeout(()=>gameBlip(1180,.2),240);
+  showGameResult(true);
+  drawGame();
+}
+function showGameResult(cleared){
+  $("#gameResultTitle").textContent=cleared?"クリア！":"ゲームオーバー";
+  $("#gameResultText").textContent=cleared
+    ?gameStageLabel(G.idx)+"の画像が全開放されました。一覧でもぼかしなしで見られます。"
+    :"残りブロック "+G.remaining+" 個。もう一度挑戦できます。";
+  $("#gameViewImage").hidden=!cleared;
+  $("#gameResult").hidden=false;
+  G.viewing=false;
+  updateGameHud();
+}
+function drawGame(){
+  if(!G||!G.field) return;
+  const cv=$("#gameCanvas");
+  const ctx=cv.getContext("2d");
+  const f=G.field;
+  ctx.setTransform(G.dpr,0,0,G.dpr,0,0);
+  ctx.clearRect(0,0,f.w,f.h);
+  ctx.drawImage(G.img,f.imgX,f.imgY,f.imgW,f.imgH);
+  /* ブロック (塗ったセルだけ) */
+  const cw=f.imgW/G.cols, ch=f.imgH/G.rows;
+  for(let r=0;r<G.rows;r++) for(let c=0;c<G.cols;c++){
+    if(!G.blocks[r][c]) continue;
+    const x=f.imgX+c*cw, y=f.imgY+r*ch;
+    const t=G.rows>1?r/(G.rows-1):0;
+    ctx.fillStyle="hsl("+Math.round(332-67*t)+" 72% 60%)";
+    roundRectPath(ctx,x+1.5,y+1.5,cw-3,ch-3,Math.min(5,cw*.16,ch*.3));
+    ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.32)";
+    roundRectPath(ctx,x+1.5,y+1.5,cw-3,Math.max(3,(ch-3)*.34),Math.min(5,cw*.16));
+    ctx.fill();
+    ctx.strokeStyle="rgba(20,10,30,.35)";
+    ctx.lineWidth=1;
+    roundRectPath(ctx,x+1.5,y+1.5,cw-3,ch-3,Math.min(5,cw*.16,ch*.3));
+    ctx.stroke();
+  }
+  /* パドル */
+  const pw=G.paddle.w, ph=G.paddle.h;
+  const grad=ctx.createLinearGradient(G.paddle.x-pw/2,0,G.paddle.x+pw/2,0);
+  grad.addColorStop(0,"#ff8a5c"); grad.addColorStop(.5,"#ff5c8a"); grad.addColorStop(1,"#ff8a5c");
+  ctx.fillStyle=grad;
+  roundRectPath(ctx,G.paddle.x-pw/2,f.paddleY,pw,ph,ph/2);
+  ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.45)";
+  roundRectPath(ctx,G.paddle.x-pw/2+3,f.paddleY+2,pw-6,3,2);
+  ctx.fill();
+  /* ボール (クリア後は出さない) */
+  if(!G.cleared){
+    ctx.save();
+    ctx.shadowColor="rgba(255,92,138,.85)";
+    ctx.shadowBlur=12;
+    ctx.fillStyle="#fff";
+    ctx.beginPath();
+    ctx.arc(G.ball.x,G.ball.y,G.ball.r,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  r=Math.max(0,Math.min(r,w/2,h/2));
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+/* パドル操作: 指ドラッグ・マウス両対応。タップで発射 */
+(function bindGamePointer(){
+  const cv=$("#gameCanvas");
+  let down=false;
+  const moveTo=e=>{
+    if(!G||G.over) return;
+    const rect=cv.getBoundingClientRect();
+    G.paddle.x=e.clientX-rect.left;
+    clampPaddle();
+    if(G.ball.waiting) placeBallOnPaddle();
+    drawGame();
+  };
+  cv.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    if(!G) return;
+    if(G.cleared&&G.viewing){
+      G.viewing=false;
+      $("#gameResult").hidden=false;
+      updateGameHud();
+      return;
+    }
+    down=true;
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    moveTo(e);
+    if(G.ball.waiting&&!G.over) launchBall();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(down||e.pointerType==="mouse") moveTo(e);
+  });
+  const end=()=>{ down=false; };
+  cv.addEventListener("pointerup",end);
+  cv.addEventListener("pointercancel",end);
+  cv.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+
 /* ---------- 話しかける (固定選択肢のみ) ---------- */
 function openTalk(){
   closeDrawer();
@@ -5154,6 +6200,36 @@ $("#guideBtn").addEventListener("click",()=>{
 $("#hideUiBtn").addEventListener("click",()=>{
   if(transitioning||countdownActive) return;
   setUiHidden(!uiHidden); // 押すたびに消す／戻す
+});
+$("#gameBtn").addEventListener("click",openGame);
+$("#gameClose").addEventListener("click",closeGame);
+$("#gameBackList").addEventListener("click",backToStageList);
+$("#gameResultList").addEventListener("click",backToStageList);
+$("#gameRetry").addEventListener("click",()=>{ if(G) startGame(G.idx); });
+$("#gameViewImage").addEventListener("click",()=>{
+  if(!G) return;
+  G.viewing=true;
+  $("#gameResult").hidden=true;
+  updateGameHud();
+  drawGame();
+});
+$("#gamePause").addEventListener("click",()=>{
+  if(!G||G.over) return;
+  G.paused=!G.paused;
+  G.last=performance.now();
+  updateGameHud();
+});
+$("#gameGalleryClose").addEventListener("click",()=>{ $("#gameGallery").hidden=true; });
+$("#gameGallery").addEventListener("click",e=>{
+  if(e.target.id==="gameGallery") $("#gameGallery").hidden=true;
+});
+$("#gameImageInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];
+  const stageId=pendingGameStageId;
+  pendingGameStageId=null;
+  e.target.value="";
+  if(!f||!stageId) return;
+  await importGameImage(stageId,f);
 });
 $("#openSettings").addEventListener("click",()=>openSettings("basic"));
 $("#openLibrary").addEventListener("click",()=>openSettings("video"));
@@ -5283,6 +6359,8 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape") return;
   if(!$("#player").hidden) closePlayer();
+  else if(!$("#gameGallery").hidden) $("#gameGallery").hidden=true;
+  else if(!$("#gameOverlay").hidden) closeGame();
   else if(!$("#candidateOverlay").hidden) closeCandidatePicker();
   else if(!$("#assignOverlay").hidden) closeAssign();
   else if(!$("#settings").hidden) closeSettings();
@@ -5292,7 +6370,9 @@ document.addEventListener("keydown",e=>{
 let resizeTimer=null;
 window.addEventListener("resize",()=>{
   clearTimeout(resizeTimer);
-  resizeTimer=setTimeout(()=>{ sizeCanvases(); if(guideVisible) renderGuide(); },120);
+  resizeTimer=setTimeout(()=>{ sizeCanvases(); if(guideVisible) renderGuide();
+    if(G&&!$("#gamePlay").hidden) resizeGameCanvas();
+    if(!$("#gameOverlay").hidden&&!$("#gameHome").hidden) drawGameEditor(); },120);
 });
 
 /* 旧形式 (Blob のまま保存) のレコードを起動後に順に確認する。
@@ -5430,8 +6510,10 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
      止めたままにしない (音声の割り当ては読み込み後に反映される) */
   const readyFallback=setTimeout(()=>{ idleAudioReady=true; resetIdleLineTimer(); },3000);
   try{
-    const [vmetas,ametas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta")]);
+    const [vmetas,ametas,gmetas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta"),
+      idbGetAll("gameMeta").catch(()=>[])]);
     (vmetas||[]).forEach(m=>videos.set(m.id,m));
+    (gmetas||[]).forEach(m=>gameImages.set(m.key,m)); // ブロック崩しのステージ画像
     splitAudioMetas(ametas);
     markAudioMetasLoaded(); // 音声の割り当てが分かったのでセリフ判定を解禁
     await migrateLegacyCountdownAfterAudio();
