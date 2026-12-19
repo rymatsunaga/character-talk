@@ -252,7 +252,7 @@
   .overlay{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
   .overlay[hidden]{display:none}
   .ovHead{display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 12px) 14px 8px}
-  .ovHead h2{margin:0;font-size:18px;flex:1}
+  .ovHead h2{margin:0;font-size:18px;flex:1;white-space:nowrap}
   #saveStatus{font-size:11.5px;color:var(--dim)}
   .closeBtn{width:44px;height:44px;flex:none;border-radius:13px;border:1px solid var(--line);
     background:rgba(255,255,255,.07);color:#fff;font-size:19px}
@@ -485,7 +485,9 @@
     text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .ccard .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     padding:16% 8% 26%;text-align:center;font-weight:800;line-height:1.3;word-break:break-all}
-  .ccard .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .ccard .art img,.ccard .art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#241b36}
+  .ccard .artKindBadge{position:absolute;top:32px;left:4px;z-index:3;font-size:9.5px;font-weight:900;
+    padding:2px 6px;border-radius:999px;background:rgba(20,12,34,.85);border:1px solid rgba(255,255,255,.55);color:#ffe9a8}
   .ccard .artName{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.65)}
   .ccard .cname{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14% 6px 4px;
     background:linear-gradient(transparent,rgba(8,5,16,.88) 45%);font-size:11.5px;font-weight:800;padding-bottom:29px;
@@ -502,7 +504,29 @@
   .ccard .hp.hurt{background:rgba(205,52,66,.95)}
   .ccard .evoBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
     padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#f4d67c,#c9962e);color:#3a2a05}
-  .ccard.evolved{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(232,193,90,.75),0 4px 16px rgba(232,193,90,.3)}
+  .ccard.evolved{box-shadow:0 0 0 1.5px rgba(232,193,90,.75),0 4px 16px rgba(232,193,90,.3)}
+  /* レア度枠: N=銅 / R=銀 / SR=金 / UR=虹。状態表示 (選択・攻撃可能等) は
+     影とバッジで示し、枠色はレア度を優先する */
+  .ccard.rarity-N{border-color:#b87333}
+  .ccard.rarity-R{border-color:#c7d0dc}
+  .ccard.rarity-SR{border-color:#e8c15a;box-shadow:0 0 10px rgba(232,193,90,.45)}
+  .ccard.rarity-UR{border-color:transparent;box-shadow:0 0 14px rgba(255,92,200,.45)}
+  .ccard.rarity-UR::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;
+    padding:2.5px;pointer-events:none;
+    background:linear-gradient(135deg,#ff5c8a,#ffb35c,#ffe95c,#5ce88a,#5cc8ff,#b45cff,#ff5c8a);
+    background-size:300% 300%;animation:rarityRainbow 3s linear infinite;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude}
+  @keyframes rarityRainbow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+  .ccard .rarityBadge{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:3;
+    font-size:10px;font-weight:900;line-height:1;padding:3px 7px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.65);text-shadow:none;letter-spacing:.04em}
+  .ccard .rarityBadge.N{background:linear-gradient(135deg,#d99a5b,#8a4f1d);color:#fff4e6}
+  .ccard .rarityBadge.R{background:linear-gradient(135deg,#f2f6fb,#93a3b5);color:#24303d}
+  .ccard .rarityBadge.SR{background:linear-gradient(135deg,#ffe9a8,#c9962e);color:#3a2a05}
+  .ccard .rarityBadge.UR{background:linear-gradient(90deg,#ff5c8a,#ffb35c,#ffe95c,#5ce88a,#5cc8ff,#b45cff);
+    color:#24102e}
   .ccard.sick{filter:saturate(.55) brightness(.82)}
   .ccard.canAttack{border-color:#7be3a8;box-shadow:0 0 0 1.5px rgba(62,207,142,.8),0 0 14px rgba(62,207,142,.45)}
   .ccard.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(255,92,138,.65);
@@ -529,7 +553,7 @@
   @keyframes cardLungeDown{0%,100%{transform:none}40%{transform:translateY(14px) scale(1.06)}}
   @media (prefers-reduced-motion:reduce){
     .ccard.fxSummon,.ccard.fxHit,.ccard.fxEvolve,.ccard.fxLungeUp,.ccard.fxLungeDown,
-    .ccard .dmgNum{animation:none}}
+    .ccard .dmgNum,.ccard.rarity-UR::after{animation:none}}
   .deckGrid .ccard{width:100%}
   .deckGrid .ccard .art{font-size:15px}
   .deckStatus{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0;
@@ -543,17 +567,26 @@
   .poolFilters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .poolCard{display:flex;flex-direction:column;gap:5px;min-width:0}
   .poolCard .ccard{width:100%}
-  .poolCard.inDeck .ccard{border-color:#7be3a8;box-shadow:0 0 0 1.5px rgba(62,207,142,.65)}
+  .poolCard.inDeck .ccard{box-shadow:0 0 0 1.5px rgba(62,207,142,.65)}
   .deckToggle{min-height:34px;border-radius:10px;border:1px solid var(--line);
     background:rgba(255,255,255,.07);color:var(--dim);font-size:12px;font-weight:900;padding:5px 4px}
   .deckToggle.on{background:rgba(62,207,142,.2);border-color:rgba(62,207,142,.75);color:#a9f0c6}
+  .deckCountControl{display:flex;align-items:center;gap:5px;min-height:36px}
+  .deckCountControl .stepBtn{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.08);color:var(--text);font-size:18px;font-weight:900}
+  .deckCountControl .stepBtn:disabled{opacity:.35}
+  .deckCountControl .countLab{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--dim)}
+  .deckCountControl.on .countLab{color:#a9f0c6}
+  .deckCountControl.wide{margin:0 0 12px}
+  .deckCountControl.wide .stepBtn{width:46px;height:46px;font-size:20px}
+  .deckCountControl.wide .countLab{font-size:14px}
   .ccard .traitRow{position:absolute;left:3px;right:3px;bottom:57px;z-index:3;display:flex;
     justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
   .ccard .traitChip{font-size:9.5px;font-weight:900;line-height:1;padding:3px 5px;border-radius:999px;
     background:rgba(20,12,34,.82);border:1px solid rgba(255,255,255,.55);color:#ffe9a8}
   .ccard .traitChip.guard{color:#bfe3ff}.ccard .traitChip.storm{color:#c9ffe2}
   .ccard .traitChip.excite{color:#ffd3e4}
-  .ccard.spellCard{border-color:rgba(191,227,255,.75)}
+  .ccard.spellCard{} /* 呪文はバッジで示し、枠色はレア度を優先する */
   .ccard .spellBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
     padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#bfe3ff,#5b8fe8);color:#10233f}
   .ccard .spellEffect{position:absolute;left:4px;right:4px;bottom:5px;z-index:3;text-align:center;
@@ -611,6 +644,7 @@
   .fieldRow .ccard .traitRow{bottom:66px}
   .fieldRow .ccard .traitChip{font-size:11px;padding:4px 7px}
   .fieldRow .ccard .evoBadge{font-size:11px;top:6px;right:6px}
+  .fieldRow .ccard .rarityBadge{font-size:11px;top:6px;padding:4px 8px}
   .fieldRow .ccard .growthBadge{font-size:10.5px;top:42px;right:6px}
   .fieldSlot{width:min(31.5vw,13.8dvh,196px);aspect-ratio:3/4;border-radius:14px;flex:none;
     border:1.5px dashed rgba(255,255,255,.13);background:rgba(255,255,255,.025)}
@@ -634,6 +668,7 @@
   #handRow .ccard .traitRow{bottom:62px}
   #handRow .ccard .traitChip{font-size:10.5px;padding:4px 7px}
   #handRow .ccard .spellBadge{font-size:11px;top:6px;right:6px}
+  #handRow .ccard .rarityBadge{font-size:11px;top:6px;padding:4px 8px}
   #handRow .ccard .spellEffect{font-size:12px;left:6px;right:6px;bottom:6px}
   #handRow .ccard .mulliganBadge{font-size:12px;top:44px}
   #handRow .ccard+.ccard{margin-left:var(--hand-overlap,0px)}
@@ -684,6 +719,7 @@
   .cardSheet .bigCardWrap .ccard .evoBadge,
   .cardSheet .bigCardWrap .ccard .spellBadge{font-size:12px;top:7px;right:7px}
   .cardSheet .bigCardWrap .ccard .growthBadge{font-size:11.5px;top:44px;right:7px}
+  .cardSheet .bigCardWrap .ccard .rarityBadge{font-size:12.5px;top:7px;padding:4px 10px}
   .statEditRow{display:flex;align-items:center;gap:10px;margin:0 0 11px}
   .statEditRow .lab{flex:none;width:74px;font-size:13.5px;font-weight:700}
   .statEditRow .stepBtn{flex:none;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);
@@ -826,7 +862,7 @@
 
 <section id="gameOverlay" class="overlay" hidden aria-label="カードバトル">
   <div class="ovHead">
-    <h2 id="gameTitle">カードバトル</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">カード画像は端末内のみ</span>
+    <h2 id="gameTitle">カードバトル</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">イラスト・音声は端末内のみ</span>
     <button class="closeBtn" id="gameClose" type="button" aria-label="ゲームを閉じてホームへ戻る">✕</button>
   </div>
   <div class="panel" id="gameHome"></div>
@@ -916,7 +952,7 @@
 <input class="hiddenFile" id="candidateInput" type="file" aria-hidden="true" tabindex="-1" multiple />
 <input class="hiddenFile" id="backupInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="textPackInput" type="file" aria-hidden="true" tabindex="-1" />
-<input class="hiddenFile" id="gameImageInput" type="file" aria-hidden="true" tabindex="-1" accept="image/*" />
+<input class="hiddenFile" id="gameImageInput" type="file" aria-hidden="true" tabindex="-1" accept="image/*,video/*" />
 <script>
 "use strict";
 /* ============================================================
@@ -1204,7 +1240,7 @@ function cleanSceneBarrageComments(v){
   return out;
 }
 /* カードバトルのカードプール (80枚)・デッキ選択 (20枚) と設定。
-   カード画像本体は IndexedDB (gameMeta/gameBlobs) にだけ保存し、ここには
+   カードイラスト本体は IndexedDB (gameMeta/gameBlobs) にだけ保存し、ここには
    名前・コスト・攻撃力・体力・種類・特性・呪文効果を持つ。
    フィールド3体・デッキ20枚の中間ルールで、カードを大きく表示する。
    初期デッキはプールからバランスよく選んだ20枚。
@@ -1222,6 +1258,22 @@ const CARD_TRAITS={
   storm:{ label:"疾走", desc:"召喚したターンから相手フォロワー・リーダーへ攻撃できる" },
   excite:{ label:"興奮", desc:"自分のターン開始時に攻撃力+1／体力+1（最大+3/+3まで成長）" }
 };
+const CARD_RARITIES={
+  N:{ label:"N", frame:"銅" }, R:{ label:"R", frame:"銀" },
+  SR:{ label:"SR", frame:"金" }, UR:{ label:"UR", frame:"虹" }
+};
+/* プリセットのレア度割り当て (カード番号)。高コスト・効果持ちほど高レア寄りで
+   N40・R24・SR12・UR4。既存カードにも初期割り当てし、編集済みの
+   名前・数値・イラスト・音声は上書きしない */
+const PRESET_RARITY_UR=new Set([39,40,52,80]);
+const PRESET_RARITY_SR=new Set([34,35,36,37,38,45,46,51,57,62,78,79]);
+const PRESET_RARITY_R=new Set([23,24,25,26,27,28,29,30,31,32,33,43,44,49,50,55,56,60,61,66,69,72,76,77]);
+function presetRarity(num){
+  if(PRESET_RARITY_UR.has(num)) return "UR";
+  if(PRESET_RARITY_SR.has(num)) return "SR";
+  if(PRESET_RARITY_R.has(num)) return "R";
+  return "N";
+}
 const SPELL_KINDS={
   damage:{ label:"ダメージ", desc:"相手フォロワー1体にダメージ" },
   heal:{ label:"回復", desc:"自分のリーダーを回復（上限"+GAME_LEADER_HP+"）" },
@@ -1296,6 +1348,7 @@ const OLD_PRESET_STATS={
 };
 function presetCards(){
   return CARD_PRESET.map((c,i)=>({ id:"card"+(i+1), name:c[0],
+    rarity:presetRarity(i+1),
     cost:c[1], atk:c[2], hp:c[3],
     type:c[5]?"spell":"follower",
     traits:Array.isArray(c[4])?c[4].slice():[],
@@ -1332,7 +1385,7 @@ function migrateDeckTo20(deck,cards){
   return chosen;
 }
 function defaultGame(){
-  return { sound:true, cpuMirror:false, wins:0, losses:0, rulesVersion:2,
+  return { sound:true, cpuMirror:false, cpuCardVoice:true, wins:0, losses:0, rulesVersion:2,
     cards:presetCards(), deck:defaultDeckIds() };
 }
 function cleanGame(v){
@@ -1342,6 +1395,7 @@ function cleanGame(v){
     return isFinite(x)?Math.min(max,Math.max(min,x)):def; };
   d.sound=v.sound!==false;
   d.cpuMirror=v.cpuMirror===true;
+  d.cpuCardVoice=v.cpuCardVoice!==false; // CPUのカード使用時音声 (初期オン)
   d.wins=clampInt(v.wins,0,999999,0);
   d.losses=clampInt(v.losses,0,999999,0);
   /* カードは常に80枚プール。旧版の40枚は先頭にそのまま残り、
@@ -1361,6 +1415,7 @@ function cleanGame(v){
            preset.traits.every(t=>c.traits.includes(t))))){
         return { id:preset.id,
           name:typeof c.name==="string"?c.name.slice(0,20):preset.name,
+          rarity:CARD_RARITIES[c.rarity]?c.rarity:preset.rarity,
           cost:preset.cost, atk:preset.atk, hp:preset.hp, type:preset.type,
           traits:preset.traits.slice(), spellKind:preset.spellKind,
           spellValue:preset.spellValue };
@@ -1369,6 +1424,7 @@ function cleanGame(v){
         ? [...new Set(c.traits.filter(t=>CARD_TRAITS[t]))] : preset.traits.slice();
       return { id:preset.id,
         name:typeof c.name==="string"?c.name.slice(0,20):preset.name,
+        rarity:CARD_RARITIES[c.rarity]?c.rarity:preset.rarity,
         cost:clampInt(c.cost,0,10,preset.cost),
         atk:clampInt(c.atk,0,15,preset.atk),
         hp:clampInt(c.hp,1,15,preset.hp),
@@ -1383,7 +1439,12 @@ function cleanGame(v){
      それ以外の編集中の枚数はそのまま保持する（対戦開始時にチェック） */
   if(Array.isArray(v.deck)){
     const valid=new Set(d.cards.map(c=>c.id));
-    d.deck=[...new Set(v.deck.filter(id=>valid.has(id)))].slice(0,80);
+    /* 同じカードは2枚まで。旧デッキ (各1枚×20) はそのまま移行される */
+    const counts={};
+    d.deck=v.deck.filter(id=>{
+      if(!valid.has(id)||(counts[id]||0)>=2) return false;
+      counts[id]=(counts[id]||0)+1; return true;
+    }).slice(0,160);
     if(!(Number(v.rulesVersion)>=2)) d.deck=migrateDeckTo20(d.deck,d.cards);
   }
   return d;
@@ -1623,7 +1684,7 @@ async function fillStorageInfo(el, withCounts){
   }catch(e){}
   if(withCounts) txt+=(txt?"":"端末内ストレージ")+"（動画 "+videos.size+"本・音声 "+audios.size+"本"+
     (candidates.size?"・候補音声 "+candidates.size+"本":"")+
-    (gameImages.size?"・カード画像 "+gameImages.size+"枚":"")+"）";
+    (gameImages.size?"・カードイラスト "+gameImages.size+"枚":"")+"）";
   el.textContent=(txt||"端末内ストレージ")+"／永続ストレージ: "+persistLabel();
 }
 const idbGetAll = (store)=>idb(store,"readonly",s=>s.getAll());
@@ -1724,7 +1785,7 @@ let guideVisible = false;
 let videos = new Map();          // id -> meta (本体はIDB)
 let audios = new Map();          // key -> meta (セリフ枠にセット済みの音声)
 let candidates = new Map();      // id -> meta (候補音声。audioMeta に candidate: 前置きキーで保存)
-let gameImages = new Map();      // カードid -> meta (カード画像。本体は gameBlobs)
+let gameImages = new Map();      // カードid -> meta (カードイラスト画像/動画。本体は gameBlobs)
 const urlCache = new Map();      // videoId -> objectURL
 const brokenVideos = new Set();  // 保存データが壊れていて再取り込みが必要な動画id
 const brokenAudios = new Set();  // 同・音声キー
@@ -2296,6 +2357,27 @@ let pendingVoiceRetry=null; // 自動再生制限で拒否されたセリフ (�
    capAt は終了イベントを取りこぼした場合の保険の期限で、これを
    過ぎたら再生終了とみなして数え直す (voicePlayingNow 参照) */
 let voiceLineBusy=false, voiceBusyOwner=null, voiceBusySeq=0;
+/* カード使用時音声も解錠済みの voiceAudioEl で鳴らす (端末読み上げには
+   化けさせない)。待機セリフ等が割り込むときは finishCardVoice で
+   終了を確定させ、CPUの進行待ち (waitCardVoice) も解く */
+let cardVoicePlayingKey=null, cardVoicePromise=null, cardVoiceResolve=null;
+let cardVoiceOwner=null, cardVoiceSeq=0;
+function finishCardVoice(pauseElement){
+  if(!cardVoicePlayingKey&&!cardVoicePromise) return;
+  const resolve=cardVoiceResolve, owner=cardVoiceOwner;
+  cardVoicePlayingKey=null; cardVoicePromise=null; cardVoiceResolve=null;
+  cardVoiceOwner=null; cardVoiceSeq++;
+  if(pauseElement){
+    voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
+    voiceAudioEl.onloadedmetadata=null;
+    try{ voiceAudioEl.pause(); }catch(e){}
+  }
+  if(owner!=null) endVoiceBusy(owner);
+  if(resolve) resolve();
+  /* カード編集画面の試聴ボタン表示 (試聴/停止) を戻す */
+  const ed=document.querySelector("#cardEditor");
+  if(ed&&!ed.hidden&&typeof renderCardEditor==="function") renderCardEditor();
+}
 let voiceBusyCapAt=0, lastVoiceEndedAt=0;
 function beginVoiceBusy(capMs){
   voiceLineBusy=true; voiceBusyOwner=++voiceBusySeq;
@@ -2394,6 +2476,7 @@ function unlockVoiceAudio(){ // ジェスチャの中で同期的に呼ぶ
 document.addEventListener("pointerdown",unlockVoiceAudio,true);
 document.addEventListener("click",unlockVoiceAudio,true);
 function stopVoiceAudio(){
+  finishCardVoice(false);
   voiceToken++; pendingVoiceRetry=null;
   voiceAudioEl.onerror=null; voiceAudioEl.onended=null;
   voiceAudioEl.onloadedmetadata=null;
@@ -2449,6 +2532,7 @@ function showLine(text,stage){
    "misc:levelUp:1" (中→高)。
    音声ファイルがあればそれを、なければ端末読み上げで代用する */
 async function speakKey(key,text,isGreetingTap){
+  finishCardVoice(false); // カード音声より新しいセリフを優先する
   const token=++voiceToken;
   pendingVoiceRetry=null;
   if(!S.voiceEnabled) return;
@@ -2551,6 +2635,7 @@ function sayTransitionLine(transId,stage){
 }
 function tts(text,onEnd){
   if(!text||!String(text).trim()){ if(onEnd) onEnd(); return; }
+  finishCardVoice(true);
   if(!("speechSynthesis" in window)){ if(onEnd) onEnd(); return; }
   const u=new SpeechSynthesisUtterance(text);
   u.lang="ja-JP"; u.pitch=S.voicePitch; u.rate=S.voiceRate;
@@ -3890,7 +3975,7 @@ function renderBasic(){
     <p class="note">キャラ名・場面名・パーツ名・セリフ・コメント・話しかける選択肢など、変更できる文言だけを空欄に戻します（キャラ名・場面名・パーツ名は既定の機能名に、コメントの見た目の配分は初期値に戻ります）。動画・音声とその割り当て、好感度、その他の設定はそのまま残ります。初期化する前に、必要なら上の「文言を書き出す」か下のバックアップで書き出しておいてください。</p>
     <div class="btnRow"><button class="btn danger" id="resetTextsBtn" type="button">文言を初期化</button></div>
     <h3>バックアップ</h3>
-    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードバトルのデッキ設定をJSONで書き出します。動画ファイルとカード画像自体は含まれないので、動画は動画タブの各動画から個別に保存し、カード画像はゲーム画面で取り込み直してください。</p>
+    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードバトルのデッキ設定をJSONで書き出します。動画ファイルとカードのイラスト（画像・ループ動画）・カード使用時音声自体は含まれないので、動画は動画タブの各動画から個別に保存し、カードのイラストと音声はゲーム画面で取り込み直してください。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportBtn" type="button">書き出す</button>
       <label class="btn fileLabel" for="backupInput" tabindex="0" role="button">読み込む</label>
@@ -4154,6 +4239,7 @@ function audioRowHTML(key,emptyLabel){
 /* 音声行のある設定パネル (基本／セリフ) を、表示中のタブに合わせて描き直す。
    基本タブの起動時・興奮度UP時セリフの音声行もここを通る */
 function rerenderSettingsAudio(){
+  if(!$("#cardEditor").hidden){ renderCardEditor(); return; }
   if($("#settings").hidden) return;
   if(settingsTab==="basic"){
     const p=$("#panel-basic"), st=p.scrollTop;
@@ -4169,6 +4255,7 @@ function bindAudioRows(root){
   }));
   root.querySelectorAll("[data-audio-play-key]").forEach(b=>b.addEventListener("click",()=>{
     const key=b.dataset.audioPlayKey;
+    if(key.startsWith("card:")){ playCardVoiceById(key.slice(5),{trial:true}); return; }
     const was=S.voiceEnabled; S.voiceEnabled=true;
     speakKey(key,textForAudioKey(key));
     S.voiceEnabled=was;
@@ -4176,6 +4263,7 @@ function bindAudioRows(root){
   root.querySelectorAll("[data-audio-del-key]").forEach(b=>b.addEventListener("click",async()=>{
     const key=b.dataset.audioDelKey;
     await idbDel("audioMeta",key); await idbDel("audioBlobs",key);
+    if(cardVoicePlayingKey===key) finishCardVoice(true);
     audios.delete(key); brokenAudios.delete(key); invalidateCdAudio(key);
     if(key.startsWith("idleBgm:")) invalidateIdleBgm(key);
     rerenderSettingsAudio(); toast("音声を外しました");
@@ -4198,6 +4286,7 @@ function textForAudioKey(key){
   if(p[0]==="transition") return ((S.transitionLines||{})[p[1]]||[])[Number(p[2])]||"";
   if(p[0]==="idleLine") return ((((S.idleLines||{})[p[1]]||[])[Number(p[2])])||[])[Number(p[3])]||"";
   if(p[0]==="idleBgm") return ""; // 背景音は音声のみ (読み上げなし)
+  if(p[0]==="card") return ""; // カード使用時音声も音声のみ (読み上げなし)
   if(p[0]==="misc") return p[1]==="greeting"
     ? (S.miscLines.greeting||"")
     : ((S.miscLines.levelUp||[])[Number(p[2])]||"");
@@ -4215,6 +4304,12 @@ function audioKeyLabel(key){
   if(p[0]==="countdown") return "カウントダウン「"+p[1]+"」";
   if(p[0]==="idleLine") return "待機セリフ・"+sceneLabel(p[1])+"・"+stageLab(p[2])+"・"+(Number(p[3])+1)+"番";
   if(p[0]==="idleBgm") return "背景音・"+sceneLabel(p[1])+"・"+stageLab(p[2]);
+  if(p[0]==="card"){
+    const m=/^card(\d+)$/.exec(p[1]||"");
+    const c=m&&S.game&&S.game.cards?S.game.cards[Number(m[1])-1]:null;
+    const nm=c&&c.name&&c.name.trim()?c.name.trim():(m?"カード"+m[1]:p[1]);
+    return "カード「"+nm+"」の使用時音声";
+  }
   if(p[0]==="misc") return p[1]==="greeting"?"起動時のセリフ"
     :"興奮度UP時のセリフ（"+(Number(p[2])===0?"低→中":"中→高")+"）";
   if(p[0]==="countdownAfter") return p.length>2
@@ -4554,6 +4649,7 @@ function renderTapPanel(){
   const idleAudioCount=[0,1,2].reduce((n,st)=>n+[0,1,2]
     .filter(i=>audios.has(`idleLine:${idleSceneSel}:${st}:${i}`)).length,0);
   const idleBgmCount=[0,1,2].filter(st=>audios.has(`idleBgm:${idleSceneSel}:${st}`)).length;
+  const bulkAudioCount=[...audios.keys()].filter(k=>!k.startsWith("card:")).length;
   p.innerHTML=`
     <h3>セリフ編集（反応6種×段階3×3パターン）</h3>
     <p class="note">タップ時とインク着弾時、それぞれパーツ（反応6種）と興奮段階に合わせてランダムに表示されます。音声ファイルを付けるとその音声を（文が空欄でも再生されます）、付けなければ端末の読み上げで読みます。</p>
@@ -4611,7 +4707,7 @@ function renderTapPanel(){
         <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${dest}:${i}" aria-label="${esc(sceneLabel(dest))}用・カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
         ${audioRowHTML(`countdownAfter:${dest}:${i}`)}`).join("")}`).join("")}
     <h3>候補音声（${candidates.size}本）</h3>
-    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。名前は一覧で直接変えられます。mp4 も候補に取り込めて、背景音枠へセットできます（音声だけ取り出して保存する場合があります）。</p>
+    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。カードの使用時音声も候補から選んでセットでき、下の一括削除では消えません（カード編集画面で外してください）。名前は一覧で直接変えられます。mp4 も候補に取り込めて、背景音枠へセットできます（音声だけ取り出して保存する場合があります）。</p>
     <div class="field">
       <input class="textIn" id="candidateSearch" type="search" value="${esc(candidateSearchQuery)}" placeholder="候補の名前で検索" aria-label="候補音声を名前で検索">
     </div>
@@ -4624,9 +4720,9 @@ function renderTapPanel(){
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
-      <button class="btn danger" id="audioBulkDelete" type="button" ${audios.size?"":"disabled"}>音声ファイルをすべて削除（${audios.size}本）</button>
+      <button class="btn danger" id="audioBulkDelete" type="button" ${bulkAudioCount?"":"disabled"}>音声ファイルをすべて削除（${bulkAudioCount}本）</button>
     </div>
-    <p class="note">取り込み済み音声: ${audios.size}本（端末内のみに保存）。一括削除してもセリフ文と候補音声（${candidates.size}本）は消えません。</p>`;
+    <p class="note">取り込み済み音声: ${audios.size}本（端末内のみに保存。カード使用時音声 ${audios.size-bulkAudioCount}本を含む）。一括削除してもセリフ文・候補音声（${candidates.size}本）・カード使用時音声は消えません。</p>`;
   p.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{ lineKindSel=b.dataset.kind; renderTapPanel(); }));
   p.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",()=>{ lineZoneSel=b.dataset.zone; renderTapPanel(); }));
   p.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{ lineStageSel=Number(b.dataset.stage); renderTapPanel(); }));
@@ -4680,7 +4776,7 @@ function renderTapPanel(){
   }));
   let bulkDelArmed=false, bulkDelTimer=null;
   $("#audioBulkDelete").addEventListener("click",async e=>{
-    if(!audios.size) return;
+    if(!bulkAudioCount) return;
     if(!bulkDelArmed){
       bulkDelArmed=true;
       e.target.textContent=`本当にすべて削除？ セリフ文は残ります（もう一度押す）`;
@@ -4689,22 +4785,23 @@ function renderTapPanel(){
       return;
     }
     clearTimeout(bulkDelTimer);
-    const n=audios.size;
+    const n=bulkAudioCount;
     try{
       /* 候補音声は同じストアに candidate: キーで入っているので、
-         セット済み音声のキーだけを消して候補は残す */
-      for(const key of [...audios.keys()]){
+         セット済み音声のキーだけを消して候補は残す。
+         カード使用時音声 (card:) も残す */
+      for(const key of [...audios.keys()].filter(k=>!k.startsWith("card:"))){
         await idbDel("audioMeta",key);
         await idbDel("audioBlobs",key);
+        audios.delete(key); brokenAudios.delete(key);
       }
     }catch(err){ toast("音声を削除できませんでした："+errText(err),8000); renderTapPanel(); return; }
-    audios.clear(); brokenAudios.clear();
     invalidateIdleBgm(); // 背景音も止める
     stopCountdownAudio();
     for(const url of cdAudioCache.values()) if(url) URL.revokeObjectURL(url);
     cdAudioCache.clear();
     renderTapPanel();
-    toast(`音声ファイル${n}本をすべて削除しました（セリフ文と候補音声は残っています）`,5000);
+    toast(`音声ファイル${n}本をすべて削除しました（セリフ文・候補音声・カード使用時音声は残っています）`,5000);
   });
   p.scrollTop=panelScroll; // 描き直しでスクロール位置が飛ばないようにする
 }
@@ -5522,11 +5619,13 @@ function resetTexts(){
 
 /* ---------- カードバトル ---------- */
 /* デッキ20枚・フィールド3体でCPUと対戦するターン制カードゲーム。カードの名前・
-   コスト・攻撃力・体力は S.game.cards (端末内保存)、画像本体は
-   IndexedDB (gameMeta/gameBlobs) にだけ保存する。対戦中は
+   コスト・攻撃力・体力は S.game.cards (端末内保存)、イラスト
+   (画像/ループ動画) 本体は IndexedDB (gameMeta/gameBlobs) に、
+   使用時音声は audioMeta/audioBlobs に "card:cardN" キーでだけ保存する。
+   対戦中は
    gameOverlay が開いているため、待機セリフ・背景音・コメントは
    既存の判定 (idleBaseEligible / homeVisible) で止まる */
-let pendingCardId=null;         // 画像取り込み先のカードid
+let pendingCardId=null;         // イラスト取り込み先のカードid
 let cardEditIdx=0;             // 編集中のカード番号
 const gameUrlCache=new Map();  // カードid -> objectURL
 const cardLabel=(c,i)=>(c&&c.name&&c.name.trim())?c.name.trim():"カード"+((i||0)+1);
@@ -5552,31 +5651,172 @@ function spellEffectShort(c){
   if(c.spellKind==="heal") return "回復 "+c.spellValue;
   return "ドロー "+c.spellValue;
 }
+/* カード使用時音声のキー。CPUの初期デッキ (cpu1 等) も対応する
+   カード枠 (card1 等) の音声を使う */
+function cardVoiceKey(cardId){
+  const m=/^cpu(\d+)$/.exec(String(cardId||""));
+  return "card:"+(m?"card"+m[1]:String(cardId||""));
+}
+function stopCardVoice(){ finishCardVoice(true); }
+/* フォロワーを出した／呪文を使ったときに鳴らす。音声未設定なら無音で、
+   端末読み上げには化けさせない。再生は解錠済みの voiceAudioEl 経由。
+   戻り値は「鳴らす予定か」(効果音を重ねない判定に使う) */
+function playCardVoiceById(cardId,opts){
+  opts=opts||{};
+  const key=cardVoiceKey(cardId);
+  if(opts.trial&&cardVoicePlayingKey===key){ stopCardVoice(); return true; }
+  if(opts.side==="cpu"&&!S.game.cpuCardVoice) return false;
+  if(!audios.has(key)) return false;
+  if(candidatePlayingId) stopCandidatePlay();
+  finishCardVoice(true); // 前のカード音声は止めて新しい方を優先する
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  const seq=++cardVoiceSeq;
+  cardVoicePlayingKey=key;
+  cardVoiceOwner=beginVoiceBusy(20000);
+  cardVoicePromise=new Promise(r=>{ cardVoiceResolve=r; });
+  const owner=cardVoiceOwner;
+  const done=()=>{ if(cardVoiceSeq===seq&&cardVoicePlayingKey===key) finishCardVoice(false); };
+  voiceAudioEl.onerror=()=>{
+    if(cardVoiceSeq!==seq) return;
+    markBroken("audio",key);
+    toastBrokenOnce("audio",key,"カード使用時音声を再生できませんでした。カード編集画面から取り込み直してください");
+    done();
+  };
+  voiceAudioEl.onended=done;
+  voiceAudioEl.onloadedmetadata=null;
+  (async()=>{
+    let r=null, connErr=false;
+    try{ r=await readStoredBlob("audioBlobs","key",key,(audios.get(key)||{}).name); }
+    catch(e){ if(isConnError(e)) connErr=true; r=null; }
+    if(cardVoiceSeq!==seq||cardVoicePlayingKey!==key) return;
+    if(!r){
+      if(!connErr){
+        markBroken("audio",key);
+        toastBrokenOnce("audio",key,"カード使用時音声の保存データが壊れています。カード編集画面から取り込み直してください");
+      }
+      done(); return;
+    }
+    noteFormat("audio",key,r.format);
+    const url=URL.createObjectURL(r.blob);
+    voiceAudioEl.onloadedmetadata=()=>{
+      if(voiceAudioEl.src!==url) return;
+      const d=voiceAudioEl.duration;
+      if(Number.isFinite(d)&&d>0) extendVoiceBusyCap(owner,d*1000+5000);
+    };
+    voiceAudioEl.muted=false;
+    voiceAudioEl.src=url;
+    if(voiceUrl) URL.revokeObjectURL(voiceUrl);
+    voiceUrl=url;
+    extendVoiceBusyCap(owner,90000);
+    try{
+      await voiceAudioEl.play();
+      voiceUnlocked=true;
+    }catch(err){
+      if(cardVoiceSeq!==seq) return; // 次の音声に割り込まれただけ
+      if(err&&err.name==="NotAllowedError")
+        toast("カード使用時音声を再生できませんでした。画面を一度タップしてから試してください",6000);
+      else{
+        markBroken("audio",key);
+        toastBrokenOnce("audio",key,"カード使用時音声を再生できませんでした。カード編集画面から取り込み直してください");
+      }
+      done();
+    }
+  })();
+  if(opts.trial&&!$("#cardEditor").hidden) renderCardEditor(); // 試聴→停止表示へ
+  return true;
+}
+function playCardVoice(side,inst){
+  return playCardVoiceById(inst&&(inst.artId||inst.cardId),{side:side});
+}
+/* CPUの次の行動でカード音声が途切れないよう、鳴り終わるまで待つ
+   (対戦を閉じたら token が変わるので待たない。長すぎる音声は20秒で打ち切る) */
+async function waitCardVoice(token){
+  const pr=cardVoicePromise;
+  if(!pr) return;
+  const deadline=Date.now()+20000;
+  while(cardVoicePromise===pr&&B&&B.token===token&&Date.now()<deadline){
+    await Promise.race([pr,sleep(250)]);
+  }
+}
+/* ループ動画イラストの要素は描き直し (renderBattle 等) のたびに
+   作り直すと最初から再生し直してしまうため、キーごとに要素自体を
+   保持して差し替える。手札→フィールドへ移っても同じ要素を使う */
+const gameArtVideoEls=new Map(); // artKey -> {cardId, el}
+function clearPreservedCardVideos(cardId){
+  for(const [key,rec] of [...gameArtVideoEls.entries()]){
+    if(cardId&&rec.cardId!==cardId) continue;
+    try{ rec.el.pause(); rec.el.removeAttribute("src"); rec.el.load(); }catch(e){}
+    gameArtVideoEls.delete(key);
+  }
+}
+function clearPreservedCardVideosByPrefix(prefix){
+  for(const [key,rec] of [...gameArtVideoEls.entries()]){
+    if(!key.startsWith(prefix)) continue;
+    try{ rec.el.pause(); rec.el.removeAttribute("src"); rec.el.load(); }catch(e){}
+    gameArtVideoEls.delete(key);
+  }
+}
+function pauseCardVideos(root){
+  if(!root) return;
+  root.querySelectorAll("video[data-card-video]").forEach(v=>{
+    try{ v.pause(); }catch(e){}
+  });
+}
+function resumeCardVideos(root){
+  if(!root) return;
+  root.querySelectorAll("video[data-card-video]").forEach(v=>{
+    if(v.dataset.artPosterOnly) return;
+    v.muted=true;
+    const pr=v.play();
+    if(pr&&pr.catch) pr.catch(()=>{});
+  });
+}
 /* カード1枚のHTML。c はカード定義または対戦中インスタンス形。
-   画像があれば画像を、無ければグラデーション＋名前を表示する */
+   イラストは画像かループ動画のどちらか一方。動画は opts.artMode="play"
+   (フィールド・手札・拡大・編集) で音なしループ再生し、それ以外
+   (デッキ一覧・プール一覧) ではポスター静止表示にして負荷を避ける。
+   無ければグラデーション＋名前を表示する */
 function cardHTML(c,opts){
   opts=opts||{};
-  const hasImg=c.cardId&&gameImages.has(c.cardId);
+  const artId=c.artId||c.cardId;
+  const artMeta=artId?gameImages.get(artId):null;
+  const isVideoArt=!!(artMeta&&artMeta.kind==="video");
+  const artMode=opts.artMode==="play"?"play":"poster";
+  const artKey=opts.artKey||(opts.uid!=null?"battle:"+opts.uid:artId+":"+artMode);
+  let artInner;
+  if(artMeta&&isVideoArt&&artMode==="play"){
+    artInner=`<video data-card-video="${esc(artId)}" data-art-key="${esc(artKey)}" muted loop playsinline autoplay preload="auto"${artMeta.poster?` poster="${esc(artMeta.poster)}"`:""} aria-hidden="true"></video>`;
+  }else if(artMeta&&isVideoArt&&artMeta.poster){
+    artInner=`<img src="${esc(artMeta.poster)}" alt="">`;
+  }else if(artMeta&&isVideoArt){
+    artInner=`<video data-card-video="${esc(artId)}" data-art-key="${esc(artKey)}" data-art-poster-only="1" muted playsinline preload="metadata" aria-hidden="true"></video>`;
+  }else if(artMeta){
+    artInner=`<img data-card-img="${esc(artId)}" alt="">`;
+  }else{
+    artInner=`<span class="artName">${esc(c.name)}</span>`;
+  }
   const isSpell=c.type==="spell";
   const hurt=!isSpell&&c.maxHp!=null&&c.hp<c.maxHp;
-  const cls=["ccard"].concat(isSpell?["spellCard"]:[]).concat(opts.classes||[]).join(" ");
+  const rarity=CARD_RARITIES[c.rarity]?c.rarity:"N";
+  const cls=["ccard","rarity-"+rarity].concat(isSpell?["spellCard"]:[]).concat(opts.classes||[]).join(" ");
   const attrs=(opts.act?` data-act="${opts.act}"`:"")+
     (opts.uid!=null?` data-uid="${opts.uid}"`:"")+
     (opts.idx!=null?` data-idx="${opts.idx}"`:"")+
     (opts.side?` data-side="${opts.side}"`:"")+
     (opts.style?` style="${opts.style}"`:"");
   const traits=isSpell?[]:(c.traits||[]).filter(t=>CARD_TRAITS[t]);
-  const aria=isSpell
+  const aria=(isSpell
     ? `${c.name} 呪文 コスト${c.cost} ${cardEffectText(c)}`
     : `${c.name} コスト${c.cost} 攻撃力${c.atk} 体力${c.hp}`+
       (traits.length?" "+traits.map(t=>CARD_TRAITS[t].label).join("・"):"")+
       (c.growth?" 興奮で+"+c.growth+"成長中":"")+(c.evolved?" 進化済み":"")+
-      (opts.mulliganState?" "+opts.mulliganState:"");
+      (opts.mulliganState?" "+opts.mulliganState:""))+
+    (isVideoArt?" ループ動画イラスト":"")+" レア度"+rarity;
   return `<button class="${cls}" type="button"${attrs} aria-label="${esc(aria)}">
-    <span class="art" style="background:${cardGradient(c.cost)}">${
-      hasImg?`<img data-card-img="${esc(c.cardId)}" alt="">`
-            :`<span class="artName">${esc(c.name)}</span>`}</span>
+    <span class="art" style="background:${cardGradient(c.cost)}">${artInner}</span>
     <span class="cost">${c.cost}</span>
+    <span class="rarityBadge ${rarity}" aria-hidden="true">${rarity}</span>
+    ${isVideoArt&&artMode!=="play"?`<span class="artKindBadge">動画</span>`:""}
     ${isSpell?`<span class="spellBadge">呪文</span>`
              :(c.evolved?`<span class="evoBadge">進化</span>`:"")}
     ${c.growth?`<span class="growthBadge">興奮 +${c.growth}</span>`:""}
@@ -5598,12 +5838,70 @@ function fillCardImages(root){
       if(url&&img.isConnected) img.src=url;
     });
   });
+  root.querySelectorAll("video[data-card-video]").forEach(ph=>{
+    const cardId=ph.dataset.cardVideo;
+    const artKey=ph.dataset.artKey||cardId;
+    const posterOnly=!!ph.dataset.artPosterOnly;
+    let el=ph;
+    if(!posterOnly){
+      const kept=gameArtVideoEls.get(artKey);
+      if(kept&&kept.cardId===cardId&&kept.el!==ph){
+        ph.replaceWith(kept.el);
+        el=kept.el;
+      }else{
+        gameArtVideoEls.set(artKey,{cardId:cardId,el:ph});
+      }
+      /* 保持しすぎないよう、画面に無い古い要素から捨てる */
+      if(gameArtVideoEls.size>40){
+        for(const [k,rec] of gameArtVideoEls){
+          if(gameArtVideoEls.size<=40) break;
+          if(k!==artKey&&!rec.el.isConnected) gameArtVideoEls.delete(k);
+        }
+      }
+    }
+    el.dataset.cardVideo=cardId;
+    el.dataset.artKey=artKey;
+    el.muted=true;
+    el.playsInline=true;
+    el.setAttribute("muted","");
+    el.setAttribute("playsinline","");
+    if(posterOnly){
+      el.loop=false;
+      el.removeAttribute("autoplay");
+      el.dataset.artPosterOnly="1";
+    }else{
+      el.loop=true;
+      el.autoplay=true;
+      delete el.dataset.artPosterOnly;
+    }
+    const start=()=>{
+      if(posterOnly){
+        try{ if(el.currentTime<0.01) el.currentTime=0.01; }catch(e){}
+        try{ el.pause(); }catch(e){}
+      }else{
+        const pr=el.play();
+        if(pr&&pr.catch) pr.catch(()=>{});
+      }
+    };
+    if(el.src){
+      if(el.readyState>=1) start();
+      else el.addEventListener("loadedmetadata",start,{once:true});
+    }else{
+      gameImageURL(cardId).then(url=>{
+        if(!url||el.src) return;
+        el.src=url;
+        if(el.readyState>=1) start();
+        else el.addEventListener("loadedmetadata",start,{once:true});
+      });
+    }
+  });
 }
 async function loadGameImages(){
   try{
     const metas=await idbGetAll("gameMeta");
     gameImages.clear();
-    /* カード画像だけを拾う (旧ゲームの画像が残っていても数えない) */
+    /* カードイラストだけを拾う (旧ゲームの画像が残っていても数えない)。
+       kind が無い旧データは画像として扱う */
     (metas||[]).forEach(m=>{ if(/^card\d+$/.test(m.key)) gameImages.set(m.key,m); });
   }catch(e){ /* 開くときに再試行する */ }
 }
@@ -5655,10 +5953,6 @@ async function prepareGameImage(file){
   }finally{ URL.revokeObjectURL(url); }
 }
 async function importGameImage(cardId,file){
-  if(!isImageFile(file)||!file.size){
-    toast("画像ファイルではないようです（jpg / png / webp 等を選んでください）",7000);
-    return;
-  }
   try{
     toast("画像を取り込んでいます："+file.name,8000);
     requestPersist();
@@ -5666,31 +5960,150 @@ async function importGameImage(cardId,file){
     await storeBlobRecord("gameBlobs","key",cardId,prep.file,()=>{
       toast("接続が切れたため自動で再試行しています…："+file.name,8000);
     });
-    const meta={ key:cardId, name:prep.file.name, size:prep.file.size,
+    const meta={ key:cardId, kind:"image", name:prep.file.name, size:prep.file.size,
       type:fixType(prep.file.type,prep.file.name), w:prep.w, h:prep.h,
       format:"arraybuffer", updatedAt:Date.now() };
     await idbPut("gameMeta",meta);
+    clearPreservedCardVideos(cardId); // 動画から差し替えた場合は再生要素も捨てる
     gameImages.set(cardId,meta);
     revokeGameURL(cardId);
     renderGameHome();
     if(!$("#cardEditor").hidden) renderCardEditor();
-    toast("カード画像をセットしました（端末内のみに保存）",5000);
+    toast("カードイラスト（画像）をセットしました（端末内のみに保存）",5000);
   }catch(err){ toast("画像を取り込めませんでした："+errText(err),9000); }
+}
+/* カード用ループ動画の正規化。既存の反応動画には変換処理が無いため、
+   ここで canvas + MediaRecorder による実時間変換を試みる:
+   720×1280以下・24fps・音声なし (canvas の映像だけ)・約2.5Mbps以下。
+   対応していない環境・失敗した場合は元の動画のまま保存する */
+async function transcodeCardVideo(file,meta){
+  try{
+    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream) return null;
+    const scale=Math.min(1,720/meta.w,1280/meta.h);
+    let cw=Math.max(2,Math.round(meta.w*scale/2)*2);
+    let ch=Math.max(2,Math.round(meta.h*scale/2)*2);
+    if(cw>720) cw-=2;
+    if(ch>1280) ch-=2;
+    const url=URL.createObjectURL(file.slice?file.slice(0,file.size,fixType(file.type,file.name)):file);
+    const v=document.createElement("video");
+    v.muted=true; v.playsInline=true; v.preload="auto"; v.src=url;
+    try{
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error("timeout")),6000);
+        v.addEventListener("loadedmetadata",()=>{ clearTimeout(timer); resolve(); },{once:true});
+        v.addEventListener("error",()=>{ clearTimeout(timer); reject(new Error("load")); },{once:true});
+      });
+      const duration=isFinite(v.duration)&&v.duration>0?v.duration:(meta.duration||0);
+      if(!duration) return null;
+      const cv=document.createElement("canvas");
+      cv.width=cw; cv.height=ch;
+      const ctx=cv.getContext("2d");
+      const draw=()=>{ try{ ctx.drawImage(v,0,0,cw,ch); }catch(e){} };
+      draw();
+      const stream=cv.captureStream(24);
+      const mime=["video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]
+        .find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } });
+      const rec=new MediaRecorder(stream,Object.assign(
+        {videoBitsPerSecond:2500000},mime?{mimeType:mime}:{}));
+      const chunks=[];
+      rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+      const stopped=new Promise(r=>{ rec.onstop=r; });
+      rec.start(250);
+      await v.play();
+      const timer=setInterval(draw,1000/24);
+      try{
+        await Promise.race([
+          new Promise(r=>v.addEventListener("ended",r,{once:true})),
+          sleep(duration*1000+4000)
+        ]);
+      }finally{ clearInterval(timer); }
+      draw();
+      try{ rec.stop(); }catch(e){}
+      await Promise.race([stopped,sleep(5000)]);
+      stream.getTracks().forEach(t=>t.stop());
+      const type=(rec.mimeType||mime||"video/webm").split(";")[0];
+      const blob=new Blob(chunks,{type:type});
+      if(blob.size<1024) return null;
+      const ext=type==="video/mp4"?".mp4":".webm";
+      const base=(file.name||"card").replace(/\.[^.]*$/,"")||"card";
+      return { file:new File([blob],base+"-card"+ext,{type:type}),
+        w:cw, h:ch, duration:duration };
+    }finally{
+      try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){}
+      URL.revokeObjectURL(url);
+    }
+  }catch(e){ return null; }
+}
+async function importGameVideo(cardId,file){
+  try{
+    toast("動画を取り込んでいます："+file.name,8000);
+    requestPersist();
+    const probed=await probeVideo(file);
+    if(!probed.w||!probed.h){
+      toast("この動画はこの端末で再生できない形式のようです（mp4 / mov が確実です）。イラストは変更していません",9000);
+      return;
+    }
+    const estBitrate=probed.duration?file.size*8/probed.duration:0;
+    const needsNormalize=probed.w>720||probed.h>1280||estBitrate>2800000;
+    let saveFile=file, w=probed.w, h=probed.h, duration=probed.duration;
+    let poster=probed.thumb||null, normalized=false, note="";
+    if(needsNormalize&&probed.duration&&probed.duration<=30){
+      toast("カード用に変換しています（720×1280以下・24fps・音声なし・約2.5Mbps）。動画の長さだけ時間がかかります："+file.name,15000);
+      const conv=await transcodeCardVideo(file,probed);
+      if(conv){
+        saveFile=conv.file; w=conv.w; h=conv.h; duration=conv.duration;
+        normalized=true;
+        const p2=await probeVideo(saveFile);
+        if(p2.thumb) poster=p2.thumb;
+        if(p2.w){ w=p2.w; h=p2.h; }
+        if(p2.duration) duration=p2.duration;
+      }else{
+        note="（この端末では変換できなかったため元の動画のまま保存しました。重い場合は短く小さい動画がおすすめです）";
+      }
+    }else if(needsNormalize){
+      note="（長尺のため変換せず元の動画のまま保存しました。重い場合は短く小さい動画がおすすめです）";
+    }
+    await storeBlobRecord("gameBlobs","key",cardId,saveFile,()=>{
+      toast("接続が切れたため自動で再試行しています…："+file.name,8000);
+    });
+    const meta={ key:cardId, kind:"video", name:saveFile.name, size:saveFile.size,
+      type:fixType(saveFile.type,saveFile.name), w:w, h:h, duration:duration,
+      poster:poster, normalized:normalized,
+      format:"arraybuffer", updatedAt:Date.now() };
+    await idbPut("gameMeta",meta);
+    clearPreservedCardVideos(cardId);
+    gameImages.set(cardId,meta);
+    revokeGameURL(cardId);
+    renderGameHome();
+    if(!$("#cardEditor").hidden) renderCardEditor();
+    toast("カードイラスト（ループ動画）をセットしました。音なしでループ再生されます（端末内のみに保存）"+note,
+      note?10000:6000);
+  }catch(err){ toast("動画を取り込めませんでした："+errText(err),9000); }
+}
+async function importGameArt(cardId,file){
+  if(!file||!file.size){
+    toast("ファイルが空のようです。画像か動画を選んでください",7000);
+    return;
+  }
+  if(isVideoFile(file)){ await importGameVideo(cardId,file); return; }
+  if(isImageFile(file)){ await importGameImage(cardId,file); return; }
+  toast("画像か動画のファイルではないようです（jpg / png / webp / mp4 / mov 等を選んでください）",8000);
 }
 async function deleteGameImage(cardId){
   try{
     await idbDel("gameMeta",cardId);
     await idbDel("gameBlobs",cardId);
   }catch(e){}
+  clearPreservedCardVideos(cardId);
   gameImages.delete(cardId);
   revokeGameURL(cardId);
   renderGameHome();
   if(!$("#cardEditor").hidden) renderCardEditor();
-  toast("カード画像を消しました");
+  toast("カードイラストを消しました");
 }
 let gameAudioCtx=null;
 function gameBlip(freq,dur){
-  if(!S.game.sound) return;
+  if(!S.game.sound||cardVoicePlayingKey) return; // カード音声を優先する
   try{
     gameAudioCtx=gameAudioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(gameAudioCtx.state==="suspended") gameAudioCtx.resume();
@@ -5705,9 +6118,22 @@ function gameBlip(freq,dur){
 }
 
 /* ---------- ゲームホーム・デッキ編集 ---------- */
-function gameSwitchRow(key,label,hint){
+function gameSwitchRow(key,field,label,hint){
   return `<div class="switchRow"><span class="lab">${label}<span class="hint">${hint}</span></span>
-    <button class="switch" type="button" data-act="${key}" aria-pressed="${!!S.game[key==="toggle-mirror"?"cpuMirror":"sound"]}" aria-label="${label}"></button></div>`;
+    <button class="switch" type="button" data-act="${key}" aria-pressed="${!!S.game[field]}" aria-label="${label}"></button></div>`;
+}
+/* デッキ内の採用枚数 (同じカードは2枚まで。S.game.deck は枚数込みの配列) */
+function deckCountOf(id){ return S.game.deck.filter(x=>x===id).length; }
+function deckCountControlHTML(idx,wide){
+  const c=S.game.cards[idx], n=c?deckCountOf(c.id):0;
+  const name=c?cardLabel(c,idx):"カード";
+  return `<div class="deckCountControl${n?" on":""}${wide?" wide":""}">
+    <button class="stepBtn" type="button" data-act="deck-minus" data-idx="${idx}"
+      ${n<=0?"disabled":""} aria-label="${esc(name)}の採用枚数を減らす">−</button>
+    <span class="countLab">${n} / 2枚</span>
+    <button class="stepBtn" type="button" data-act="deck-plus" data-idx="${idx}"
+      ${n>=2?"disabled":""} aria-label="${esc(name)}の採用枚数を増やす">＋</button>
+  </div>`;
 }
 let gamePoolFilter="all";
 function deckCards(){
@@ -5735,11 +6161,10 @@ function renderGameHome(){
   const grid=visible.map(({c,i})=>{
     const inDeck=deckSet.has(c.id);
     return `<div class="poolCard${inDeck?" inDeck":""}">${cardHTML(
-      { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp,
+      { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
         type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue },
-      { act:"edit-card", idx:i })}
-      <button class="deckToggle${inDeck?" on":""}" type="button" data-act="toggle-deck"
-        data-idx="${i}" aria-pressed="${inDeck}">${inDeck?"採用中 ✓":"採用する"}</button></div>`;
+      { act:"edit-card", idx:i, artMode:"poster" })}
+      ${deckCountControlHTML(i,false)}</div>`;
   }).join("");
   const deckOk=S.game.deck.length===GAME_DECK_SIZE;
   home.innerHTML=`
@@ -5747,15 +6172,17 @@ function renderGameHome(){
       ${deckOk?"":"disabled"}>対戦開始（CPU戦）</button>
     ${deckOk?"":`<p class="gameRecord" style="color:#ffb3b3">デッキが${GAME_DECK_SIZE}枚ちょうどでないと対戦を開始できません（現在${S.game.deck.length}枚）</p>`}
     <p class="gameRecord">通算 ${S.game.wins}勝 ${S.game.losses}敗</p>
-    ${gameSwitchRow("toggle-mirror","CPUも同じデッキを使う",
-      S.game.cpuMirror?"CPUも編集したデッキ"+GAME_DECK_SIZE+"枚（画像・名前・数値・効果）で戦います"
+    ${gameSwitchRow("toggle-mirror","cpuMirror","CPUも同じデッキを使う",
+      S.game.cpuMirror?"CPUも編集したデッキ"+GAME_DECK_SIZE+"枚（枚数・イラスト・名前・数値・効果込み）で戦います"
                       :"オフの間、CPUは初期デッキの"+GAME_DECK_SIZE+"枚で戦います")}
-    ${gameSwitchRow("toggle-sound","効果音","カードを出す・攻撃・進化・呪文の音")}
+    ${gameSwitchRow("toggle-cpu-card-voice","cpuCardVoice","CPUのカード使用時音声",
+      "CPUがフォロワーを出したり呪文を使ったりしたときも、そのカードの音声を鳴らします")}
+    ${gameSwitchRow("toggle-sound","sound","効果音","カードを出す・攻撃・進化・呪文の音（カード使用時音声とは別です）")}
     <div class="gameRules">
       <h3>ルール</h3>
       <ul>
         <li>リーダーの体力は<b>15</b>。相手を0にすれば勝ち。山札から引けなくなったら負け。</li>
-        <li>カードプール<b>80枚</b>から<b>20枚</b>を選んでデッキを作ります。先攻3枚・後攻4枚で開始し、<b>マリガン</b>は残す／引き直すを1枚ずつ選んで1回だけ引き直せます。進化ポイント（EP）は<b>先攻2・後攻3</b>。</li>
+        <li>カードプール<b>80枚</b>から<b>20枚</b>を選んでデッキを作ります（<b>同じカードは2枚まで</b>）。先攻3枚・後攻4枚で開始し、<b>マリガン</b>は残す／引き直すを1枚ずつ選んで1回だけ引き直せます。進化ポイント（EP）は<b>先攻2・後攻3</b>。</li>
         <li>PPは毎ターン最大値+1（上限10）、ターン開始に全回復して1枚ドロー。手札上限9枚、フィールド上限<b>3体</b>。場が狭い分、フォロワーは大きく表示されます。</li>
         <li>出したターンは原則攻撃できません（召喚酔い）。フォロワー同士の攻撃は互いに攻撃力分のダメージ。</li>
         <li><b>突撃</b>：召喚したターンから相手フォロワーへ攻撃可能（リーダーへは不可）。</li>
@@ -5766,13 +6193,15 @@ function renderGameHome(){
         <li><b>進化</b>：EPを1消費して攻撃力・体力+2。<b>両者とも4ターン目</b>から、1ターンに1体まで。進化したターンは召喚酔い中でも相手フォロワーに攻撃できます（リーダーへは不可。疾走持ちはリーダーへも可）。</li>
         <li>場3枚・体力15・デッキ20枚に合わせ、初期カードは守護の体力と疾走の打点を控えめに、ドロー呪文のコストを重めに、回復量を控えめに調整しています。自分で編集したカードの数値はそのまま残ります。</li>
         <li>手札のカードをタップすると拡大表示され、そこから出したり呪文を使ったりできます。攻撃は自分のフォロワーをタップして攻撃先を選んでください。</li>
+        <li>レア度は<b>N（銅）・R（銀）・SR（金）・UR（虹）</b>の4段階で、枠の色と上部のバッジで分かります。カード編集で変更でき、特殊効果やデッキ枚数の制限はありません（同じカード2枚までのままです）。</li>
+        <li>カード編集で<b>イラスト（画像／ループ動画）</b>と<b>使用時音声</b>を付けられます。動画はフィールド・手札・拡大表示で音なしループ再生され、一覧ではポスター表示になります。音声はフォロワーを出したとき・呪文を使ったときに鳴り、未設定なら無音です。どちらも端末内のみに保存されます。</li>
       </ul>
     </div>
     <h3>デッキ編集（プール80枚 → ${GAME_DECK_SIZE}枚）</h3>
     <div class="deckStatus"><span>デッキ</span><b>${S.game.deck.length} / ${GAME_DECK_SIZE}枚</b>
       ${deckOk?`<span>対戦できます</span>`:`<span class="warn">あと${GAME_DECK_SIZE-S.game.deck.length>0?(GAME_DECK_SIZE-S.game.deck.length)+"枚採用してください":(S.game.deck.length-GAME_DECK_SIZE)+"枚外してください"}</span>`}
     </div>
-    <p class="note">カードをタップすると画像・名前・コスト・種類・特性・呪文効果を編集できます。「採用する／採用中」でデッキに入れる${GAME_DECK_SIZE}枚を選びます。画像は端末内のみに保存されます。</p>
+    <p class="note">カードをタップするとレア度・イラスト（画像／ループ動画）・使用時音声・名前・コスト・種類・特性・呪文効果を編集できます。各カードの下の＋−で採用枚数（0〜2枚）を選び、合計${GAME_DECK_SIZE}枚ちょうどで対戦できます。イラストと音声は端末内のみに保存されます。</p>
     <div class="curveRow">${curveHTML||`<div class="curveChip">デッキが空です</div>`}</div>
     <div class="poolFilters">${filters.map(([key,label])=>
       `<button type="button" data-act="pool-filter" data-filter="${key}"
@@ -5780,21 +6209,27 @@ function renderGameHome(){
     <div class="deckGrid">${grid||`<p class="note">この条件のカードはありません。</p>`}</div>
     <div class="btnRow">
       <button class="btn" type="button" data-act="reset-selection">おすすめ${GAME_DECK_SIZE}枚に戻す</button>
-      <button class="btn danger" type="button" data-act="reset-deck" id="resetDeckBtn">カードを初期値に戻す（画像は残ります）</button>
+      <button class="btn danger" type="button" data-act="reset-deck" id="resetDeckBtn">カードを初期値に戻す（イラスト・音声は残ります）</button>
     </div>`;
   fillCardImages(home);
 }
 function renderCardEditor(){
   const i=cardEditIdx, c=S.game.cards[i];
-  pendingCardId=c.id; // キーボード操作で画像選択を開いても取り込み先が分かるように
-  const hasImg=gameImages.has(c.id);
+  pendingCardId=c.id; // キーボード操作でファイル選択を開いても取り込み先が分かるように
+  const artMeta=gameImages.get(c.id);
+  const isVideoArt=!!(artMeta&&artMeta.kind==="video");
+  const voiceKey=cardVoiceKey(c.id);
+  const voiceMeta=audios.get(voiceKey);
+  const voiceBroken=brokenAudios.has(voiceKey);
+  const voicePlaying=cardVoicePlayingKey===voiceKey;
   const isSpell=c.type==="spell";
-  const inDeck=S.game.deck.includes(c.id);
+  const deckN=deckCountOf(c.id);
   $("#cardEditorBody").innerHTML=`
-    <h3>カード編集 ${i+1} / 80${inDeck?"（デッキ採用中）":""}</h3>
+    <h3>カード編集 ${i+1} / 80${deckN?"（デッキ採用中 "+deckN+" / 2枚）":""}</h3>
     <div class="bigCardWrap">${cardHTML(
-      { cardId:c.id, name:cardLabel(c,i), cost:c.cost, atk:c.atk, hp:c.hp,
-        type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue })}</div>
+      { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
+        type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue },
+      { artMode:"play", artKey:"editor:"+c.id })}</div>
     <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
     <div class="field"><label for="cardNameIn">名前</label>
       <input class="textIn" id="cardNameIn" maxlength="20" value="${esc(c.name)}"
@@ -5804,6 +6239,11 @@ function renderCardEditor(){
         class="${!isSpell?"on":""}" aria-pressed="${!isSpell}">フォロワー</button>
       <button type="button" data-act="set-type" data-type="spell"
         class="${isSpell?"on":""}" aria-pressed="${isSpell}">呪文</button>
+    </div>
+    <div class="segRow" role="group" aria-label="レア度">
+      ${Object.keys(CARD_RARITIES).map(r=>`
+      <button type="button" data-act="set-rarity" data-rarity="${r}"
+        class="${c.rarity===r?"on":""}" aria-pressed="${c.rarity===r}">${r}（${CARD_RARITIES[r].frame}）</button>`).join("")}
     </div>
     ${[["cost","コスト"]].concat(isSpell?[["spellValue","効果の数値"]]:[["atk","攻撃力"],["hp","体力"]])
       .map(([f,lab])=>`
@@ -5828,16 +6268,30 @@ function renderCardEditor(){
         aria-pressed="${(c.traits||[]).includes(t)}">${CARD_TRAITS[t].label}
         <small>${esc(CARD_TRAITS[t].desc)}</small></button>`).join("")}
     </div>`}
+    <h3 style="font-size:14px;margin:2px 0 8px">デッキ採用枚数（同じカードは2枚まで）</h3>
+    ${deckCountControlHTML(i,true)}
+    <h3 style="font-size:14px;margin:2px 0 8px">イラスト（画像／ループ動画）</h3>
+    <p class="note">現在：${artMeta
+      ? (isVideoArt?"ループ動画":"画像")+"「"+esc(artMeta.name)+"」（"+fmtSize(artMeta.size)+
+        (artMeta.w?"・"+artMeta.w+"×"+artMeta.h:"")+
+        (isVideoArt&&artMeta.duration?"・約"+Math.round(artMeta.duration*10)/10+"秒":"")+"）"
+      : "未設定（グラデーション＋名前で表示）"}。画像と動画はどちらか一方を使い、取り込むと差し替わります。</p>
     <div class="btnRow">
-      <button class="btn ${inDeck?"":"primary"}" type="button" data-act="toggle-deck-editor">
-        ${inDeck?"デッキから外す":"デッキに採用する"}</button>
+      <label class="btn ${artMeta?"":"primary"} fileLabel" for="gameImageInput" tabindex="0" role="button"
+        data-import-card="${esc(c.id)}">${artMeta?"イラストを差し替え（画像／動画）":"イラストを取り込む（画像／動画）"}</label>
+      ${artMeta?`<button class="btn danger" type="button" data-act="delete-image">イラストを消す</button>`:""}
     </div>
-    <div class="btnRow">
-      <label class="btn ${hasImg?"":"primary"} fileLabel" for="gameImageInput" tabindex="0" role="button"
-        data-import-card="${esc(c.id)}">${hasImg?"画像を変更":"画像を取り込む"}</label>
-      ${hasImg?`<button class="btn danger" type="button" data-act="delete-image">画像を消す</button>`:""}
+    <p class="note">動画（mp4 / mov 等）は音なし・ループで、フィールド・手札・拡大表示では再生され、デッキ一覧・プール一覧ではポスター（静止画）表示になります。大きい動画は取り込み時に720×1280以下・24fps・音声なし・約2.5Mbps以下への変換を試みます（できない端末では元のまま保存します）。中央クロップで表示されます。イラストはこの端末の中だけに保存されます。</p>
+    <h3 style="font-size:14px;margin:2px 0 8px">使用時音声</h3>
+    <p class="note">フォロワーをフィールドに出したとき、呪文を使ったときに再生されます。未設定なら無音です（端末読み上げにはなりません）。CPUが使ったときの音声は、ゲームホームの「CPUのカード使用時音声」で切り替えられます。音声はこの端末の中だけに保存されます。</p>
+    <div class="audioRow" data-audio-key="${esc(voiceKey)}" style="margin-left:0">
+      <button class="smallBtn${voiceBroken?" danger":""}" type="button" data-act="attach-card-voice">${voiceBroken?"音声を取り込み直す":voiceMeta?"音声を差し替え":"音声を付ける"}</button>
+      <button class="smallBtn" type="button" data-act="candidate-card-voice">候補から選ぶ</button>
+      ${voiceMeta?`<span class="aname${voiceBroken?" broken":""}">${esc(voiceMeta.name)}${voiceBroken?"（再取り込みが必要）":""}</span>
+        <button class="smallBtn" type="button" data-act="play-card-voice">${voicePlaying?"停止":"試聴"}</button>
+        <button class="smallBtn" type="button" data-act="delete-card-voice">音声を外す</button>`
+        :`<span class="aname">音声なし（使用時は無音）</span>`}
     </div>
-    <p class="note">画像はこの端末の中だけに保存されます。</p>
     <div class="btnRow">
       <button class="btn" type="button" data-act="prev-card">← 前へ</button>
       <button class="btn primary" type="button" data-act="close-editor">完了</button>
@@ -5851,6 +6305,9 @@ function openCardEditor(i){
   $("#cardEditor").hidden=false;
 }
 function closeCardEditor(){
+  stopCardVoice();
+  pauseCardVideos($("#cardEditorBody"));
+  clearPreservedCardVideosByPrefix("editor:");
   $("#cardEditor").hidden=true;
   renderGameHome();
 }
@@ -5860,9 +6317,11 @@ function openCardPreview(inst,opts){
   opts=opts||{};
   previewUid=opts.playUid!=null?opts.playUid:null;
   const isSpell=inst.type==="spell";
+  pauseCardVideos($("#gameBattle")); // 拡大表示中は背後の動画を止めて負荷を避ける
   $("#cardPreviewBody").innerHTML=`
-    <div class="bigCardWrap">${cardHTML(inst)}</div>
-    <p class="note" style="text-align:center">${isSpell
+    <div class="bigCardWrap">${cardHTML(inst,
+      { artMode:"play", artKey:"preview:"+(inst.uid!=null?inst.uid:inst.cardId) })}</div>
+    <p class="note" style="text-align:center">レア度${CARD_RARITIES[inst.rarity]?inst.rarity:"N"}／${isSpell
       ? `呪文／コスト${inst.cost}`
       : `コスト${inst.cost}／攻撃力${inst.atk}／体力${inst.hp}${
           inst.maxHp!=null&&inst.hp<inst.maxHp?"（最大"+inst.maxHp+"）":""}${
@@ -5878,8 +6337,11 @@ function openCardPreview(inst,opts){
   $("#cardPreview").hidden=false;
 }
 function closeCardPreview(){
+  pauseCardVideos($("#cardPreviewBody"));
+  clearPreservedCardVideosByPrefix("preview:");
   $("#cardPreview").hidden=true;
   previewUid=null;
+  if(B&&!$("#gameBattleWrap").hidden) resumeCardVideos($("#gameBattle"));
 }
 
 /* ---------- 対戦 ---------- */
@@ -5890,7 +6352,8 @@ const battleSleep=ms=>new Promise(r=>setTimeout(r,ms));
 const otherSide=side=>side==="player"?"cpu":"player";
 const hasTrait=(inst,t)=>!!inst&&inst.type!=="spell"&&(inst.traits||[]).includes(t);
 function makeInst(def){
-  return { uid:uidSeq++, cardId:def.id, name:def.name, cost:def.cost,
+  return { uid:uidSeq++, cardId:def.id, name:def.name,
+    rarity:CARD_RARITIES[def.rarity]?def.rarity:"N", cost:def.cost,
     atk:def.atk, hp:def.hp, maxHp:def.hp, evolved:false, growth:0,
     type:def.type==="spell"?"spell":"follower",
     traits:Array.isArray(def.traits)?def.traits.slice():[],
@@ -5916,7 +6379,7 @@ function newSide(isFirst){
     isFirst:isFirst, evolvedThisTurn:false, deck:[], hand:[], field:[] };
 }
 function playerDeckDefs(){
-  return deckCards().map(({c,i})=>({ id:c.id, name:cardLabel(c,i), cost:c.cost,
+  return deckCards().map(({c,i})=>({ id:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost,
     atk:c.atk, hp:c.hp, type:c.type, traits:(c.traits||[]).slice(),
     spellKind:c.spellKind, spellValue:c.spellValue }));
 }
@@ -5925,7 +6388,7 @@ function cpuDeckDefs(){
   const presets=presetCards();
   return defaultDeckIds().map(id=>{
     const c=presets.find(x=>x.id===id);
-    return { id:"cpu"+c.id.slice(4), name:c.name, cost:c.cost, atk:c.atk, hp:c.hp,
+    return { id:"cpu"+c.id.slice(4), name:c.name, rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
       type:c.type, traits:c.traits.slice(), spellKind:c.spellKind, spellValue:c.spellValue };
   });
 }
@@ -5936,6 +6399,9 @@ function startBattle(){
     return;
   }
   battleToken++;
+  stopCardVoice();
+  pauseCardVideos($("#gameBattle"));
+  clearPreservedCardVideosByPrefix("battle:");
   const playerFirst=Math.random()<.5;
   B={ phase:"mulligan", turn:playerFirst?"player":"cpu", token:battleToken,
     mulliganUsed:false, mulliganRedraw:new Set(), selectedUid:null,
@@ -6049,7 +6515,7 @@ function playCard(side,inst){
     .map(t=>CARD_TRAITS[t].label).join("・");
   battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」("+inst.atk+"/"+inst.hp+
     (traits?"・"+traits:"")+")を出しました");
-  gameBlip(520,.08);
+  if(!playCardVoice(side,inst)) gameBlip(520,.08);
   return true;
 }
 function castSpell(side,inst,target){
@@ -6061,12 +6527,13 @@ function castSpell(side,inst,target){
   s.hand.splice(hi,1);
   s.pp-=inst.cost;
   const who=side==="player"?"あなた":"CPU";
+  const voiceWillPlay=playCardVoice(side,inst);
   if(inst.spellKind==="damage"){
     target.hp-=inst.spellValue;
     B.fx[target.uid]={ cls:"fxHit", dmg:inst.spellValue };
     battleLog(who+"は呪文「"+inst.name+"」で「"+target.name+"」に"+
       inst.spellValue+"ダメージ");
-    gameBlip(300,.14);
+    if(!voiceWillPlay) gameBlip(300,.14);
     cleanupDead();
   }else if(inst.spellKind==="heal"){
     const before=s.hp;
@@ -6074,10 +6541,10 @@ function castSpell(side,inst,target){
     B.fxHeal[side]=s.hp-before;
     battleLog(who+"は呪文「"+inst.name+"」でリーダーを"+(s.hp-before)+
       "回復しました（体力"+s.hp+"）");
-    gameBlip(760,.14);
+    if(!voiceWillPlay) gameBlip(760,.14);
   }else{
     battleLog(who+"は呪文「"+inst.name+"」で"+inst.spellValue+"枚引きました");
-    gameBlip(640,.12);
+    if(!voiceWillPlay) gameBlip(640,.12);
     drawCards(side,inst.spellValue);
   }
   return true;
@@ -6247,6 +6714,7 @@ async function cpuUseSpells(token){
     if(!castSpell("cpu",choice.inst,choice.target)) return;
     renderBattle();
     await battleSleep(820);
+    await waitCardVoice(token);
   }
 }
 async function cpuPlayCards(token){
@@ -6269,6 +6737,7 @@ async function cpuPlayCards(token){
     playCard("cpu",playable[0]);
     renderBattle();
     await battleSleep(760);
+    await waitCardVoice(token);
   }
 }
 async function cpuEvolve(token,mode){
@@ -6312,6 +6781,7 @@ async function cpuTurn(token){
   if(!beginTurn("cpu")){ renderBattle(); return; }
   renderBattle();
   await battleSleep(850);
+  await waitCardVoice(token); // プレイヤーのカード音声を途切れさせない
   if(!B||B.token!==token||B.phase==="over") return;
   await cpuUseSpells(token);          // ドロー等を先に
   await cpuEvolve(token,"face");
@@ -6377,7 +6847,7 @@ function fieldRowHTML(side){
     const fx=B.fx[f.uid]||{};
     if(fx.cls) classes.push(fx.cls);
     return cardHTML(f,{ act:"field-card", uid:f.uid, side:side,
-      classes:classes, dmg:fx.dmg });
+      classes:classes, dmg:fx.dmg, artMode:"play" });
   });
   while(cards.length<GAME_FIELD_MAX) cards.push(`<div class="fieldSlot" aria-hidden="true"></div>`);
   return `<div class="fieldRow" aria-label="${side==="cpu"?"CPU":"あなた"}のフィールド">${cards.join("")}</div>`;
@@ -6440,11 +6910,12 @@ function renderBattle(){
       const redraw=B.mulliganRedraw.has(c.uid);
       return cardHTML(c,{ act:"hand-card", uid:c.uid, style:fan,
         classes:redraw?["mulliganRedraw"]:[],
-        mulliganState:B.mulliganUsed?"":(redraw?"引き直す":"残す") });
+        mulliganState:B.mulliganUsed?"":(redraw?"引き直す":"残す"),
+        artMode:"play" });
     }
     const playable=handPlayable("player",c);
     return cardHTML(c,{ act:"hand-card", uid:c.uid, style:fan,
-      classes:playable?[]:["unplayable"] });
+      classes:playable?[]:["unplayable"], artMode:"play" });
   }).join("");
   const selected=B.selectedUid!=null
     ? s.field.find(f=>f.uid===B.selectedUid) : null;
@@ -6657,6 +7128,9 @@ async function openGame(){
   if("speechSynthesis" in window) speechSynthesis.cancel();
   battleToken++;
   B=null;
+  stopCardVoice();
+  pauseCardVideos($("#gameBattle"));
+  clearPreservedCardVideosByPrefix("battle:");
   closeCardPreview();
   $("#cardEditor").hidden=true;
   $("#gameOverlay").hidden=false;
@@ -6672,6 +7146,9 @@ async function openGame(){
 function backToGameHome(){
   battleToken++;
   B=null;
+  stopCardVoice();
+  pauseCardVideos($("#gameBattle"));
+  clearPreservedCardVideosByPrefix("battle:");
   closeCardPreview();
   $("#gameBattleWrap").hidden=true;
   $("#gameResult").hidden=true;
@@ -6681,6 +7158,11 @@ function backToGameHome(){
 function closeGame(){
   battleToken++;
   B=null;
+  stopVoiceAudio(); // カード音声も止めて待機セリフと重ねない
+  pauseCardVideos($("#gameBattle"));
+  pauseCardVideos($("#cardEditorBody"));
+  clearPreservedCardVideosByPrefix("battle:");
+  clearPreservedCardVideosByPrefix("editor:");
   closeCardPreview();
   $("#cardEditor").hidden=true;
   $("#gameOverlay").hidden=true;
@@ -6689,12 +7171,13 @@ function closeGame(){
   restartCommentTimer();
 }
 let resetDeckArmed=false, resetDeckTimer=null;
-function toggleDeckCard(idx){
+function changeDeckCount(idx,delta){
   const c=S.game.cards[idx];
   if(!c) return;
-  const at=S.game.deck.indexOf(c.id);
-  if(at>=0) S.game.deck.splice(at,1);
-  else S.game.deck.push(c.id);
+  const n=deckCountOf(c.id);
+  if(delta>0&&n<2) S.game.deck.push(c.id);
+  else if(delta<0&&n>0) S.game.deck.splice(S.game.deck.lastIndexOf(c.id),1);
+  else return;
   saveSettings();
 }
 $("#gameHome").addEventListener("click",e=>{
@@ -6703,8 +7186,8 @@ $("#gameHome").addEventListener("click",e=>{
   const act=el.dataset.act;
   if(act==="start"){ startBattle(); return; }
   if(act==="edit-card"){ openCardEditor(Number(el.dataset.idx)); return; }
-  if(act==="toggle-deck"){
-    toggleDeckCard(Number(el.dataset.idx));
+  if(act==="deck-minus"||act==="deck-plus"){
+    changeDeckCount(Number(el.dataset.idx),act==="deck-plus"?1:-1);
     renderGameHome();
     return;
   }
@@ -6723,6 +7206,9 @@ $("#gameHome").addEventListener("click",e=>{
   if(act==="toggle-mirror"){
     S.game.cpuMirror=!S.game.cpuMirror; saveSettings(); renderGameHome(); return;
   }
+  if(act==="toggle-cpu-card-voice"){
+    S.game.cpuCardVoice=!S.game.cpuCardVoice; saveSettings(); renderGameHome(); return;
+  }
   if(act==="toggle-sound"){
     S.game.sound=!S.game.sound; saveSettings(); renderGameHome();
     if(S.game.sound) gameBlip(660,.08);
@@ -6732,12 +7218,12 @@ $("#gameHome").addEventListener("click",e=>{
     if(!resetDeckArmed){
       resetDeckArmed=true;
       el.textContent="本当にカードを初期値に戻す（もう一度押す）";
-      toast("80枚の名前・コスト・数値・種類・特性・呪文効果とデッキ選択が初期値に戻ります。画像と勝敗記録は残ります",6000);
+      toast("80枚の名前・レア度・コスト・数値・種類・特性・呪文効果とデッキ選択が初期値に戻ります。イラスト・使用時音声と勝敗記録は残ります",6000);
       clearTimeout(resetDeckTimer);
       resetDeckTimer=setTimeout(()=>{
         resetDeckArmed=false;
         const b=$("#resetDeckBtn");
-        if(b) b.textContent="カードを初期値に戻す（画像は残ります）";
+        if(b) b.textContent="カードを初期値に戻す（イラスト・音声は残ります）";
       },8000);
       return;
     }
@@ -6789,11 +7275,41 @@ $("#cardEditor").addEventListener("click",e=>{
   const act=el.dataset.act;
   const c=S.game.cards[cardEditIdx];
   if(act==="close-editor"){ closeCardEditor(); return; }
-  if(act==="prev-card"){ cardEditIdx=(cardEditIdx+79)%80; renderCardEditor(); return; }
-  if(act==="next-card"){ cardEditIdx=(cardEditIdx+1)%80; renderCardEditor(); return; }
+  if(act==="prev-card"){ stopCardVoice(); cardEditIdx=(cardEditIdx+79)%80; renderCardEditor(); return; }
+  if(act==="next-card"){ stopCardVoice(); cardEditIdx=(cardEditIdx+1)%80; renderCardEditor(); return; }
   if(act==="delete-image"){ deleteGameImage(c.id); return; }
-  if(act==="toggle-deck-editor"){
-    toggleDeckCard(cardEditIdx);
+  if(act==="deck-minus"||act==="deck-plus"){
+    changeDeckCount(cardEditIdx,act==="deck-plus"?1:-1);
+    renderCardEditor();
+    return;
+  }
+  if(act==="attach-card-voice"){
+    pendingAudioKey=cardVoiceKey(c.id);
+    $("#audioSlotInput").click();
+    return;
+  }
+  if(act==="candidate-card-voice"){
+    openCandidatePicker(cardVoiceKey(c.id));
+    return;
+  }
+  if(act==="play-card-voice"){
+    playCardVoiceById(c.id,{trial:true});
+    return;
+  }
+  if(act==="delete-card-voice"){
+    const key=cardVoiceKey(c.id);
+    if(cardVoicePlayingKey===key) stopCardVoice();
+    (async()=>{
+      try{ await idbDel("audioMeta",key); await idbDel("audioBlobs",key); }catch(e){}
+      audios.delete(key); brokenAudios.delete(key); brokenToasted.delete("audio:"+key);
+      renderCardEditor();
+      toast("カード使用時音声を外しました");
+    })();
+    return;
+  }
+  if(act==="set-rarity"){
+    if(CARD_RARITIES[el.dataset.rarity]) c.rarity=el.dataset.rarity;
+    saveSettings();
     renderCardEditor();
     return;
   }
@@ -6949,7 +7465,7 @@ $("#gameImageInput").addEventListener("change",async e=>{
   pendingCardId=null;
   e.target.value="";
   if(!f||!cardId) return;
-  await importGameImage(cardId,f);
+  await importGameArt(cardId,f);
 });
 $("#openSettings").addEventListener("click",()=>openSettings("basic"));
 $("#openLibrary").addEventListener("click",()=>openSettings("video"));
@@ -7119,7 +7635,7 @@ async function validateLegacyRecords(){
     const parts=[];
     if(brokenVideos.size) parts.push("動画"+brokenVideos.size+"本");
     if(brokenAudios.size) parts.push("音声"+brokenAudios.size+"本");
-    toast(parts.join("・")+"の保存データが壊れています。右上メニュー→動画ライブラリ／設定→「セリフ」タブから取り込み直してください",12000);
+    toast(parts.join("・")+"の保存データが壊れています。右上メニュー→動画ライブラリ／設定→「セリフ」タブ／ゲームのカード編集から取り込み直してください",12000);
     const ae=document.activeElement;
     const editing=ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT");
     if(!editing&&!$("#settings").hidden&&(settingsTab==="video"||settingsTab==="tap")) selectTab(settingsTab);
@@ -7233,7 +7749,7 @@ document.addEventListener("pointerdown",()=>requestPersist(),{once:true});
     const [vmetas,ametas,gmetas]=await Promise.all([idbGetAll("videoMeta"),idbGetAll("audioMeta"),
       idbGetAll("gameMeta").catch(()=>[])]);
     (vmetas||[]).forEach(m=>videos.set(m.id,m));
-    (gmetas||[]).forEach(m=>{ if(/^card\d+$/.test(m.key)) gameImages.set(m.key,m); }); // カード画像
+    (gmetas||[]).forEach(m=>{ if(/^card\d+$/.test(m.key)) gameImages.set(m.key,m); }); // カードイラスト
     splitAudioMetas(ametas);
     markAudioMetasLoaded(); // 音声の割り当てが分かったのでセリフ判定を解禁
     await migrateLegacyCountdownAfterAudio();
