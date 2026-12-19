@@ -572,11 +572,11 @@
     max-width:860px;margin:0 auto}
   #packWrap[hidden]{display:none}
   #packStage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:14px;padding:8px 16px 4px;overflow:hidden}
+    justify-content:center;gap:10px;padding:4px 12px 0;overflow:hidden}
   .packHint{color:var(--dim);font-size:14px;font-weight:700;text-align:center;margin:0;line-height:1.6}
   .packHint b{color:var(--accent2)}
   #packActions{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;
-    min-height:64px;padding:6px 16px calc(var(--safe-b) + 12px)}
+    min-height:60px;padding:4px 16px calc(var(--safe-b) + 8px)}
   #packActions .btn{min-width:150px;min-height:52px;font-size:16px;border-radius:15px}
   /* パック本体 */
   .packVisual{position:relative;width:min(60vw,280px,34dvh);aspect-ratio:5/7.1;border:0;padding:0;
@@ -609,7 +609,7 @@
     60%{transform:scale(1.12);filter:brightness(1.9)}
     100%{transform:scale(.86) translateY(26px);opacity:0;filter:brightness(2.4)}}
   /* 裏向きカード (全員同じ裏面でレア度は分からない) */
-  .cardBack{position:relative;width:min(72vw,330px,calc((100dvh - 300px)*.75));aspect-ratio:3/4;
+  .cardBack{position:relative;width:min(92vw,430px,calc((100dvh - 252px - var(--safe-t) - var(--safe-b))*.75));aspect-ratio:3/4;
     border-radius:16px;border:2px solid rgba(255,179,200,.65);padding:0;cursor:pointer;flex:none;color:#fff;
     background:
       repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),
@@ -627,17 +627,15 @@
   @keyframes flipOut{to{transform:perspective(900px) rotateY(88deg) scale(.96)}}
   /* めくったカードとレア度演出 */
   .revealWrap{position:relative;flex:none;animation:flipIn .46s ease}
-  .revealWrap .ccard{width:min(72vw,330px,calc((100dvh - 300px)*.75));border-radius:16px;display:block}
+  .revealWrap .ccard{width:min(92vw,430px,calc((100dvh - 252px - var(--safe-t) - var(--safe-b))*.75));border-radius:16px;display:block}
   .revealWrap .ccard .art{font-size:26px}
-  .revealWrap .ccard .cname{font-size:16px;padding-bottom:44px}
-  .revealWrap .ccard .cost{width:36px;height:36px;font-size:20px;top:8px;left:8px}
+  .revealWrap .ccard .cname{font-size:14.5px;padding:9% 8px 42px}
   .revealWrap .ccard .stat{min-width:34px;height:34px;font-size:19px;bottom:8px}
   .revealWrap .ccard .atk{left:8px}.revealWrap .ccard .hp{right:8px}
   .revealWrap .ccard .traitRow{bottom:88px}
   .revealWrap .ccard .traitChip{font-size:12px;padding:5px 9px}
   .revealWrap .ccard .spellBadge{font-size:12.5px;top:8px;right:8px}
   .revealWrap .ccard .spellEffect{font-size:15px;left:8px;right:8px;bottom:9px}
-  .revealWrap .ccard .rarityBadge{font-size:13px;top:8px;padding:5px 11px}
   @keyframes flipIn{0%{transform:perspective(900px) rotateY(-88deg) scale(.96)}
     70%{transform:perspective(900px) rotateY(7deg) scale(1.02)}
     100%{transform:none}}
@@ -671,9 +669,6 @@
   @keyframes newPop{0%{transform:rotate(9deg) scale(0)}70%{transform:rotate(9deg) scale(1.25)}
     100%{transform:rotate(9deg) scale(1)}}
   .revealMeta{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
-  .revealMeta .rarityWord{font-size:17px;font-weight:900}
-  .revealMeta .rarityWord.N{color:#e8b98a}.revealMeta .rarityWord.R{color:#e6edf5}
-  .revealMeta .rarityWord.SR{color:#ffe9a8}.revealMeta .rarityWord.UR{color:#ffd3f2}
   .revealMeta .ownCount{color:var(--dim);font-size:13px;font-weight:800}
   /* 進行表示とめくり済みミニカード */
   .packProgress{display:flex;align-items:center;gap:12px}
@@ -683,17 +678,16 @@
   .packDots i.done{background:var(--accent);border-color:var(--accent)}
   .packDots i.now{background:#fff;border-color:#fff;transform:scale(1.3)}
   .packCount{font-size:14px;font-weight:900;color:var(--accent2)}
-  .packMinis{display:flex;gap:7px;justify-content:center;min-height:52px}
-  .packMinis .mini{width:38px;aspect-ratio:3/4;border-radius:6px;flex:none;position:relative}
+  .packMinis{display:flex;gap:7px;justify-content:center;min-height:44px}
+  .packMinis .mini{width:33px;aspect-ratio:3/4;border-radius:6px;flex:none;position:relative}
   .packMinis .miniBack{border:1.5px solid rgba(255,179,200,.55);
     background:linear-gradient(155deg,#5b3a7a,#2c1f42)}
   .packMinis .miniBack::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;
     justify-content:center;color:#ffe9a8;font-size:15px}
   .packMinis .mini .ccard{width:100%;border-radius:6px;pointer-events:none}
-  .packMinis .mini .ccard .cname,.packMinis .mini .ccard .cost,.packMinis .mini .ccard .stat,
+  .packMinis .mini .ccard .cname,.packMinis .mini .ccard .stat,
   .packMinis .mini .ccard .traitRow,.packMinis .mini .ccard .spellBadge,
   .packMinis .mini .ccard .spellEffect,.packMinis .mini .ccard .artKindBadge{display:none}
-  .packMinis .mini .ccard .rarityBadge{font-size:7.5px;top:2px;padding:2px 4px}
   .packMinis .mini .ccard .art{font-size:8px;padding:22% 4% 8%}
   .packMinis .mini.current{outline:2px solid #fff;outline-offset:2px}
   /* 結果一覧 */
@@ -703,13 +697,11 @@
   .resultGrid .ccard{width:100%}
   .resultGrid .ccard .art{font-size:12px}
   .resultGrid .ccard .cname{font-size:9.5px;padding-bottom:22px}
-  .resultGrid .ccard .cost{width:18px;height:18px;font-size:11px;top:3px;left:3px}
   .resultGrid .ccard .stat{min-width:17px;height:17px;font-size:10.5px;bottom:3px}
   .resultGrid .ccard .atk{left:3px}.resultGrid .ccard .hp{right:3px}
   .resultGrid .ccard .traitRow{display:none}
   .resultGrid .ccard .spellBadge{font-size:8px;top:3px;right:3px;padding:2px 5px}
   .resultGrid .ccard .spellEffect{font-size:8.5px;left:3px;right:3px;bottom:3px}
-  .resultGrid .ccard .rarityBadge{font-size:8px;top:3px;padding:2px 5px}
   .resultGrid .ccard .artKindBadge{display:none}
   .resultGrid .ownBadge{min-height:24px;font-size:11px}
   .resultGrid .ownBadge.isNew{color:#fff;border-color:transparent;
@@ -730,6 +722,8 @@
   .cardSheet h3{margin:0 0 10px;font-size:16px}
   .cardSheet .bigCardWrap{display:flex;justify-content:center;margin:4px 0 12px}
   .cardSheet .bigCardWrap .ccard{width:min(68vw,260px)}
+  .cardSheet .bigCardWrap.previewBig .ccard{width:min(82vw,330px)}
+  .cardSheet .bigCardWrap.previewBig .ccard .cname{font-size:14.5px;padding:9% 8px 42px}
   .cardSheet .bigCardWrap .ccard .art{font-size:24px}
   .cardSheet .bigCardWrap .ccard .cname{font-size:15px;padding-bottom:42px}
   .cardSheet .bigCardWrap .ccard .cost{width:34px;height:34px;font-size:19px;top:7px;left:7px}
@@ -5744,15 +5738,18 @@ function cardHTML(c,opts){
     (opts.idx!=null?` data-idx="${opts.idx}"`:"")+
     (opts.style?` style="${opts.style}"`:"");
   const traits=isSpell?[]:(c.traits||[]).filter(t=>CARD_TRAITS[t]);
+  /* plain (パック開封のめくり・ミニ・結果・拡大) ではコストとレア度の
+     表記を出さず、イラストを大きく見せる。枠色と演出は残る */
+  const plain=!!opts.plain;
   const aria=(isSpell
-    ? `${c.name} 呪文 コスト${c.cost} ${cardEffectText(c)}`
-    : `${c.name} コスト${c.cost} 攻撃力${c.atk} 体力${c.hp}`+
+    ? `${c.name} 呪文${plain?"":" コスト"+c.cost} ${cardEffectText(c)}`
+    : `${c.name}${plain?"":" コスト"+c.cost} 攻撃力${c.atk} 体力${c.hp}`+
       (traits.length?" "+traits.map(t=>CARD_TRAITS[t].label).join("・"):""))+
-    (isVideoArt?" ループ動画イラスト":"")+" レア度"+rarity;
+    (isVideoArt?" ループ動画イラスト":"")+(plain?"":" レア度"+rarity);
   return `<button class="${cls}" type="button"${attrs} aria-label="${esc(aria)}">
     <span class="art" style="background:${cardGradient(c.cost)}">${artInner}</span>
-    <span class="cost">${c.cost}</span>
-    <span class="rarityBadge ${rarity}" aria-hidden="true">${rarity}</span>
+    ${plain?"":`<span class="cost">${c.cost}</span>
+    <span class="rarityBadge ${rarity}" aria-hidden="true">${rarity}</span>`}
     ${isVideoArt&&artMode!=="play"?`<span class="artKindBadge">動画</span>`:""}
     ${isSpell?`<span class="spellBadge">呪文</span>`:""}
     ${traits.length?`<span class="traitRow">${traits.map(t=>
@@ -6227,11 +6224,11 @@ function openCardPreview(idx){
   const hasVoice=audios.has(cardVoiceKey(c.id));
   pauseCardVideos($("#packStage")); // 拡大表示中は背後の動画を止めて負荷を避ける
   $("#cardPreviewBody").innerHTML=`
-    <div class="bigCardWrap">${cardDefHTML(c,idx,
-      { artMode:"play", artKey:"preview:"+c.id })}</div>
-    <p class="note" style="text-align:center">レア度${c.rarity}（${CARD_RARITIES[c.rarity].frame}）／${isSpell
-      ? `呪文／コスト${c.cost}`
-      : `コスト${c.cost}／攻撃力${c.atk}／体力${c.hp}`}／${owned?"所持 ×"+owned:"未所持"}</p>
+    <div class="bigCardWrap previewBig">${cardDefHTML(c,idx,
+      { artMode:"play", artKey:"preview:"+c.id, plain:true })}</div>
+    <p class="note" style="text-align:center">${isSpell
+      ? "呪文"
+      : `攻撃力${c.atk}／体力${c.hp}`}／${owned?"所持 ×"+owned:"未所持"}</p>
     <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
     <div class="btnRow">
       ${hasVoice?`<button class="btn" type="button" data-act="play-preview-voice">音声を再生</button>`:""}
@@ -6389,7 +6386,7 @@ function packMinisHTML(){
       return `<div class="mini miniBack${i===packState.pos&&packState.phase==="flip"?" current":""}"></div>`;
     const c=S.game.cards[entry.idx];
     return `<div class="mini">${cardDefHTML(c,entry.idx,
-      { artMode:"poster", artKey:"mini:"+c.id })}</div>`;
+      { artMode:"poster", artKey:"mini:"+c.id, plain:true })}</div>`;
   }).join("")}</div>`;
 }
 function renderPack(){
@@ -6430,12 +6427,11 @@ function renderPack(){
         : "";
       center=`<div class="revealWrap rarity-${c.rarity}">
           ${entry.isNew?`<span class="newBadge">NEW!</span>`:""}
-          ${cardDefHTML(c,entry.idx,{ act:"next", artMode:"play", artKey:"pack:"+c.id })}
+          ${cardDefHTML(c,entry.idx,{ act:"next", artMode:"play", artKey:"pack:"+c.id, plain:true })}
           ${c.rarity!=="N"?`<span class="shineSweep" aria-hidden="true"></span>`:""}
           ${sparks}
         </div>
         <div class="revealMeta">
-          <span class="rarityWord ${c.rarity}">${c.rarity}（${CARD_RARITIES[c.rarity].frame}）</span>
           <span class="ownCount">${entry.isNew?"はじめて入手！":"所持 ×"+entry.count}</span>
         </div>`;
     }
@@ -6449,16 +6445,13 @@ function renderPack(){
   }
   /* result */
   const newCount=packState.cards.filter(e=>e.isNew).length;
-  const highCount=packState.cards.filter(e=>{
-    const r=S.game.cards[e.idx].rarity; return r==="SR"||r==="UR";
-  }).length;
   stage.innerHTML=`
     ${packProgressHTML()}
-    <p class="packHint">開封結果${newCount?"　<b>NEW "+newCount+"枚</b>":""}${highCount?"　SR以上 "+highCount+"枚":""}<br>カードをタップすると大きく見られます</p>
+    <p class="packHint">開封結果${newCount?"　<b>NEW "+newCount+"枚</b>":""}<br>カードをタップすると大きく見られます</p>
     <div class="resultGrid">${packState.cards.map((entry,i)=>{
       const c=S.game.cards[entry.idx];
       return `<div class="resultCard" style="animation-delay:${i*90}ms">
-        ${cardDefHTML(c,entry.idx,{ act:"result-card", idx:entry.idx, artMode:"poster" })}
+        ${cardDefHTML(c,entry.idx,{ act:"result-card", idx:entry.idx, artMode:"poster", plain:true })}
         <div class="ownBadge ${entry.isNew?"isNew":"has"}">${entry.isNew?"NEW!":"所持 ×"+entry.count}</div>
       </div>`;
     }).join("")}</div>
