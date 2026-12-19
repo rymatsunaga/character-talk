@@ -461,25 +461,45 @@
   label.fileLabel:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   #importStatus{min-height:1.7em;color:var(--accent2);font-weight:600;word-break:break-all}
 
-  /* ---------- カードバトル ---------- */
+  /* ---------- カードパック開封・コレクション ---------- */
   #gameBtn{border-color:rgba(255,179,200,.55);color:#ffd3e4}
   #gameOverlay{z-index:48}
   #gameHome{max-width:860px}
-  .gameStartBtn{width:100%;min-height:56px;font-size:17px;border-radius:16px;margin:4px 0 6px}
-  .gameRecord{color:var(--dim);font-size:13px;font-weight:700;text-align:center;margin:2px 0 8px}
+  .btn.gameStartBtn{width:100%;min-height:60px;font-size:18px;border-radius:16px;margin:4px 0 8px;
+    background:linear-gradient(135deg,#ff5c8a,#b45cff);border-color:transparent;
+    box-shadow:0 8px 26px rgba(255,92,138,.35)}
+  .collectionStats{display:flex;gap:7px;margin:8px 0}
+  .collectionStats .statBox{flex:1;text-align:center;border:1px solid var(--line);border-radius:13px;
+    background:rgba(255,255,255,.05);padding:8px 2px;font-size:11.5px;color:var(--dim);font-weight:700}
+  .collectionStats .statBox b{display:block;font-size:19px;color:var(--accent2)}
   .gameRules{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045);
     padding:4px 15px 10px;margin:10px 0 14px}
   .gameRules h3{margin-top:12px}
   .gameRules ul{margin:4px 0;padding-left:20px;color:var(--dim);font-size:12.5px;line-height:1.75}
   .gameRules b{color:var(--text)}
-  .curveRow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
-  .curveChip{flex:1;min-width:52px;text-align:center;border:1px solid var(--line);border-radius:11px;
-    background:rgba(255,255,255,.05);padding:6px 2px;font-size:11.5px;color:var(--dim);font-weight:700}
-  .curveChip b{display:block;font-size:16px;color:var(--accent2)}
-  .deckGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;margin:8px 0 6px}
-  @media (max-width:480px){.deckGrid{grid-template-columns:repeat(3,1fr);gap:8px}}
+  .rateRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+  .rateChip{flex:1;min-width:64px;text-align:center;border-radius:11px;padding:7px 2px;
+    font-size:12px;font-weight:900;border:1.5px solid}
+  .rateChip b{display:block;font-size:16px}
+  .rateChip.N{border-color:#b87333;color:#e8b98a;background:rgba(184,115,51,.14)}
+  .rateChip.R{border-color:#c7d0dc;color:#e6edf5;background:rgba(199,208,220,.12)}
+  .rateChip.SR{border-color:#e8c15a;color:#ffe9a8;background:rgba(232,193,90,.14)}
+  .rateChip.UR{border-color:#ff8ad4;color:#ffd3f2;background:linear-gradient(90deg,rgba(255,92,138,.22),rgba(92,200,255,.22),rgba(180,92,255,.22))}
+  .poolGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;margin:8px 0 6px}
+  @media (max-width:480px){.poolGrid{grid-template-columns:repeat(3,1fr);gap:8px}}
+  .poolFilters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+  .poolFilters button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--dim);
+    border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800}
+  .poolFilters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .poolCard{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .poolCard .ccard{width:100%}
+  .poolCard.unowned .ccard{filter:saturate(.3) brightness(.6)}
+  .ownBadge{min-height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;
+    font-size:12.5px;font-weight:900;border:1px solid var(--line);color:var(--dim);
+    background:rgba(255,255,255,.04)}
+  .ownBadge.has{color:#a9f0c6;border-color:rgba(62,207,142,.6);background:rgba(62,207,142,.14)}
 
-  /* カード共通 (デッキ一覧・フィールド・手札・拡大で共用) */
+  /* カード共通 (一覧・めくり・結果・拡大で共用) */
   .ccard{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;flex:none;
     border:2px solid rgba(255,255,255,.28);background:#241b36;color:#fff;padding:0;
     text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -501,12 +521,7 @@
     font-size:13.5px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6);border:1.5px solid rgba(255,255,255,.75)}
   .ccard .atk{left:4px;background:rgba(214,120,32,.92)}
   .ccard .hp{right:4px;background:rgba(52,160,90,.92)}
-  .ccard .hp.hurt{background:rgba(205,52,66,.95)}
-  .ccard .evoBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
-    padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#f4d67c,#c9962e);color:#3a2a05}
-  .ccard.evolved{box-shadow:0 0 0 1.5px rgba(232,193,90,.75),0 4px 16px rgba(232,193,90,.3)}
-  /* レア度枠: N=銅 / R=銀 / SR=金 / UR=虹。状態表示 (選択・攻撃可能等) は
-     影とバッジで示し、枠色はレア度を優先する */
+  /* レア度枠: N=銅 / R=銀 / SR=金 / UR=虹 */
   .ccard.rarity-N{border-color:#b87333}
   .ccard.rarity-R{border-color:#c7d0dc}
   .ccard.rarity-SR{border-color:#e8c15a;box-shadow:0 0 10px rgba(232,193,90,.45)}
@@ -527,78 +542,18 @@
   .ccard .rarityBadge.SR{background:linear-gradient(135deg,#ffe9a8,#c9962e);color:#3a2a05}
   .ccard .rarityBadge.UR{background:linear-gradient(90deg,#ff5c8a,#ffb35c,#ffe95c,#5ce88a,#5cc8ff,#b45cff);
     color:#24102e}
-  .ccard.sick{filter:saturate(.55) brightness(.82)}
-  .ccard.canAttack{border-color:#7be3a8;box-shadow:0 0 0 1.5px rgba(62,207,142,.8),0 0 14px rgba(62,207,142,.45)}
-  .ccard.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(255,92,138,.65);
-    transform:translateY(-6px)}
-  .ccard.targetable{border-color:#ffb3b3;box-shadow:0 0 0 1.5px rgba(255,90,90,.85),0 0 14px rgba(255,90,90,.5)}
-  .ccard.unplayable{filter:saturate(.5) brightness(.75)}
-  .ccard .dmgNum{position:absolute;z-index:5;left:50%;top:38%;transform:translate(-50%,-50%);
-    font-size:26px;font-weight:900;color:#ffdf6b;text-shadow:0 2px 4px rgba(0,0,0,.85),0 0 12px rgba(255,90,90,.8);
-    pointer-events:none;animation:dmgPop .8s ease forwards}
-  @keyframes dmgPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}
-    25%{opacity:1;transform:translate(-50%,-55%) scale(1.25)}
-    100%{opacity:0;transform:translate(-50%,-95%) scale(1)}}
-  .ccard.fxSummon{animation:cardSummon .38s ease}
-  @keyframes cardSummon{0%{transform:translateY(16px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
-  .ccard.fxHit{animation:cardHit .45s ease}
-  @keyframes cardHit{0%,100%{transform:none}25%{transform:translateX(-4px) rotate(-2deg)}
-    55%{transform:translateX(4px) rotate(2deg)}}
-  .ccard.fxEvolve{animation:cardEvolve .7s ease}
-  @keyframes cardEvolve{0%{transform:scale(1)}35%{transform:scale(1.14);filter:brightness(1.7)}
-    100%{transform:scale(1)}}
-  .ccard.fxLungeUp{animation:cardLungeUp .45s ease}
-  @keyframes cardLungeUp{0%,100%{transform:none}40%{transform:translateY(-14px) scale(1.06)}}
-  .ccard.fxLungeDown{animation:cardLungeDown .45s ease}
-  @keyframes cardLungeDown{0%,100%{transform:none}40%{transform:translateY(14px) scale(1.06)}}
-  @media (prefers-reduced-motion:reduce){
-    .ccard.fxSummon,.ccard.fxHit,.ccard.fxEvolve,.ccard.fxLungeUp,.ccard.fxLungeDown,
-    .ccard .dmgNum,.ccard.rarity-UR::after{animation:none}}
-  .deckGrid .ccard{width:100%}
-  .deckGrid .ccard .art{font-size:15px}
-  .deckStatus{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0;
-    padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045);
-    font-size:13px;font-weight:700;color:var(--dim)}
-  .deckStatus b{font-size:19px;color:var(--accent2)}
-  .deckStatus .warn{color:#ffb3b3}
-  .poolFilters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
-  .poolFilters button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--dim);
-    border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800}
-  .poolFilters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .poolCard{display:flex;flex-direction:column;gap:5px;min-width:0}
-  .poolCard .ccard{width:100%}
-  .poolCard.inDeck .ccard{box-shadow:0 0 0 1.5px rgba(62,207,142,.65)}
-  .deckToggle{min-height:34px;border-radius:10px;border:1px solid var(--line);
-    background:rgba(255,255,255,.07);color:var(--dim);font-size:12px;font-weight:900;padding:5px 4px}
-  .deckToggle.on{background:rgba(62,207,142,.2);border-color:rgba(62,207,142,.75);color:#a9f0c6}
-  .deckCountControl{display:flex;align-items:center;gap:5px;min-height:36px}
-  .deckCountControl .stepBtn{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
-    background:rgba(255,255,255,.08);color:var(--text);font-size:18px;font-weight:900}
-  .deckCountControl .stepBtn:disabled{opacity:.35}
-  .deckCountControl .countLab{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--dim)}
-  .deckCountControl.on .countLab{color:#a9f0c6}
-  .deckCountControl.wide{margin:0 0 12px}
-  .deckCountControl.wide .stepBtn{width:46px;height:46px;font-size:20px}
-  .deckCountControl.wide .countLab{font-size:14px}
+  .poolGrid .ccard .art{font-size:15px}
   .ccard .traitRow{position:absolute;left:3px;right:3px;bottom:57px;z-index:3;display:flex;
     justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
   .ccard .traitChip{font-size:9.5px;font-weight:900;line-height:1;padding:3px 5px;border-radius:999px;
     background:rgba(20,12,34,.82);border:1px solid rgba(255,255,255,.55);color:#ffe9a8}
   .ccard .traitChip.guard{color:#bfe3ff}.ccard .traitChip.storm{color:#c9ffe2}
   .ccard .traitChip.excite{color:#ffd3e4}
-  .ccard.spellCard{} /* 呪文はバッジで示し、枠色はレア度を優先する */
   .ccard .spellBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
     padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#bfe3ff,#5b8fe8);color:#10233f}
   .ccard .spellEffect{position:absolute;left:4px;right:4px;bottom:5px;z-index:3;text-align:center;
     font-size:11px;font-weight:900;padding:4px 2px;border-radius:8px;background:rgba(20,35,70,.9);
     border:1px solid rgba(191,227,255,.7);color:#e8f4ff}
-  .ccard .growthBadge{position:absolute;top:32px;right:4px;z-index:3;font-size:9.5px;font-weight:900;
-    padding:2px 6px;border-radius:999px;background:rgba(255,92,138,.92);color:#fff}
-  .ccard.mulliganRedraw{border-color:#ffb3b3;box-shadow:0 0 0 2px rgba(255,90,90,.8);filter:saturate(.65) brightness(.8)}
-  .ccard .mulliganBadge{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:4;
-    white-space:nowrap;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;
-    background:rgba(62,207,142,.94);color:#062b18}
-  .ccard.mulliganRedraw .mulliganBadge{background:rgba(205,52,66,.95);color:#fff}
   .segRow{display:flex;gap:7px;margin:0 0 12px}
   .segRow button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);
     background:rgba(255,255,255,.06);color:var(--dim);font-size:14px;font-weight:900}
@@ -612,90 +567,158 @@
     padding:9px 12px;margin:0 0 11px;color:var(--dim);font-size:13px;line-height:1.65}
   .effectText b{color:var(--accent2)}
 
-  /* 対戦画面 */
-  #gameBattle{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;
-    max-width:860px;margin:0 auto;padding:0 10px calc(var(--safe-b) + 8px)}
-  #gameBattle[hidden]{display:none}
-  .leaderBar{display:flex;align-items:center;gap:9px;padding:4px;flex:none;min-height:42px}
-  .leaderBar .who{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .leaderBar .hpBadge{flex:none;display:flex;align-items:center;gap:4px;font-weight:900;font-size:16px;
-    color:#ffd3e4;background:rgba(255,92,138,.16);border:1.5px solid rgba(255,92,138,.6);
-    border-radius:999px;padding:3px 12px}
-  .leaderBar .hpBadge.low{color:#fff;background:rgba(205,52,66,.85);border-color:#ffb3b3}
-  .leaderBar button.hpBadge{cursor:pointer}
-  .leaderBar button.hpBadge.targetable{box-shadow:0 0 0 2px #ff5a5a,0 0 16px rgba(255,90,90,.7)}
-  .leaderBar .meta{margin-left:auto;flex:none;color:var(--dim);font-size:12px;font-weight:700;
-    text-align:right;line-height:1.45}
-  .leaderBar .meta b{color:var(--text)}
-  .ppPips{display:flex;gap:2.5px;flex:none}
-  .ppPips i{width:9px;height:13px;border-radius:3px;background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.25)}
-  .ppPips i.on{background:linear-gradient(180deg,#9fd8ff,#2b7fd4);border-color:#dff2ff}
-  /* フィールドは3体まで。その分カードを大きく表示する (画像が主役) */
-  .fieldRow{display:flex;justify-content:center;align-items:flex-start;gap:9px;flex:none;
-    min-height:calc(min(31.5vw,13.8dvh,196px)*4/3 + 10px);padding:5px 0}
-  .fieldRow .ccard{width:min(31.5vw,13.8dvh,196px);border-radius:14px}
-  .fieldRow .ccard .art{font-size:17px}
-  .fieldRow .ccard .cname{font-size:13.5px;padding-bottom:34px}
-  .fieldRow .ccard .cost{width:30px;height:30px;font-size:16px;top:6px;left:6px}
-  .fieldRow .ccard .stat{min-width:28px;height:28px;font-size:16px;bottom:6px}
-  .fieldRow .ccard .atk{left:6px}
-  .fieldRow .ccard .hp{right:6px}
-  .fieldRow .ccard .traitRow{bottom:66px}
-  .fieldRow .ccard .traitChip{font-size:11px;padding:4px 7px}
-  .fieldRow .ccard .evoBadge{font-size:11px;top:6px;right:6px}
-  .fieldRow .ccard .rarityBadge{font-size:11px;top:6px;padding:4px 8px}
-  .fieldRow .ccard .growthBadge{font-size:10.5px;top:42px;right:6px}
-  .fieldSlot{width:min(31.5vw,13.8dvh,196px);aspect-ratio:3/4;border-radius:14px;flex:none;
-    border:1.5px dashed rgba(255,255,255,.13);background:rgba(255,255,255,.025)}
-  #battleMid{flex:none;display:flex;flex-direction:column;gap:3px;padding:2px 2px 0}
-  #turnBanner{text-align:center;font-weight:900;font-size:13.5px;color:var(--accent2);min-height:19px}
-  #battleLog{height:44px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;
-    background:rgba(255,255,255,.04);padding:6px 11px;font-size:12.5px;line-height:1.55;color:var(--dim);
-    -webkit-overflow-scrolling:touch}
-  #battleLog .latest{color:var(--text);font-weight:700}
-  /* 手札も大きく扇状に表示する。角度と沈みは --fan で1枚ごとに指定 */
-  #handRow{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;
-    padding:16px 2px 6px;overflow:hidden}
-  #handRow .ccard{width:min(28vw,13.5dvh,152px);border-radius:14px;position:relative;
-    transform:var(--fan,none);transform-origin:50% 92%;transition:transform .15s ease}
-  #handRow .ccard .art{font-size:16px}
-  #handRow .ccard .cname{font-size:13px;padding-bottom:32px}
-  #handRow .ccard .cost{width:29px;height:29px;font-size:15.5px;top:6px;left:6px}
-  #handRow .ccard .stat{min-width:27px;height:27px;font-size:15.5px;bottom:6px}
-  #handRow .ccard .atk{left:6px}
-  #handRow .ccard .hp{right:6px}
-  #handRow .ccard .traitRow{bottom:62px}
-  #handRow .ccard .traitChip{font-size:10.5px;padding:4px 7px}
-  #handRow .ccard .spellBadge{font-size:11px;top:6px;right:6px}
-  #handRow .ccard .rarityBadge{font-size:11px;top:6px;padding:4px 8px}
-  #handRow .ccard .spellEffect{font-size:12px;left:6px;right:6px;bottom:6px}
-  #handRow .ccard .mulliganBadge{font-size:12px;top:44px}
-  #handRow .ccard+.ccard{margin-left:var(--hand-overlap,0px)}
-  #handRow .ccard:active{transform:var(--fan,none) translateY(-10px) scale(1.04)}
-  .handBacks{display:flex;gap:3px;flex:none}
-  .handBacks i{width:15px;height:21px;border-radius:3.5px;display:block;
-    background:linear-gradient(150deg,#5b3a7a,#2c1f42);border:1px solid rgba(255,179,200,.5)}
-  #battleActions{flex:none;display:flex;align-items:center;gap:9px;padding-top:7px;min-height:54px}
-  #battleHint{flex:1;min-width:0;color:var(--dim);font-size:12.5px;font-weight:600;line-height:1.5}
-  #endTurnBtn{flex:none;min-height:50px;padding:11px 18px;font-size:15.5px;border-radius:14px}
-  #battleActions .btn{flex:none;padding:10px 14px}
-  #gameResult{position:absolute;z-index:6;left:50%;top:46%;transform:translate(-50%,-50%);
-    width:min(88%,360px);background:var(--panel);border:1px solid rgba(255,92,138,.55);
-    border-radius:20px;padding:22px 18px 14px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.55)}
-  #gameResult[hidden]{display:none}
-  #gameResult h3{margin:0 0 6px;font-size:27px;color:var(--accent2)}
-  #gameResult p{margin:0 0 6px;color:var(--dim);font-size:13.5px;line-height:1.65}
-  #gameResult .btnRow{justify-content:center}
-  #gameBattleWrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-  #gameBattleWrap[hidden]{display:none}
-  /* 背の低い画面ではログとバー類を詰めて、カードの大きさを優先する */
-  @media (max-height:700px){
-    #battleLog{height:34px}
-    .leaderBar{min-height:38px;padding:2px 4px}
-    #turnBanner{font-size:12.5px;min-height:16px}
-    #battleActions{min-height:48px}
-  }
+  /* パック開封画面 */
+  #packWrap{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;
+    max-width:860px;margin:0 auto}
+  #packWrap[hidden]{display:none}
+  #packStage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;padding:8px 16px 4px;overflow:hidden}
+  .packHint{color:var(--dim);font-size:14px;font-weight:700;text-align:center;margin:0;line-height:1.6}
+  .packHint b{color:var(--accent2)}
+  #packActions{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;
+    min-height:64px;padding:6px 16px calc(var(--safe-b) + 12px)}
+  #packActions .btn{min-width:150px;min-height:52px;font-size:16px;border-radius:15px}
+  /* パック本体 */
+  .packVisual{position:relative;width:min(60vw,280px,34dvh);aspect-ratio:5/7.1;border:0;padding:0;
+    border-radius:14px;overflow:hidden;color:#fff;cursor:pointer;flex:none;
+    background:
+      radial-gradient(circle at 50% 38%,rgba(255,255,255,.35),transparent 42%),
+      linear-gradient(160deg,#ff5c8a 0%,#b45cff 55%,#3d2a6e 100%);
+    box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 34px rgba(255,92,138,.35),inset 0 0 0 2px rgba(255,255,255,.35);
+    animation:packFloat 2.6s ease-in-out infinite;touch-action:pan-y}
+  .packVisual::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 46%,transparent 62%);
+    background-size:250% 100%;animation:packShine 3.2s ease-in-out infinite}
+  .packSeal{position:absolute;left:0;right:0;height:38px;display:flex;align-items:center;
+    justify-content:center;font-size:11px;font-weight:900;letter-spacing:.28em;color:rgba(255,255,255,.92);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 7px,rgba(0,0,0,.14) 7px 14px)}
+  .packSeal.top{top:0;border-bottom:2px dashed rgba(255,255,255,.75)}
+  .packSeal.bottom{bottom:0;border-top:2px dashed rgba(255,255,255,.55)}
+  .packBody{position:absolute;inset:38px 0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;text-align:center}
+  .packStar{font-size:64px;line-height:1;text-shadow:0 4px 22px rgba(255,233,168,.85);color:#ffe9a8}
+  .packName{font-size:27px;font-weight:900;letter-spacing:.14em;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .packSub{font-size:13px;font-weight:800;letter-spacing:.3em;color:rgba(255,255,255,.9)}
+  @keyframes packFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+  @keyframes packShine{0%{background-position:120% 0}55%,100%{background-position:-60% 0}}
+  .packVisual.peeling{animation:packPeel .72s ease forwards}
+  .packVisual.peeling .packSeal.top{animation:sealTear .72s ease forwards}
+  @keyframes sealTear{30%{transform:translateY(-6px) rotate(-2deg)}
+    100%{transform:translate(38%,-120%) rotate(16deg);opacity:0}}
+  @keyframes packPeel{25%{transform:scale(1.05) rotate(1.5deg)}
+    60%{transform:scale(1.12);filter:brightness(1.9)}
+    100%{transform:scale(.86) translateY(26px);opacity:0;filter:brightness(2.4)}}
+  /* 裏向きカード (全員同じ裏面でレア度は分からない) */
+  .cardBack{position:relative;width:min(72vw,330px,calc((100dvh - 300px)*.75));aspect-ratio:3/4;
+    border-radius:16px;border:2px solid rgba(255,179,200,.65);padding:0;cursor:pointer;flex:none;color:#fff;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),
+      linear-gradient(155deg,#5b3a7a,#2c1f42 70%);
+    box-shadow:0 20px 46px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+  .cardBack::before{content:"";position:absolute;inset:12px;border:1.5px solid rgba(255,179,200,.55);
+    border-radius:11px}
+  .cardBack .backEmblem{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:52px;color:#ffe9a8;
+    border:2px solid rgba(255,233,168,.75);background:rgba(20,12,34,.55);
+    text-shadow:0 0 18px rgba(255,233,168,.8)}
+  .cardBack:active{transform:scale(.985)}
+  .cardBack.flipOut{animation:flipOut .23s ease-in forwards}
+  @keyframes flipOut{to{transform:perspective(900px) rotateY(88deg) scale(.96)}}
+  /* めくったカードとレア度演出 */
+  .revealWrap{position:relative;flex:none;animation:flipIn .46s ease}
+  .revealWrap .ccard{width:min(72vw,330px,calc((100dvh - 300px)*.75));border-radius:16px;display:block}
+  .revealWrap .ccard .art{font-size:26px}
+  .revealWrap .ccard .cname{font-size:16px;padding-bottom:44px}
+  .revealWrap .ccard .cost{width:36px;height:36px;font-size:20px;top:8px;left:8px}
+  .revealWrap .ccard .stat{min-width:34px;height:34px;font-size:19px;bottom:8px}
+  .revealWrap .ccard .atk{left:8px}.revealWrap .ccard .hp{right:8px}
+  .revealWrap .ccard .traitRow{bottom:88px}
+  .revealWrap .ccard .traitChip{font-size:12px;padding:5px 9px}
+  .revealWrap .ccard .spellBadge{font-size:12.5px;top:8px;right:8px}
+  .revealWrap .ccard .spellEffect{font-size:15px;left:8px;right:8px;bottom:9px}
+  .revealWrap .ccard .rarityBadge{font-size:13px;top:8px;padding:5px 11px}
+  @keyframes flipIn{0%{transform:perspective(900px) rotateY(-88deg) scale(.96)}
+    70%{transform:perspective(900px) rotateY(7deg) scale(1.02)}
+    100%{transform:none}}
+  .revealWrap::before{content:"";position:absolute;inset:-26px;z-index:-1;border-radius:32px;
+    opacity:0;pointer-events:none}
+  .revealWrap.rarity-R::before{opacity:1;background:radial-gradient(closest-side,rgba(230,238,248,.55),transparent);
+    filter:blur(6px);animation:glowPulse 1.6s ease-in-out infinite}
+  .revealWrap.rarity-SR::before{opacity:1;background:radial-gradient(closest-side,rgba(255,214,92,.75),transparent);
+    filter:blur(6px);animation:glowPulse 1.3s ease-in-out infinite}
+  .revealWrap.rarity-UR::before{opacity:1;inset:-38px;
+    background:conic-gradient(from 0deg,#ff5c8a,#ffb35c,#ffe95c,#5ce88a,#5cc8ff,#b45cff,#ff5c8a);
+    filter:blur(22px);animation:urSpin 2.6s linear infinite}
+  @keyframes glowPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.07);opacity:1}}
+  @keyframes urSpin{to{transform:rotate(360deg)}}
+  .revealWrap .shineSweep{position:absolute;inset:0;border-radius:16px;overflow:hidden;pointer-events:none;z-index:5}
+  .revealWrap .shineSweep::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:55%;
+    transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+    animation:shineSweep .8s ease .12s forwards}
+  @keyframes shineSweep{to{left:130%}}
+  .revealWrap .spark{position:absolute;left:50%;top:50%;z-index:6;width:7px;height:7px;border-radius:50%;
+    pointer-events:none;opacity:0;background:#ffe9a8;box-shadow:0 0 10px 2px rgba(255,233,168,.8);
+    animation:sparkFly .85s ease-out forwards}
+  .revealWrap.rarity-UR .spark{background:#fff;box-shadow:0 0 12px 3px rgba(255,140,220,.9)}
+  @keyframes sparkFly{0%{opacity:0;transform:rotate(var(--a)) translateY(-30px) scale(.5)}
+    25%{opacity:1}
+    100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d,190px))) scale(1.15)}}
+  .newBadge{position:absolute;z-index:7;top:-13px;right:-10px;transform:rotate(9deg);
+    background:linear-gradient(135deg,#ff5c8a,#ff8a5c);color:#fff;font-size:15px;font-weight:900;
+    padding:6px 14px;border-radius:999px;border:2px solid #fff;box-shadow:0 6px 18px rgba(255,92,138,.6);
+    animation:newPop .45s ease}
+  @keyframes newPop{0%{transform:rotate(9deg) scale(0)}70%{transform:rotate(9deg) scale(1.25)}
+    100%{transform:rotate(9deg) scale(1)}}
+  .revealMeta{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+  .revealMeta .rarityWord{font-size:17px;font-weight:900}
+  .revealMeta .rarityWord.N{color:#e8b98a}.revealMeta .rarityWord.R{color:#e6edf5}
+  .revealMeta .rarityWord.SR{color:#ffe9a8}.revealMeta .rarityWord.UR{color:#ffd3f2}
+  .revealMeta .ownCount{color:var(--dim);font-size:13px;font-weight:800}
+  /* 進行表示とめくり済みミニカード */
+  .packProgress{display:flex;align-items:center;gap:12px}
+  .packDots{display:flex;gap:7px}
+  .packDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.3)}
+  .packDots i.done{background:var(--accent);border-color:var(--accent)}
+  .packDots i.now{background:#fff;border-color:#fff;transform:scale(1.3)}
+  .packCount{font-size:14px;font-weight:900;color:var(--accent2)}
+  .packMinis{display:flex;gap:7px;justify-content:center;min-height:52px}
+  .packMinis .mini{width:38px;aspect-ratio:3/4;border-radius:6px;flex:none;position:relative}
+  .packMinis .miniBack{border:1.5px solid rgba(255,179,200,.55);
+    background:linear-gradient(155deg,#5b3a7a,#2c1f42)}
+  .packMinis .miniBack::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;color:#ffe9a8;font-size:15px}
+  .packMinis .mini .ccard{width:100%;border-radius:6px;pointer-events:none}
+  .packMinis .mini .ccard .cname,.packMinis .mini .ccard .cost,.packMinis .mini .ccard .stat,
+  .packMinis .mini .ccard .traitRow,.packMinis .mini .ccard .spellBadge,
+  .packMinis .mini .ccard .spellEffect,.packMinis .mini .ccard .artKindBadge{display:none}
+  .packMinis .mini .ccard .rarityBadge{font-size:7.5px;top:2px;padding:2px 4px}
+  .packMinis .mini .ccard .art{font-size:8px;padding:22% 4% 8%}
+  .packMinis .mini.current{outline:2px solid #fff;outline-offset:2px}
+  /* 結果一覧 */
+  .resultGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:760px}
+  .resultGrid .resultCard{display:flex;flex-direction:column;gap:5px;min-width:0;
+    animation:resultIn .5s ease backwards}
+  .resultGrid .ccard{width:100%}
+  .resultGrid .ccard .art{font-size:12px}
+  .resultGrid .ccard .cname{font-size:9.5px;padding-bottom:22px}
+  .resultGrid .ccard .cost{width:18px;height:18px;font-size:11px;top:3px;left:3px}
+  .resultGrid .ccard .stat{min-width:17px;height:17px;font-size:10.5px;bottom:3px}
+  .resultGrid .ccard .atk{left:3px}.resultGrid .ccard .hp{right:3px}
+  .resultGrid .ccard .traitRow{display:none}
+  .resultGrid .ccard .spellBadge{font-size:8px;top:3px;right:3px;padding:2px 5px}
+  .resultGrid .ccard .spellEffect{font-size:8.5px;left:3px;right:3px;bottom:3px}
+  .resultGrid .ccard .rarityBadge{font-size:8px;top:3px;padding:2px 5px}
+  .resultGrid .ccard .artKindBadge{display:none}
+  .resultGrid .ownBadge{min-height:24px;font-size:11px}
+  .resultGrid .ownBadge.isNew{color:#fff;border-color:transparent;
+    background:linear-gradient(135deg,#ff5c8a,#ff8a5c)}
+  @keyframes resultIn{0%{opacity:0;transform:translateY(18px) scale(.92)}100%{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .packVisual,.packVisual::before,.ccard.rarity-UR::after,.revealWrap,
+    .revealWrap::before,.revealWrap .shineSweep::after,.revealWrap .spark,
+    .newBadge,.resultGrid .resultCard{animation:none}}
 
   /* カード拡大・編集シート */
   .cardSheetOverlay{position:fixed;inset:0;z-index:55;background:rgba(6,4,12,.72);
@@ -716,9 +739,7 @@
   .cardSheet .bigCardWrap .ccard .traitRow{bottom:84px}
   .cardSheet .bigCardWrap .ccard .traitChip{font-size:12px;padding:5px 9px}
   .cardSheet .bigCardWrap .ccard .spellEffect{font-size:14px;left:7px;right:7px;bottom:9px}
-  .cardSheet .bigCardWrap .ccard .evoBadge,
   .cardSheet .bigCardWrap .ccard .spellBadge{font-size:12px;top:7px;right:7px}
-  .cardSheet .bigCardWrap .ccard .growthBadge{font-size:11.5px;top:44px;right:7px}
   .cardSheet .bigCardWrap .ccard .rarityBadge{font-size:12.5px;top:7px;padding:4px 10px}
   .statEditRow{display:flex;align-items:center;gap:10px;margin:0 0 11px}
   .statEditRow .lab{flex:none;width:74px;font-size:13.5px;font-weight:700}
@@ -777,8 +798,8 @@
       <div class="who"><span id="moodDot"></span><span id="bubbleName">Character Talk</span></div>
       <p id="lineText" class="round"></p>
     </div>
-    <button id="gameBtn" class="barBtn" type="button" title="カードバトル"
-      aria-label="カードバトルを開く">
+    <button id="gameBtn" class="barBtn" type="button" title="カードパック"
+      aria-label="カードパックを開く">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="11" height="15" rx="2" transform="rotate(-8 9 13.5)"/><rect x="10" y="3.5" width="11" height="15" rx="2" transform="rotate(8 15.5 11)"/><path d="M15.5 8.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L13.6 10.3l2-.3z" fill="currentColor" stroke="none"/></svg>
     </button>
     <button id="countdownBtn" class="barBtn" type="button" hidden title="カウントダウン"
@@ -860,22 +881,15 @@
   <div class="panel" id="panel-video" hidden></div>
 </section>
 
-<section id="gameOverlay" class="overlay" hidden aria-label="カードバトル">
+<section id="gameOverlay" class="overlay" hidden aria-label="カードパック">
   <div class="ovHead">
-    <h2 id="gameTitle">カードバトル</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">イラスト・音声は端末内のみ</span>
-    <button class="closeBtn" id="gameClose" type="button" aria-label="ゲームを閉じてホームへ戻る">✕</button>
+    <h2 id="gameTitle">カードパック</h2><span id="saveStatusGame" style="font-size:11.5px;color:var(--dim)">イラスト・音声は端末内のみ</span>
+    <button class="closeBtn" id="gameClose" type="button" aria-label="カードパックを閉じてホームへ戻る">✕</button>
   </div>
   <div class="panel" id="gameHome"></div>
-  <div id="gameBattleWrap" hidden>
-    <div id="gameBattle"></div>
-    <div id="gameResult" hidden>
-      <h3 id="gameResultTitle"></h3>
-      <p id="gameResultText"></p>
-      <div class="btnRow">
-        <button class="btn primary" id="gameRematch" type="button">再戦</button>
-        <button class="btn" id="gameResultHome" type="button">ゲームホーム</button>
-      </div>
-    </div>
+  <div id="packWrap" hidden>
+    <div id="packStage"></div>
+    <div id="packActions"></div>
   </div>
 </section>
 
@@ -1239,24 +1253,18 @@ function cleanSceneBarrageComments(v){
   }
   return out;
 }
-/* カードバトルのカードプール (80枚)・デッキ選択 (20枚) と設定。
+/* カードパック開封のカードプール (80枚) とコレクション記録。
    カードイラスト本体は IndexedDB (gameMeta/gameBlobs) にだけ保存し、ここには
-   名前・コスト・攻撃力・体力・種類・特性・呪文効果を持つ。
-   フィールド3体・デッキ20枚の中間ルールで、カードを大きく表示する。
-   初期デッキはプールからバランスよく選んだ20枚。
+   名前・レア度・コスト・攻撃力・体力・種類・特性・呪文効果と、
+   所持枚数 (collection)・通算開封パック数 (packsOpened) を持つ。
    カード名は一般的な機能名のみ (画像は未設定でグラデーション表示) */
-const GAME_DECK_SIZE=20;    // デッキ枚数 (プール80枚から選ぶ)
-const GAME_FIELD_MAX=3;     // フィールド上限 (その分カードを大きく表示)
-const GAME_LEADER_HP=15;    // リーダー体力 (回復の上限も同じ)
-const GAME_EP_FIRST=2;      // 進化ポイント (先攻)
-const GAME_EP_SECOND=3;     // 進化ポイント (後攻)
-const GAME_EVOLVE_TURN=4;   // 進化可能になるターン (両者とも)
-const GAME_EXCITE_MAX=3;    // 興奮の成長上限 (+3/+3まで)
+const PACK_SIZE=5;          // 1パックの枚数
+const RARITY_RATES={ N:60, R:25, SR:12, UR:3 }; // 排出率 (%)
 const CARD_TRAITS={
-  rush:{ label:"突撃", desc:"召喚したターンから相手フォロワーへ攻撃できる（リーダーへは不可）" },
-  guard:{ label:"守護", desc:"このフォロワーがいる限り、相手は守護フォロワー以外を攻撃できない" },
-  storm:{ label:"疾走", desc:"召喚したターンから相手フォロワー・リーダーへ攻撃できる" },
-  excite:{ label:"興奮", desc:"自分のターン開始時に攻撃力+1／体力+1（最大+3/+3まで成長）" }
+  rush:{ label:"突撃", desc:"素早い一撃が得意" },
+  guard:{ label:"守護", desc:"仲間を守る盾役" },
+  storm:{ label:"疾走", desc:"風のように駆け抜ける" },
+  excite:{ label:"興奮", desc:"熱くなるほど強くなる" }
 };
 const CARD_RARITIES={
   N:{ label:"N", frame:"銅" }, R:{ label:"R", frame:"銀" },
@@ -1275,9 +1283,9 @@ function presetRarity(num){
   return "N";
 }
 const SPELL_KINDS={
-  damage:{ label:"ダメージ", desc:"相手フォロワー1体にダメージ" },
-  heal:{ label:"回復", desc:"自分のリーダーを回復（上限"+GAME_LEADER_HP+"）" },
-  draw:{ label:"ドロー", desc:"カードを引く" }
+  damage:{ label:"ダメージ", desc:"ダメージを与える呪文" },
+  heal:{ label:"回復", desc:"回復の呪文" },
+  draw:{ label:"ドロー", desc:"カードを引く呪文" }
 };
 /* [名前,コスト,攻撃力,体力,特性[]] / 呪文は [名前,コスト,0,1,[],呪文種別,数値] */
 const CARD_PRESET=[
@@ -1299,17 +1307,15 @@ const CARD_PRESET=[
   ["疾風の斥候",1,2,1,["rush"]],["突撃兵",2,3,2,["rush"]],
   ["猛牛",3,4,2,["rush"]],["騎兵隊長",4,5,3,["rush"]],
   ["暴走ゴーレム",5,6,4,["rush"]],["突撃竜",6,7,5,["rush"]],
-  /* 守護6（攻撃低め。場3枚では強いので体力は控えめ。
-     守護像だけは先攻の守りを支えるため現行維持。シミュレーションで
-     全部下げると後攻55.8%まで偏り、守護像を残すと後攻52.7%だった） */
+  /* 守護6（攻撃低め・体力高め） */
   ["盾の妖精",1,0,2,["guard"]],["城壁兵",2,1,4,["guard"]],
   ["鉄壁の騎士",3,2,5,["guard"]],["守護像",4,3,7,["guard"]],
   ["聖盾の巨人",5,4,7,["guard"]],["古代の門番",7,5,9,["guard"]],
-  /* 疾走5（リーダー体力15では打点が重いので、コスト3以上は攻撃力控えめ） */
+  /* 疾走5 */
   ["風の盗賊",2,2,1,["storm"]],["疾走の狼",3,2,2,["storm"]],
   ["空駆ける騎士",4,3,3,["storm"]],["雷の獣",5,4,4,["storm"]],
   ["嵐の竜",7,6,6,["storm"]],
-  /* 興奮5（初期スタッツ低め、生き残ると成長） */
+  /* 興奮5（初期スタッツ低め） */
   ["興奮する小鬼",1,1,1,["excite"]],["熱血兵士",2,1,3,["excite"]],
   ["興奮する獣",3,2,3,["excite"]],["高揚する騎士",4,3,4,["excite"]],
   ["興奮する巨人",5,4,5,["excite"]],
@@ -1325,18 +1331,7 @@ const CARD_PRESET=[
   ["双剣士",4,4,4],["岩の巨人",5,5,5],["氷竜",6,6,6],
   ["炎の巨像",7,8,6],["星の竜",8,8,8]
 ];
-/* 初期デッキ20枚 (カード番号)。コスト1×4/2×5/3×4/4×3/5×2/6×1/7×1、
-   突撃3・守護2・疾走2・興奮3・呪文2(ダメージ)を含む */
-const DEFAULT_DECK_NUMS=[
-  1,2,41,63,
-  7,42,48,53,59,
-  15,43,60,65,
-  23,50,76,
-  29,62,
-  34,
-  57
-];
-/* 中間ルール調整前のプリセット数値 [コスト,攻撃力,体力,呪文数値]。
+/* 旧プリセット数値 [コスト,攻撃力,体力,呪文数値]。
    保存済みカードがこれと一致する場合は未編集とみなして新しい
    プリセット数値へ移行する。編集済みの数値は上書きしない */
 const OLD_PRESET_STATS={
@@ -1354,39 +1349,8 @@ function presetCards(){
     traits:Array.isArray(c[4])?c[4].slice():[],
     spellKind:c[5]||"damage", spellValue:c[6]||2 }));
 }
-function defaultDeckIds(){ return DEFAULT_DECK_NUMS.map(n=>"card"+n); }
-/* 旧ルール (デッキ40枚) の選択を20枚へ移行する。おすすめ20枚と
-   重なる分を優先し、残りは今のデッキからコストカーブに沿って補う。
-   カード自体の編集・画像・名前はそのまま残る */
-function migrateDeckTo20(deck,cards){
-  if(deck.length<=GAME_DECK_SIZE) return deck;
-  const byId=new Map(cards.map(c=>[c.id,c]));
-  const chosen=defaultDeckIds().filter(id=>deck.includes(id));
-  const chosenSet=new Set(chosen);
-  const rest=deck.filter(id=>!chosenSet.has(id));
-  const bucket=c=>Math.min(7,Math.max(1,c?c.cost:1));
-  const target={1:4,2:5,3:4,4:3,5:2,6:1,7:1};
-  const count={}; let spells=0;
-  const note=id=>{ const c=byId.get(id), b=bucket(c);
-    count[b]=(count[b]||0)+1; if(c&&c.type==="spell") spells++; };
-  chosen.forEach(note);
-  while(chosen.length<GAME_DECK_SIZE&&rest.length){
-    let bestI=0, bestScore=-Infinity;
-    rest.forEach((id,i)=>{
-      const c=byId.get(id), b=bucket(c);
-      let score=((target[b]||0)-(count[b]||0))*10-i*0.01;
-      if(c&&c.type==="spell"&&spells>=3) score-=25;
-      if(c&&c.type!=="spell"&&(c.traits||[]).length) score+=2;
-      if(score>bestScore){ bestScore=score; bestI=i; }
-    });
-    const id=rest.splice(bestI,1)[0];
-    chosen.push(id); note(id);
-  }
-  return chosen;
-}
 function defaultGame(){
-  return { sound:true, cpuMirror:false, cpuCardVoice:true, wins:0, losses:0, rulesVersion:2,
-    cards:presetCards(), deck:defaultDeckIds() };
+  return { sound:true, cards:presetCards(), collection:{}, packsOpened:0 };
 }
 function cleanGame(v){
   const d=defaultGame();
@@ -1394,10 +1358,7 @@ function cleanGame(v){
   const clampInt=(x,min,max,def)=>{ x=Math.round(Number(x));
     return isFinite(x)?Math.min(max,Math.max(min,x)):def; };
   d.sound=v.sound!==false;
-  d.cpuMirror=v.cpuMirror===true;
-  d.cpuCardVoice=v.cpuCardVoice!==false; // CPUのカード使用時音声 (初期オン)
-  d.wins=clampInt(v.wins,0,999999,0);
-  d.losses=clampInt(v.losses,0,999999,0);
+  d.packsOpened=clampInt(v.packsOpened,0,999999,0);
   /* カードは常に80枚プール。旧版の40枚は先頭にそのまま残り、
      足りない分（追加40枚）は初期値で補う */
   if(Array.isArray(v.cards)){
@@ -1434,25 +1395,22 @@ function cleanGame(v){
         spellValue:clampInt(c.spellValue,1,15,preset.spellValue) };
     });
   }
-  /* デッキ選択が無い旧データは初期デッキ20枚を採用する。
-     旧ルール (rulesVersion無し) で20枚を超える選択は20枚へ移行し、
-     それ以外の編集中の枚数はそのまま保持する（対戦開始時にチェック） */
-  if(Array.isArray(v.deck)){
+  /* コレクション (所持枚数)。旧データには無いので
+     空から始まる。カード編集・イラスト・音声はそのまま引き継ぐ */
+  if(v.collection&&typeof v.collection==="object"&&!Array.isArray(v.collection)){
     const valid=new Set(d.cards.map(c=>c.id));
-    /* 同じカードは2枚まで。旧デッキ (各1枚×20) はそのまま移行される */
-    const counts={};
-    d.deck=v.deck.filter(id=>{
-      if(!valid.has(id)||(counts[id]||0)>=2) return false;
-      counts[id]=(counts[id]||0)+1; return true;
-    }).slice(0,160);
-    if(!(Number(v.rulesVersion)>=2)) d.deck=migrateDeckTo20(d.deck,d.cards);
+    for(const id of Object.keys(v.collection)){
+      if(!valid.has(id)) continue;
+      const n=clampInt(v.collection[id],0,999999,0);
+      if(n>0) d.collection[id]=n;
+    }
   }
   return d;
 }
 function defaultSettings(){
   return {
     name:"Character Talk", affection:0, tapCount:0,
-    game:defaultGame(), // カードバトル (デッキ20枚・勝敗・設定)
+    game:defaultGame(), // カードパック (カード80枚・コレクション・開封記録)
     voiceEnabled:true, voicePitch:1.1, voiceRate:1.0,
     bubbleEnabled:false, // セリフ吹き出しは初期オフ (旧保存データに無ければオフ)
     commentsEnabled:true, commentOpacity:100, commentIntervals:[2,1,0.5],
@@ -1537,7 +1495,7 @@ function loadSettings(){
     d.idleBgmVolume = Math.min(100,Math.max(0,Math.round(Number.isFinite(Number(d.idleBgmVolume))?Number(d.idleBgmVolume):50)));
     d.sceneNames=cleanNameMap(d.sceneNames,SCENES);
     d.partNames=cleanNameMap(d.partNames,PARTS);
-    /* 旧保存データにはゲーム設定が無いので、その場合は初期デッキ */
+    /* 旧保存データにはカード設定が無いので、その場合は初期値 */
     d.game=cleanGame(d.game);
     d.talkChoices=cleanTalkChoices(d.talkChoices)||clone(DEFAULT_TALK_CHOICES);
     d.miscLines=cleanMiscLines(d.miscLines)||clone(DEFAULT_MISC_LINES);
@@ -2357,9 +2315,9 @@ let pendingVoiceRetry=null; // 自動再生制限で拒否されたセリフ (�
    capAt は終了イベントを取りこぼした場合の保険の期限で、これを
    過ぎたら再生終了とみなして数え直す (voicePlayingNow 参照) */
 let voiceLineBusy=false, voiceBusyOwner=null, voiceBusySeq=0;
-/* カード使用時音声も解錠済みの voiceAudioEl で鳴らす (端末読み上げには
+/* カード音声も解錠済みの voiceAudioEl で鳴らす (端末読み上げには
    化けさせない)。待機セリフ等が割り込むときは finishCardVoice で
-   終了を確定させ、CPUの進行待ち (waitCardVoice) も解く */
+   終了を確定させる。 */
 let cardVoicePlayingKey=null, cardVoicePromise=null, cardVoiceResolve=null;
 let cardVoiceOwner=null, cardVoiceSeq=0;
 function finishCardVoice(pauseElement){
@@ -3975,7 +3933,7 @@ function renderBasic(){
     <p class="note">キャラ名・場面名・パーツ名・セリフ・コメント・話しかける選択肢など、変更できる文言だけを空欄に戻します（キャラ名・場面名・パーツ名は既定の機能名に、コメントの見た目の配分は初期値に戻ります）。動画・音声とその割り当て、好感度、その他の設定はそのまま残ります。初期化する前に、必要なら上の「文言を書き出す」か下のバックアップで書き出しておいてください。</p>
     <div class="btnRow"><button class="btn danger" id="resetTextsBtn" type="button">文言を初期化</button></div>
     <h3>バックアップ</h3>
-    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードバトルのデッキ設定をJSONで書き出します。動画ファイルとカードのイラスト（画像・ループ動画）・カード使用時音声自体は含まれないので、動画は動画タブの各動画から個別に保存し、カードのイラストと音声はゲーム画面で取り込み直してください。</p>
+    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードのコレクション・開封記録をJSONで書き出します。動画ファイルとカードのイラスト（画像・ループ動画）・カード音声自体は含まれないので、動画は動画タブの各動画から個別に保存し、カードのイラストと音声はカード画面で取り込み直してください。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportBtn" type="button">書き出す</button>
       <label class="btn fileLabel" for="backupInput" tabindex="0" role="button">読み込む</label>
@@ -4286,7 +4244,7 @@ function textForAudioKey(key){
   if(p[0]==="transition") return ((S.transitionLines||{})[p[1]]||[])[Number(p[2])]||"";
   if(p[0]==="idleLine") return ((((S.idleLines||{})[p[1]]||[])[Number(p[2])])||[])[Number(p[3])]||"";
   if(p[0]==="idleBgm") return ""; // 背景音は音声のみ (読み上げなし)
-  if(p[0]==="card") return ""; // カード使用時音声も音声のみ (読み上げなし)
+  if(p[0]==="card") return ""; // カード音声も音声のみ (読み上げなし)
   if(p[0]==="misc") return p[1]==="greeting"
     ? (S.miscLines.greeting||"")
     : ((S.miscLines.levelUp||[])[Number(p[2])]||"");
@@ -4308,7 +4266,7 @@ function audioKeyLabel(key){
     const m=/^card(\d+)$/.exec(p[1]||"");
     const c=m&&S.game&&S.game.cards?S.game.cards[Number(m[1])-1]:null;
     const nm=c&&c.name&&c.name.trim()?c.name.trim():(m?"カード"+m[1]:p[1]);
-    return "カード「"+nm+"」の使用時音声";
+    return "カード「"+nm+"」のカード音声";
   }
   if(p[0]==="misc") return p[1]==="greeting"?"起動時のセリフ"
     :"興奮度UP時のセリフ（"+(Number(p[2])===0?"低→中":"中→高")+"）";
@@ -4707,7 +4665,7 @@ function renderTapPanel(){
         <textarea class="textIn" rows="2" maxlength="120" data-cd-after="${dest}:${i}" aria-label="${esc(sceneLabel(dest))}用・カウントダウン後のセリフ${i+1}" placeholder="0の後に喋るセリフ${i+1}">${esc(t)}</textarea></div>
         ${audioRowHTML(`countdownAfter:${dest}:${i}`)}`).join("")}`).join("")}
     <h3>候補音声（${candidates.size}本）</h3>
-    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。カードの使用時音声も候補から選んでセットでき、下の一括削除では消えません（カード編集画面で外してください）。名前は一覧で直接変えられます。mp4 も候補に取り込めて、背景音枠へセットできます（音声だけ取り出して保存する場合があります）。</p>
+    <p class="note">使うかもしれない音声を、名前を付けてここに取っておけます。各セリフの「候補から選ぶ」で名前検索・試聴してからセットでき、セット済みの音声も「候補へ保存」で退避できます。候補はセット済み音声とは別に数えるので、下の一括削除でも消えません。カード音声も候補から選んでセットでき、下の一括削除では消えません（カード編集画面で外してください）。名前は一覧で直接変えられます。mp4 も候補に取り込めて、背景音枠へセットできます（音声だけ取り出して保存する場合があります）。</p>
     <div class="field">
       <input class="textIn" id="candidateSearch" type="search" value="${esc(candidateSearchQuery)}" placeholder="候補の名前で検索" aria-label="候補音声を名前で検索">
     </div>
@@ -4722,7 +4680,7 @@ function renderTapPanel(){
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
       <button class="btn danger" id="audioBulkDelete" type="button" ${bulkAudioCount?"":"disabled"}>音声ファイルをすべて削除（${bulkAudioCount}本）</button>
     </div>
-    <p class="note">取り込み済み音声: ${audios.size}本（端末内のみに保存。カード使用時音声 ${audios.size-bulkAudioCount}本を含む）。一括削除してもセリフ文・候補音声（${candidates.size}本）・カード使用時音声は消えません。</p>`;
+    <p class="note">取り込み済み音声: ${audios.size}本（端末内のみに保存。カード音声 ${audios.size-bulkAudioCount}本を含む）。一括削除してもセリフ文・候補音声（${candidates.size}本）・カード音声は消えません。</p>`;
   p.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{ lineKindSel=b.dataset.kind; renderTapPanel(); }));
   p.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",()=>{ lineZoneSel=b.dataset.zone; renderTapPanel(); }));
   p.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{ lineStageSel=Number(b.dataset.stage); renderTapPanel(); }));
@@ -4789,7 +4747,7 @@ function renderTapPanel(){
     try{
       /* 候補音声は同じストアに candidate: キーで入っているので、
          セット済み音声のキーだけを消して候補は残す。
-         カード使用時音声 (card:) も残す */
+         カード音声 (card:) も残す */
       for(const key of [...audios.keys()].filter(k=>!k.startsWith("card:"))){
         await idbDel("audioMeta",key);
         await idbDel("audioBlobs",key);
@@ -4801,7 +4759,7 @@ function renderTapPanel(){
     for(const url of cdAudioCache.values()) if(url) URL.revokeObjectURL(url);
     cdAudioCache.clear();
     renderTapPanel();
-    toast(`音声ファイル${n}本をすべて削除しました（セリフ文・候補音声・カード使用時音声は残っています）`,5000);
+    toast(`音声ファイル${n}本をすべて削除しました（セリフ文・候補音声・カード音声は残っています）`,5000);
   });
   p.scrollTop=panelScroll; // 描き直しでスクロール位置が飛ばないようにする
 }
@@ -5402,7 +5360,7 @@ function exportBackup(){
     comments:S.comments, sceneBarrageComments:S.sceneBarrageComments,
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
-    game:S.game, // カードバトルのデッキ・勝敗・設定 (画像本体は含まない)
+    game:S.game, // カード・コレクション・開封記録 (画像本体は含まない)
     assignmentsByTitle:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,S.assignments.idle[sc.id].map(titleOf)])),
       reaction:Object.fromEntries(ZONES.map(z=>[z.id,S.assignments.reaction[z.id].map(titleOf)])),
@@ -5617,13 +5575,13 @@ function resetTexts(){
   toast("文言を初期化しました。動画・音声と割り当てはそのままです",5000);
 }
 
-/* ---------- カードバトル ---------- */
-/* デッキ20枚・フィールド3体でCPUと対戦するターン制カードゲーム。カードの名前・
-   コスト・攻撃力・体力は S.game.cards (端末内保存)、イラスト
-   (画像/ループ動画) 本体は IndexedDB (gameMeta/gameBlobs) に、
-   使用時音声は audioMeta/audioBlobs に "card:cardN" キーでだけ保存する。
-   対戦中は
-   gameOverlay が開いているため、待機セリフ・背景音・コメントは
+/* ---------- カードパック開封 ---------- */
+/* プール80枚から5枚入りのパックをむいて1枚ずつめくり、コレクションに
+   集める。カードの名前・レア度・コスト・攻撃力・体力等は S.game.cards、
+   所持枚数と通算開封数は S.game.collection / packsOpened (端末内保存)、
+   イラスト (画像/ループ動画) 本体は IndexedDB (gameMeta/gameBlobs) に、
+   カード音声は audioMeta/audioBlobs に "card:cardN" キーでだけ保存する。
+   開封中は gameOverlay が開いているため、待機セリフ・背景音・コメントは
    既存の判定 (idleBaseEligible / homeVisible) で止まる */
 let pendingCardId=null;         // イラスト取り込み先のカードid
 let cardEditIdx=0;             // 編集中のカード番号
@@ -5637,8 +5595,8 @@ function cardGradient(cost){
 function cardEffectText(c){
   if(c.type==="spell"){
     const k=SPELL_KINDS[c.spellKind]||SPELL_KINDS.damage;
-    if(c.spellKind==="damage") return "呪文：相手フォロワー1体に"+c.spellValue+"ダメージ";
-    if(c.spellKind==="heal") return "呪文：自分のリーダーを"+c.spellValue+"回復（上限"+GAME_LEADER_HP+"）";
+    if(c.spellKind==="damage") return "呪文：ダメージ"+c.spellValue;
+    if(c.spellKind==="heal") return "呪文：回復"+c.spellValue;
     return "呪文：カードを"+c.spellValue+"枚引く";
   }
   const traits=(c.traits||[]).filter(t=>CARD_TRAITS[t]);
@@ -5651,21 +5609,18 @@ function spellEffectShort(c){
   if(c.spellKind==="heal") return "回復 "+c.spellValue;
   return "ドロー "+c.spellValue;
 }
-/* カード使用時音声のキー。CPUの初期デッキ (cpu1 等) も対応する
-   カード枠 (card1 等) の音声を使う */
+/* カード音声のキー (card:cardN) */
 function cardVoiceKey(cardId){
-  const m=/^cpu(\d+)$/.exec(String(cardId||""));
-  return "card:"+(m?"card"+m[1]:String(cardId||""));
+  return "card:"+String(cardId||"");
 }
 function stopCardVoice(){ finishCardVoice(true); }
-/* フォロワーを出した／呪文を使ったときに鳴らす。音声未設定なら無音で、
+/* パックでカードをめくったときに鳴らす。音声未設定なら無音で、
    端末読み上げには化けさせない。再生は解錠済みの voiceAudioEl 経由。
    戻り値は「鳴らす予定か」(効果音を重ねない判定に使う) */
 function playCardVoiceById(cardId,opts){
   opts=opts||{};
   const key=cardVoiceKey(cardId);
   if(opts.trial&&cardVoicePlayingKey===key){ stopCardVoice(); return true; }
-  if(opts.side==="cpu"&&!S.game.cpuCardVoice) return false;
   if(!audios.has(key)) return false;
   if(candidatePlayingId) stopCandidatePlay();
   finishCardVoice(true); // 前のカード音声は止めて新しい方を優先する
@@ -5679,7 +5634,7 @@ function playCardVoiceById(cardId,opts){
   voiceAudioEl.onerror=()=>{
     if(cardVoiceSeq!==seq) return;
     markBroken("audio",key);
-    toastBrokenOnce("audio",key,"カード使用時音声を再生できませんでした。カード編集画面から取り込み直してください");
+    toastBrokenOnce("audio",key,"カード音声を再生できませんでした。カード編集画面から取り込み直してください");
     done();
   };
   voiceAudioEl.onended=done;
@@ -5692,7 +5647,7 @@ function playCardVoiceById(cardId,opts){
     if(!r){
       if(!connErr){
         markBroken("audio",key);
-        toastBrokenOnce("audio",key,"カード使用時音声の保存データが壊れています。カード編集画面から取り込み直してください");
+        toastBrokenOnce("audio",key,"カード音声の保存データが壊れています。カード編集画面から取り込み直してください");
       }
       done(); return;
     }
@@ -5714,10 +5669,10 @@ function playCardVoiceById(cardId,opts){
     }catch(err){
       if(cardVoiceSeq!==seq) return; // 次の音声に割り込まれただけ
       if(err&&err.name==="NotAllowedError")
-        toast("カード使用時音声を再生できませんでした。画面を一度タップしてから試してください",6000);
+        toast("カード音声を再生できませんでした。画面を一度タップしてから試してください",6000);
       else{
         markBroken("audio",key);
-        toastBrokenOnce("audio",key,"カード使用時音声を再生できませんでした。カード編集画面から取り込み直してください");
+        toastBrokenOnce("audio",key,"カード音声を再生できませんでした。カード編集画面から取り込み直してください");
       }
       done();
     }
@@ -5725,22 +5680,9 @@ function playCardVoiceById(cardId,opts){
   if(opts.trial&&!$("#cardEditor").hidden) renderCardEditor(); // 試聴→停止表示へ
   return true;
 }
-function playCardVoice(side,inst){
-  return playCardVoiceById(inst&&(inst.artId||inst.cardId),{side:side});
-}
-/* CPUの次の行動でカード音声が途切れないよう、鳴り終わるまで待つ
-   (対戦を閉じたら token が変わるので待たない。長すぎる音声は20秒で打ち切る) */
-async function waitCardVoice(token){
-  const pr=cardVoicePromise;
-  if(!pr) return;
-  const deadline=Date.now()+20000;
-  while(cardVoicePromise===pr&&B&&B.token===token&&Date.now()<deadline){
-    await Promise.race([pr,sleep(250)]);
-  }
-}
-/* ループ動画イラストの要素は描き直し (renderBattle 等) のたびに
+/* ループ動画イラストの要素は描き直し (renderPack 等) のたびに
    作り直すと最初から再生し直してしまうため、キーごとに要素自体を
-   保持して差し替える。手札→フィールドへ移っても同じ要素を使う */
+   保持して差し替える */
 const gameArtVideoEls=new Map(); // artKey -> {cardId, el}
 function clearPreservedCardVideos(cardId){
   for(const [key,rec] of [...gameArtVideoEls.entries()]){
@@ -5771,10 +5713,10 @@ function resumeCardVideos(root){
     if(pr&&pr.catch) pr.catch(()=>{});
   });
 }
-/* カード1枚のHTML。c はカード定義または対戦中インスタンス形。
+/* カード1枚のHTML。c はカード定義形。
    イラストは画像かループ動画のどちらか一方。動画は opts.artMode="play"
-   (フィールド・手札・拡大・編集) で音なしループ再生し、それ以外
-   (デッキ一覧・プール一覧) ではポスター静止表示にして負荷を避ける。
+   (めくり・拡大・編集) で音なしループ再生し、それ以外
+   (一覧・結果・ミニ表示) ではポスター静止表示にして負荷を避ける。
    無ければグラデーション＋名前を表示する */
 function cardHTML(c,opts){
   opts=opts||{};
@@ -5782,7 +5724,7 @@ function cardHTML(c,opts){
   const artMeta=artId?gameImages.get(artId):null;
   const isVideoArt=!!(artMeta&&artMeta.kind==="video");
   const artMode=opts.artMode==="play"?"play":"poster";
-  const artKey=opts.artKey||(opts.uid!=null?"battle:"+opts.uid:artId+":"+artMode);
+  const artKey=opts.artKey||(artId+":"+artMode);
   let artInner;
   if(artMeta&&isVideoArt&&artMode==="play"){
     artInner=`<video data-card-video="${esc(artId)}" data-art-key="${esc(artKey)}" muted loop playsinline autoplay preload="auto"${artMeta.poster?` poster="${esc(artMeta.poster)}"`:""} aria-hidden="true"></video>`;
@@ -5796,39 +5738,30 @@ function cardHTML(c,opts){
     artInner=`<span class="artName">${esc(c.name)}</span>`;
   }
   const isSpell=c.type==="spell";
-  const hurt=!isSpell&&c.maxHp!=null&&c.hp<c.maxHp;
   const rarity=CARD_RARITIES[c.rarity]?c.rarity:"N";
   const cls=["ccard","rarity-"+rarity].concat(isSpell?["spellCard"]:[]).concat(opts.classes||[]).join(" ");
   const attrs=(opts.act?` data-act="${opts.act}"`:"")+
-    (opts.uid!=null?` data-uid="${opts.uid}"`:"")+
     (opts.idx!=null?` data-idx="${opts.idx}"`:"")+
-    (opts.side?` data-side="${opts.side}"`:"")+
     (opts.style?` style="${opts.style}"`:"");
   const traits=isSpell?[]:(c.traits||[]).filter(t=>CARD_TRAITS[t]);
   const aria=(isSpell
     ? `${c.name} 呪文 コスト${c.cost} ${cardEffectText(c)}`
     : `${c.name} コスト${c.cost} 攻撃力${c.atk} 体力${c.hp}`+
-      (traits.length?" "+traits.map(t=>CARD_TRAITS[t].label).join("・"):"")+
-      (c.growth?" 興奮で+"+c.growth+"成長中":"")+(c.evolved?" 進化済み":"")+
-      (opts.mulliganState?" "+opts.mulliganState:""))+
+      (traits.length?" "+traits.map(t=>CARD_TRAITS[t].label).join("・"):""))+
     (isVideoArt?" ループ動画イラスト":"")+" レア度"+rarity;
   return `<button class="${cls}" type="button"${attrs} aria-label="${esc(aria)}">
     <span class="art" style="background:${cardGradient(c.cost)}">${artInner}</span>
     <span class="cost">${c.cost}</span>
     <span class="rarityBadge ${rarity}" aria-hidden="true">${rarity}</span>
     ${isVideoArt&&artMode!=="play"?`<span class="artKindBadge">動画</span>`:""}
-    ${isSpell?`<span class="spellBadge">呪文</span>`
-             :(c.evolved?`<span class="evoBadge">進化</span>`:"")}
-    ${c.growth?`<span class="growthBadge">興奮 +${c.growth}</span>`:""}
-    ${opts.mulliganState?`<span class="mulliganBadge">${esc(opts.mulliganState)}</span>`:""}
+    ${isSpell?`<span class="spellBadge">呪文</span>`:""}
     ${traits.length?`<span class="traitRow">${traits.map(t=>
       `<span class="traitChip ${t}">${CARD_TRAITS[t].label}</span>`).join("")}</span>`:""}
     <span class="cname">${esc(c.name)}</span>
     ${isSpell
       ? `<span class="spellEffect">${esc(spellEffectShort(c))}</span>`
       : `<span class="stat atk">${c.atk}</span>
-         <span class="stat hp${hurt?" hurt":""}">${c.hp}</span>`}
-    ${opts.dmg?`<span class="dmgNum">-${opts.dmg}</span>`:""}
+         <span class="stat hp">${c.hp}</span>`}
   </button>`;
 }
 function fillCardImages(root){
@@ -5967,7 +5900,7 @@ async function importGameImage(cardId,file){
     clearPreservedCardVideos(cardId); // 動画から差し替えた場合は再生要素も捨てる
     gameImages.set(cardId,meta);
     revokeGameURL(cardId);
-    renderGameHome();
+    refreshCardViews();
     if(!$("#cardEditor").hidden) renderCardEditor();
     toast("カードイラスト（画像）をセットしました（端末内のみに保存）",5000);
   }catch(err){ toast("画像を取り込めませんでした："+errText(err),9000); }
@@ -6074,7 +6007,7 @@ async function importGameVideo(cardId,file){
     clearPreservedCardVideos(cardId);
     gameImages.set(cardId,meta);
     revokeGameURL(cardId);
-    renderGameHome();
+    refreshCardViews();
     if(!$("#cardEditor").hidden) renderCardEditor();
     toast("カードイラスト（ループ動画）をセットしました。音なしでループ再生されます（端末内のみに保存）"+note,
       note?10000:6000);
@@ -6097,7 +6030,7 @@ async function deleteGameImage(cardId){
   clearPreservedCardVideos(cardId);
   gameImages.delete(cardId);
   revokeGameURL(cardId);
-  renderGameHome();
+  refreshCardViews();
   if(!$("#cardEditor").hidden) renderCardEditor();
   toast("カードイラストを消しました");
 }
@@ -6117,101 +6050,77 @@ function gameBlip(freq,dur){
   }catch(e){}
 }
 
-/* ---------- ゲームホーム・デッキ編集 ---------- */
+/* ---------- カード一覧・コレクション ---------- */
 function gameSwitchRow(key,field,label,hint){
   return `<div class="switchRow"><span class="lab">${label}<span class="hint">${hint}</span></span>
     <button class="switch" type="button" data-act="${key}" aria-pressed="${!!S.game[field]}" aria-label="${label}"></button></div>`;
 }
-/* デッキ内の採用枚数 (同じカードは2枚まで。S.game.deck は枚数込みの配列) */
-function deckCountOf(id){ return S.game.deck.filter(x=>x===id).length; }
-function deckCountControlHTML(idx,wide){
-  const c=S.game.cards[idx], n=c?deckCountOf(c.id):0;
-  const name=c?cardLabel(c,idx):"カード";
-  return `<div class="deckCountControl${n?" on":""}${wide?" wide":""}">
-    <button class="stepBtn" type="button" data-act="deck-minus" data-idx="${idx}"
-      ${n<=0?"disabled":""} aria-label="${esc(name)}の採用枚数を減らす">−</button>
-    <span class="countLab">${n} / 2枚</span>
-    <button class="stepBtn" type="button" data-act="deck-plus" data-idx="${idx}"
-      ${n>=2?"disabled":""} aria-label="${esc(name)}の採用枚数を増やす">＋</button>
-  </div>`;
+const ownedCount=(id)=>(S.game.collection&&S.game.collection[id])||0;
+function collectionStats(){
+  let kinds=0,total=0;
+  for(const c of S.game.cards){
+    const n=ownedCount(c.id);
+    if(n>0){ kinds++; total+=n; }
+  }
+  return { kinds:kinds, total:total, packs:S.game.packsOpened||0 };
+}
+function cardDefHTML(c,i,opts){
+  return cardHTML(
+    { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
+      type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue }, opts);
 }
 let gamePoolFilter="all";
-function deckCards(){
-  const byId=new Map(S.game.cards.map((c,i)=>[c.id,{c:c,i:i}]));
-  return S.game.deck.map(id=>byId.get(id)).filter(Boolean);
-}
 function renderGameHome(){
   const home=$("#gameHome");
-  const deck=deckCards();
-  const deckSet=new Set(S.game.deck);
-  const curve={};
-  deck.forEach(({c})=>{ curve[c.cost]=(curve[c.cost]||0)+1; });
-  const curveHTML=Object.keys(curve).sort((a,b)=>a-b).map(cost=>
-    `<div class="curveChip">コスト${cost}<b>${curve[cost]}</b></div>`).join("");
+  const stats=collectionStats();
   const filters=[
-    ["all","全部80"],["deck","デッキ内"],["follower","フォロワー"],["spell","呪文"],
-    ["rush","突撃"],["guard","守護"],["storm","疾走"],["excite","興奮"]
+    ["all","全部80"],["owned","所持"],["unowned","未所持"],
+    ["N","N"],["R","R"],["SR","SR"],["UR","UR"]
   ];
   const visible=S.game.cards.map((c,i)=>({c:c,i:i})).filter(({c})=>
     gamePoolFilter==="all" ? true
-    : gamePoolFilter==="deck" ? deckSet.has(c.id)
-    : gamePoolFilter==="follower" ? c.type!=="spell"
-    : gamePoolFilter==="spell" ? c.type==="spell"
-    : (c.type!=="spell"&&(c.traits||[]).includes(gamePoolFilter)));
+    : gamePoolFilter==="owned" ? ownedCount(c.id)>0
+    : gamePoolFilter==="unowned" ? ownedCount(c.id)===0
+    : c.rarity===gamePoolFilter);
   const grid=visible.map(({c,i})=>{
-    const inDeck=deckSet.has(c.id);
-    return `<div class="poolCard${inDeck?" inDeck":""}">${cardHTML(
-      { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
-        type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue },
+    const n=ownedCount(c.id);
+    return `<div class="poolCard${n?"":" unowned"}">${cardDefHTML(c,i,
       { act:"edit-card", idx:i, artMode:"poster" })}
-      ${deckCountControlHTML(i,false)}</div>`;
+      <div class="ownBadge${n?" has":""}">${n?"所持 ×"+n:"未所持"}</div></div>`;
   }).join("");
-  const deckOk=S.game.deck.length===GAME_DECK_SIZE;
   home.innerHTML=`
-    <button class="btn primary gameStartBtn" type="button" data-act="start"
-      ${deckOk?"":"disabled"}>対戦開始（CPU戦）</button>
-    ${deckOk?"":`<p class="gameRecord" style="color:#ffb3b3">デッキが${GAME_DECK_SIZE}枚ちょうどでないと対戦を開始できません（現在${S.game.deck.length}枚）</p>`}
-    <p class="gameRecord">通算 ${S.game.wins}勝 ${S.game.losses}敗</p>
-    ${gameSwitchRow("toggle-mirror","cpuMirror","CPUも同じデッキを使う",
-      S.game.cpuMirror?"CPUも編集したデッキ"+GAME_DECK_SIZE+"枚（枚数・イラスト・名前・数値・効果込み）で戦います"
-                      :"オフの間、CPUは初期デッキの"+GAME_DECK_SIZE+"枚で戦います")}
-    ${gameSwitchRow("toggle-cpu-card-voice","cpuCardVoice","CPUのカード使用時音声",
-      "CPUがフォロワーを出したり呪文を使ったりしたときも、そのカードの音声を鳴らします")}
-    ${gameSwitchRow("toggle-sound","sound","効果音","カードを出す・攻撃・進化・呪文の音（カード使用時音声とは別です）")}
+    <button class="btn primary gameStartBtn" type="button" data-act="open-pack">カードパックを開ける（5枚入り）</button>
+    <div class="collectionStats">
+      <div class="statBox">コレクション<b>${stats.kinds} / 80種</b></div>
+      <div class="statBox">所持カード<b>${stats.total}枚</b></div>
+      <div class="statBox">通算開封<b>${stats.packs}パック</b></div>
+    </div>
+    ${gameSwitchRow("toggle-sound","sound","効果音","パックをむく音・カードをめくる音・レア度ごとの音（カード音声とは別です）")}
     <div class="gameRules">
-      <h3>ルール</h3>
+      <h3>開封のしかた</h3>
       <ul>
-        <li>リーダーの体力は<b>15</b>。相手を0にすれば勝ち。山札から引けなくなったら負け。</li>
-        <li>カードプール<b>80枚</b>から<b>20枚</b>を選んでデッキを作ります（<b>同じカードは2枚まで</b>）。先攻3枚・後攻4枚で開始し、<b>マリガン</b>は残す／引き直すを1枚ずつ選んで1回だけ引き直せます。進化ポイント（EP）は<b>先攻2・後攻3</b>。</li>
-        <li>PPは毎ターン最大値+1（上限10）、ターン開始に全回復して1枚ドロー。手札上限9枚、フィールド上限<b>3体</b>。場が狭い分、フォロワーは大きく表示されます。</li>
-        <li>出したターンは原則攻撃できません（召喚酔い）。フォロワー同士の攻撃は互いに攻撃力分のダメージ。</li>
-        <li><b>突撃</b>：召喚したターンから相手フォロワーへ攻撃可能（リーダーへは不可）。</li>
-        <li><b>守護</b>：このフォロワーが相手フィールドにいる限り、攻撃対象は守護フォロワーだけになります。</li>
-        <li><b>疾走</b>：召喚したターンから相手フォロワー・リーダーへ攻撃可能。</li>
-        <li><b>興奮</b>：自分のターン開始時に攻撃力+1／体力+1。<b>最大+3/+3まで</b>成長します。</li>
-        <li><b>呪文</b>：フィールドには出ず、コストを払って即時発動します。ダメージ（相手フォロワー1体）／回復（自分のリーダー、上限15）／ドローがあります。</li>
-        <li><b>進化</b>：EPを1消費して攻撃力・体力+2。<b>両者とも4ターン目</b>から、1ターンに1体まで。進化したターンは召喚酔い中でも相手フォロワーに攻撃できます（リーダーへは不可。疾走持ちはリーダーへも可）。</li>
-        <li>場3枚・体力15・デッキ20枚に合わせ、初期カードは守護の体力と疾走の打点を控えめに、ドロー呪文のコストを重めに、回復量を控えめに調整しています。自分で編集したカードの数値はそのまま残ります。</li>
-        <li>手札のカードをタップすると拡大表示され、そこから出したり呪文を使ったりできます。攻撃は自分のフォロワーをタップして攻撃先を選んでください。</li>
-        <li>レア度は<b>N（銅）・R（銀）・SR（金）・UR（虹）</b>の4段階で、枠の色と上部のバッジで分かります。カード編集で変更でき、特殊効果やデッキ枚数の制限はありません（同じカード2枚までのままです）。</li>
-        <li>カード編集で<b>イラスト（画像／ループ動画）</b>と<b>使用時音声</b>を付けられます。動画はフィールド・手札・拡大表示で音なしループ再生され、一覧ではポスター表示になります。音声はフォロワーを出したとき・呪文を使ったときに鳴り、未設定なら無音です。どちらも端末内のみに保存されます。</li>
+        <li>パックを<b>タップかスワイプ</b>でむくと、裏向きのカード<b>5枚</b>が出てきます。1枚ずつタップでめくってください。</li>
+        <li>めくったカードは大きく表示され、<b>ループ動画イラスト</b>なら音なしで再生、<b>カード音声</b>があれば一緒に鳴ります。</li>
+        <li>レア度は<b>N（銅）・R（銀）・SR（金）・UR（虹）</b>の4段階。高いレア度ほど演出が派手になります。裏面は全員同じなので、めくるまでレア度は分かりません。</li>
+        <li>同じパックの中で同じカードは重複しません。めくったカードは<b>コレクション</b>に記録され、下の一覧で所持数と未所持が分かります。</li>
+        <li>カードをタップするとレア度・イラスト（画像／ループ動画）・カード音声・名前・コスト・数値・種類・特性・呪文効果を編集できます。イラストと音声とコレクションは端末内のみに保存されます。</li>
       </ul>
+      <div class="rateRow">${Object.keys(RARITY_RATES).map(r=>
+        `<div class="rateChip ${r}">${r}（${CARD_RARITIES[r].frame}）<b>${RARITY_RATES[r]}%</b></div>`).join("")}</div>
     </div>
-    <h3>デッキ編集（プール80枚 → ${GAME_DECK_SIZE}枚）</h3>
-    <div class="deckStatus"><span>デッキ</span><b>${S.game.deck.length} / ${GAME_DECK_SIZE}枚</b>
-      ${deckOk?`<span>対戦できます</span>`:`<span class="warn">あと${GAME_DECK_SIZE-S.game.deck.length>0?(GAME_DECK_SIZE-S.game.deck.length)+"枚採用してください":(S.game.deck.length-GAME_DECK_SIZE)+"枚外してください"}</span>`}
-    </div>
-    <p class="note">カードをタップするとレア度・イラスト（画像／ループ動画）・使用時音声・名前・コスト・種類・特性・呪文効果を編集できます。各カードの下の＋−で採用枚数（0〜2枚）を選び、合計${GAME_DECK_SIZE}枚ちょうどで対戦できます。イラストと音声は端末内のみに保存されます。</p>
-    <div class="curveRow">${curveHTML||`<div class="curveChip">デッキが空です</div>`}</div>
+    <h3>コレクション（プール80枚）</h3>
     <div class="poolFilters">${filters.map(([key,label])=>
       `<button type="button" data-act="pool-filter" data-filter="${key}"
         class="${gamePoolFilter===key?"on":""}" aria-pressed="${gamePoolFilter===key}">${label}</button>`).join("")}</div>
-    <div class="deckGrid">${grid||`<p class="note">この条件のカードはありません。</p>`}</div>
+    <div class="poolGrid">${grid||`<p class="note">この条件のカードはありません。</p>`}</div>
     <div class="btnRow">
-      <button class="btn" type="button" data-act="reset-selection">おすすめ${GAME_DECK_SIZE}枚に戻す</button>
-      <button class="btn danger" type="button" data-act="reset-deck" id="resetDeckBtn">カードを初期値に戻す（イラスト・音声は残ります）</button>
+      <button class="btn danger" type="button" data-act="reset-cards" id="resetCardsBtn">カードを初期値に戻す（イラスト・音声・コレクションは残ります）</button>
     </div>`;
   fillCardImages(home);
+}
+function refreshCardViews(){
+  renderGameHome();
+  if(packState&&!$("#packWrap").hidden) renderPack();
 }
 function renderCardEditor(){
   const i=cardEditIdx, c=S.game.cards[i];
@@ -6223,12 +6132,10 @@ function renderCardEditor(){
   const voiceBroken=brokenAudios.has(voiceKey);
   const voicePlaying=cardVoicePlayingKey===voiceKey;
   const isSpell=c.type==="spell";
-  const deckN=deckCountOf(c.id);
+  const owned=ownedCount(c.id);
   $("#cardEditorBody").innerHTML=`
-    <h3>カード編集 ${i+1} / 80${deckN?"（デッキ採用中 "+deckN+" / 2枚）":""}</h3>
-    <div class="bigCardWrap">${cardHTML(
-      { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
-        type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue },
+    <h3>カード編集 ${i+1} / 80（${owned?"所持 ×"+owned:"未所持"}）</h3>
+    <div class="bigCardWrap">${cardDefHTML(c,i,
       { artMode:"play", artKey:"editor:"+c.id })}</div>
     <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
     <div class="field"><label for="cardNameIn">名前</label>
@@ -6268,8 +6175,6 @@ function renderCardEditor(){
         aria-pressed="${(c.traits||[]).includes(t)}">${CARD_TRAITS[t].label}
         <small>${esc(CARD_TRAITS[t].desc)}</small></button>`).join("")}
     </div>`}
-    <h3 style="font-size:14px;margin:2px 0 8px">デッキ採用枚数（同じカードは2枚まで）</h3>
-    ${deckCountControlHTML(i,true)}
     <h3 style="font-size:14px;margin:2px 0 8px">イラスト（画像／ループ動画）</h3>
     <p class="note">現在：${artMeta
       ? (isVideoArt?"ループ動画":"画像")+"「"+esc(artMeta.name)+"」（"+fmtSize(artMeta.size)+
@@ -6281,16 +6186,16 @@ function renderCardEditor(){
         data-import-card="${esc(c.id)}">${artMeta?"イラストを差し替え（画像／動画）":"イラストを取り込む（画像／動画）"}</label>
       ${artMeta?`<button class="btn danger" type="button" data-act="delete-image">イラストを消す</button>`:""}
     </div>
-    <p class="note">動画（mp4 / mov 等）は音なし・ループで、フィールド・手札・拡大表示では再生され、デッキ一覧・プール一覧ではポスター（静止画）表示になります。大きい動画は取り込み時に720×1280以下・24fps・音声なし・約2.5Mbps以下への変換を試みます（できない端末では元のまま保存します）。中央クロップで表示されます。イラストはこの端末の中だけに保存されます。</p>
-    <h3 style="font-size:14px;margin:2px 0 8px">使用時音声</h3>
-    <p class="note">フォロワーをフィールドに出したとき、呪文を使ったときに再生されます。未設定なら無音です（端末読み上げにはなりません）。CPUが使ったときの音声は、ゲームホームの「CPUのカード使用時音声」で切り替えられます。音声はこの端末の中だけに保存されます。</p>
+    <p class="note">動画（mp4 / mov 等）は音なし・ループで、パックでめくったとき・拡大表示・編集画面では再生され、一覧と結果ではポスター（静止画）表示になります。大きい動画は取り込み時に720×1280以下・24fps・音声なし・約2.5Mbps以下への変換を試みます（できない端末では元のまま保存します）。中央クロップで表示されます。イラストはこの端末の中だけに保存されます。</p>
+    <h3 style="font-size:14px;margin:2px 0 8px">カード音声</h3>
+    <p class="note">パックでこのカードをめくったときに再生されます。未設定なら無音です（端末読み上げにはなりません）。音声はこの端末の中だけに保存されます。</p>
     <div class="audioRow" data-audio-key="${esc(voiceKey)}" style="margin-left:0">
       <button class="smallBtn${voiceBroken?" danger":""}" type="button" data-act="attach-card-voice">${voiceBroken?"音声を取り込み直す":voiceMeta?"音声を差し替え":"音声を付ける"}</button>
       <button class="smallBtn" type="button" data-act="candidate-card-voice">候補から選ぶ</button>
       ${voiceMeta?`<span class="aname${voiceBroken?" broken":""}">${esc(voiceMeta.name)}${voiceBroken?"（再取り込みが必要）":""}</span>
         <button class="smallBtn" type="button" data-act="play-card-voice">${voicePlaying?"停止":"試聴"}</button>
         <button class="smallBtn" type="button" data-act="delete-card-voice">音声を外す</button>`
-        :`<span class="aname">音声なし（使用時は無音）</span>`}
+        :`<span class="aname">音声なし（めくったときは無音）</span>`}
     </div>
     <div class="btnRow">
       <button class="btn" type="button" data-act="prev-card">← 前へ</button>
@@ -6309,816 +6214,261 @@ function closeCardEditor(){
   pauseCardVideos($("#cardEditorBody"));
   clearPreservedCardVideosByPrefix("editor:");
   $("#cardEditor").hidden=true;
-  renderGameHome();
+  refreshCardViews();
 }
-/* カード拡大表示。手札からは「出す／使う」ボタン付きで開く */
-let previewUid=null;
-function openCardPreview(inst,opts){
-  opts=opts||{};
-  previewUid=opts.playUid!=null?opts.playUid:null;
-  const isSpell=inst.type==="spell";
-  pauseCardVideos($("#gameBattle")); // 拡大表示中は背後の動画を止めて負荷を避ける
+/* カード拡大表示 (結果一覧から)。動画イラストは音なしループ再生 */
+let previewCardIdx=null;
+function openCardPreview(idx){
+  const c=S.game.cards[idx];
+  if(!c) return;
+  previewCardIdx=idx;
+  const isSpell=c.type==="spell";
+  const owned=ownedCount(c.id);
+  const hasVoice=audios.has(cardVoiceKey(c.id));
+  pauseCardVideos($("#packStage")); // 拡大表示中は背後の動画を止めて負荷を避ける
   $("#cardPreviewBody").innerHTML=`
-    <div class="bigCardWrap">${cardHTML(inst,
-      { artMode:"play", artKey:"preview:"+(inst.uid!=null?inst.uid:inst.cardId) })}</div>
-    <p class="note" style="text-align:center">レア度${CARD_RARITIES[inst.rarity]?inst.rarity:"N"}／${isSpell
-      ? `呪文／コスト${inst.cost}`
-      : `コスト${inst.cost}／攻撃力${inst.atk}／体力${inst.hp}${
-          inst.maxHp!=null&&inst.hp<inst.maxHp?"（最大"+inst.maxHp+"）":""}${
-          inst.growth?"／興奮で+"+inst.growth+"成長中":""}${inst.evolved?"／進化済み":""}`}</p>
-    <div class="effectText"><b>効果</b>　${esc(cardEffectText(inst))}</div>
-    ${opts.note?`<p class="note" style="text-align:center">${esc(opts.note)}</p>`:""}
+    <div class="bigCardWrap">${cardDefHTML(c,idx,
+      { artMode:"play", artKey:"preview:"+c.id })}</div>
+    <p class="note" style="text-align:center">レア度${c.rarity}（${CARD_RARITIES[c.rarity].frame}）／${isSpell
+      ? `呪文／コスト${c.cost}`
+      : `コスト${c.cost}／攻撃力${c.atk}／体力${c.hp}`}／${owned?"所持 ×"+owned:"未所持"}</p>
+    <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
     <div class="btnRow">
-      ${opts.playUid!=null?`<button class="btn primary" type="button" data-act="play-card"
-        ${opts.playable?"":"disabled"}>${isSpell?"呪文を使う":"フィールドに出す"}</button>`:""}
-      <button class="btn" type="button" data-act="close-preview">閉じる</button>
+      ${hasVoice?`<button class="btn" type="button" data-act="play-preview-voice">音声を再生</button>`:""}
+      <button class="btn primary" type="button" data-act="close-preview">閉じる</button>
     </div>`;
   fillCardImages($("#cardPreviewBody"));
   $("#cardPreview").hidden=false;
 }
 function closeCardPreview(){
+  stopCardVoice();
   pauseCardVideos($("#cardPreviewBody"));
   clearPreservedCardVideosByPrefix("preview:");
   $("#cardPreview").hidden=true;
-  previewUid=null;
-  if(B&&!$("#gameBattleWrap").hidden) resumeCardVideos($("#gameBattle"));
+  previewCardIdx=null;
+  if(packState&&packState.phase==="flip"&&packState.revealed&&!$("#packWrap").hidden)
+    resumeCardVideos($("#packStage"));
 }
 
-/* ---------- 対戦 ---------- */
-let B=null;            // 対戦中の状態
-let battleToken=0;     // 対戦を閉じたらCPUの進行を止めるための世代番号
-let uidSeq=1;
-const battleSleep=ms=>new Promise(r=>setTimeout(r,ms));
-const otherSide=side=>side==="player"?"cpu":"player";
-const hasTrait=(inst,t)=>!!inst&&inst.type!=="spell"&&(inst.traits||[]).includes(t);
-function makeInst(def){
-  return { uid:uidSeq++, cardId:def.id, name:def.name,
-    rarity:CARD_RARITIES[def.rarity]?def.rarity:"N", cost:def.cost,
-    atk:def.atk, hp:def.hp, maxHp:def.hp, evolved:false, growth:0,
-    type:def.type==="spell"?"spell":"follower",
-    traits:Array.isArray(def.traits)?def.traits.slice():[],
-    spellKind:def.spellKind||"damage", spellValue:def.spellValue||2,
-    ready:false, attacked:false, evoRush:false };
-}
-function shuffleInsts(arr){
-  for(let i=arr.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    const t=arr[i]; arr[i]=arr[j]; arr[j]=t;
+/* ---------- パック開封 ---------- */
+/* packState: { phase:"pack"|"peeling"|"flip"|"result",
+     cards:[{idx,isNew,count}], pos, revealed, flipping }
+   中身はむいた瞬間に抽選してコレクションへ記録するので、途中で閉じても
+   失われない。閉じて開き直すと続きからめくれる */
+let packState=null;
+let packToken=0;
+const reducedMotion=()=>window.matchMedia&&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* 排出率でレア度を抽選し、そのレア度から未抽出のカードを1枚選ぶ。
+   レア度編集でそのレア度のカードが尽きた場合は、残っているレア度で
+   排出率を再配分する (同じパック内の重複なしを優先) */
+function drawPackCards(){
+  const picked=new Set(), out=[];
+  for(let k=0;k<PACK_SIZE;k++){
+    const byRarity={};
+    S.game.cards.forEach((c,i)=>{
+      if(picked.has(i)) return;
+      (byRarity[c.rarity]=byRarity[c.rarity]||[]).push(i);
+    });
+    const rarities=Object.keys(RARITY_RATES).filter(r=>byRarity[r]&&byRarity[r].length);
+    if(!rarities.length) break;
+    const total=rarities.reduce((a,r)=>a+RARITY_RATES[r],0);
+    let roll=Math.random()*total, rarity=rarities[rarities.length-1];
+    for(const r of rarities){
+      roll-=RARITY_RATES[r];
+      if(roll<0){ rarity=r; break; }
+    }
+    const pool=byRarity[rarity];
+    const idx=pool[Math.floor(Math.random()*pool.length)];
+    picked.add(idx);
+    out.push(idx);
   }
-  return arr;
+  return out;
 }
-function buildDeck(defs){ return shuffleInsts(defs.map(makeInst)); }
-function battleLog(msg){
-  if(!B) return;
-  B.log.push(msg);
-  if(B.log.length>60) B.log.splice(0,B.log.length-60);
-}
-function newSide(isFirst){
-  return { hp:GAME_LEADER_HP, pp:0, ppMax:0,
-    ep:isFirst?GAME_EP_FIRST:GAME_EP_SECOND, turnCount:0,
-    isFirst:isFirst, evolvedThisTurn:false, deck:[], hand:[], field:[] };
-}
-function playerDeckDefs(){
-  return deckCards().map(({c,i})=>({ id:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost,
-    atk:c.atk, hp:c.hp, type:c.type, traits:(c.traits||[]).slice(),
-    spellKind:c.spellKind, spellValue:c.spellValue }));
-}
-function cpuDeckDefs(){
-  if(S.game.cpuMirror) return playerDeckDefs();
-  const presets=presetCards();
-  return defaultDeckIds().map(id=>{
-    const c=presets.find(x=>x.id===id);
-    return { id:"cpu"+c.id.slice(4), name:c.name, rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
-      type:c.type, traits:c.traits.slice(), spellKind:c.spellKind, spellValue:c.spellValue };
-  });
-}
-function startBattle(){
-  if(S.game.deck.length!==GAME_DECK_SIZE){
-    toast("デッキを"+GAME_DECK_SIZE+"枚ちょうどにしてください（現在"+S.game.deck.length+"枚）",5000);
-    renderGameHome();
-    return;
-  }
-  battleToken++;
-  stopCardVoice();
-  pauseCardVideos($("#gameBattle"));
-  clearPreservedCardVideosByPrefix("battle:");
-  const playerFirst=Math.random()<.5;
-  B={ phase:"mulligan", turn:playerFirst?"player":"cpu", token:battleToken,
-    mulliganUsed:false, mulliganRedraw:new Set(), selectedUid:null,
-    pendingSpellUid:null, busy:false, winner:null, endReason:"",
-    fx:{}, fxLeader:{}, fxHeal:{}, log:[],
-    sides:{ player:newSide(playerFirst), cpu:newSide(!playerFirst) } };
-  B.sides.player.deck=buildDeck(playerDeckDefs());
-  B.sides.cpu.deck=buildDeck(cpuDeckDefs());
-  drawCards("player",playerFirst?3:4,true);
-  drawCards("cpu",playerFirst?4:3,true);
-  /* CPUのマリガン: コスト2以下を残し、それ以外だけ1回引き直す */
-  const cpu=B.sides.cpu;
-  const cpuRedraw=cpu.hand.filter(c=>c.cost>2);
-  if(cpuRedraw.length){
-    cpu.hand=cpu.hand.filter(c=>c.cost<=2);
-    cpu.deck.push(...cpuRedraw);
-    shuffleInsts(cpu.deck);
-    drawCards("cpu",cpuRedraw.length,true);
-    battleLog("CPUは手札"+cpuRedraw.length+"枚を引き直しました");
-  }
-  battleLog(playerFirst?"あなたは先攻です（EP"+GAME_EP_FIRST+"）":"あなたは後攻です（EP"+GAME_EP_SECOND+"）");
+function showPackView(){
   $("#gameHome").hidden=true;
-  $("#gameBattleWrap").hidden=false;
-  $("#gameResult").hidden=true;
-  $("#gameTitle").textContent="カードバトル";
-  renderBattle();
+  $("#packWrap").hidden=false;
+  $("#gameTitle").textContent="カードパック開封";
 }
-function drawCards(side,n,initial){
-  const s=B.sides[side];
-  for(let k=0;k<n;k++){
-    if(B.phase==="over") return false;
-    if(!s.deck.length){
-      finishBattle(otherSide(side),
-        (side==="player"?"あなたの":"CPUの")+"山札が尽きました");
-      return false;
-    }
-    const card=s.deck.pop();
-    if(s.hand.length>=9){
-      battleLog((side==="player"?"あなた":"CPU")+"の手札が上限のため「"+card.name+"」は消えました");
-    }else s.hand.push(card);
-  }
-  return true;
+function startPack(){
+  packToken++;
+  stopCardVoice();
+  pauseCardVideos($("#gameHome"));
+  clearPreservedCardVideosByPrefix("pack:");
+  packState={ phase:"pack", cards:[], pos:0, revealed:false, flipping:false };
+  showPackView();
+  renderPack();
 }
-function beginTurn(side){
-  const s=B.sides[side];
-  B.turn=side;
-  s.turnCount++;
-  s.ppMax=Math.min(10,s.ppMax+1);
-  s.pp=s.ppMax;
-  s.evolvedThisTurn=false;
-  s.field.forEach(f=>{ f.ready=true; f.attacked=false; f.evoRush=false; });
-  /* 興奮: 自分のターン開始時に成長（上限+3/+3。出した直後の相手ターンではまだ成長しない） */
-  s.field.filter(f=>hasTrait(f,"excite")&&(f.growth||0)<GAME_EXCITE_MAX).forEach(f=>{
-    f.atk+=1; f.hp+=1; f.maxHp+=1; f.growth=(f.growth||0)+1;
-    B.fx[f.uid]={ cls:"fxEvolve" };
-    battleLog("「"+f.name+"」は興奮して成長しました（"+f.atk+"/"+f.hp+"・+"+f.growth+"）");
+function peelPack(){
+  if(!packState||packState.phase!=="pack") return;
+  const token=++packToken;
+  const idxs=drawPackCards();
+  if(!S.game.collection||typeof S.game.collection!=="object") S.game.collection={};
+  packState.cards=idxs.map(idx=>{
+    const c=S.game.cards[idx];
+    const before=ownedCount(c.id);
+    S.game.collection[c.id]=before+1;
+    return { idx:idx, isNew:before===0, count:before+1 };
   });
-  B.selectedUid=null;
-  B.pendingSpellUid=null;
-  battleLog((side==="player"?"あなた":"CPU")+"の"+s.turnCount+"ターン目（PP"+s.ppMax+"）");
-  return drawCards(side,1);
-}
-function evolveTimingOk(side){
-  return B.sides[side].turnCount>=GAME_EVOLVE_TURN;
-}
-function canEvolve(side,inst){
-  const s=B.sides[side];
-  return B.phase==="play"&&B.turn===side&&s.ep>0&&!s.evolvedThisTurn&&
-    evolveTimingOk(side)&&inst.type!=="spell"&&!inst.evolved;
-}
-/* 突撃・疾走・進化ターンは相手フォロワーへ攻撃可能。
-   リーダーへは通常（ready）か疾走のみ。特性を進化より優先する */
-function canAttackInst(inst){
-  return inst.type!=="spell"&&inst.atk>=1&&!inst.attacked&&
-    (inst.ready||inst.evoRush||hasTrait(inst,"rush")||hasTrait(inst,"storm"));
-}
-function attackTargetsLeaderOk(inst){
-  return inst.type!=="spell"&&inst.atk>=1&&!inst.attacked&&
-    (inst.ready||hasTrait(inst,"storm"));
-}
-function guardFollowers(side){ return B.sides[side].field.filter(f=>hasTrait(f,"guard")); }
-function canAttackTarget(side,inst,target){
-  if(!canAttackInst(inst)) return false;
-  const guards=guardFollowers(otherSide(side));
-  if(target.type==="leader")
-    return attackTargetsLeaderOk(inst)&&!guards.length;
-  if(guards.length&&!hasTrait(target.inst,"guard")) return false;
-  return true;
-}
-function spellPlayable(side,inst){
-  const s=B.sides[side];
-  if(inst.type!=="spell"||s.pp<inst.cost) return false;
-  if(inst.spellKind==="damage"&&!B.sides[otherSide(side)].field.length) return false;
-  return true;
-}
-function handPlayable(side,inst){
-  const s=B.sides[side];
-  if(B.phase!=="play"||B.turn!==side||s.pp<inst.cost) return false;
-  return inst.type==="spell" ? spellPlayable(side,inst) : s.field.length<GAME_FIELD_MAX;
-}
-function playCard(side,inst){
-  const s=B.sides[side];
-  const hi=s.hand.findIndex(c=>c.uid===inst.uid);
-  if(hi<0||inst.type==="spell"||s.pp<inst.cost||s.field.length>=GAME_FIELD_MAX) return false;
-  s.hand.splice(hi,1);
-  s.pp-=inst.cost;
-  inst.ready=false; inst.attacked=false; inst.evoRush=false;
-  s.field.push(inst);
-  B.fx[inst.uid]={ cls:"fxSummon" };
-  const traits=(inst.traits||[]).filter(t=>CARD_TRAITS[t])
-    .map(t=>CARD_TRAITS[t].label).join("・");
-  battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」("+inst.atk+"/"+inst.hp+
-    (traits?"・"+traits:"")+")を出しました");
-  if(!playCardVoice(side,inst)) gameBlip(520,.08);
-  return true;
-}
-function castSpell(side,inst,target){
-  const s=B.sides[side], foe=B.sides[otherSide(side)];
-  const hi=s.hand.findIndex(c=>c.uid===inst.uid);
-  if(hi<0||!spellPlayable(side,inst)) return false;
-  if(inst.spellKind==="damage"&&
-     (!target||!foe.field.some(f=>f.uid===target.uid))) return false;
-  s.hand.splice(hi,1);
-  s.pp-=inst.cost;
-  const who=side==="player"?"あなた":"CPU";
-  const voiceWillPlay=playCardVoice(side,inst);
-  if(inst.spellKind==="damage"){
-    target.hp-=inst.spellValue;
-    B.fx[target.uid]={ cls:"fxHit", dmg:inst.spellValue };
-    battleLog(who+"は呪文「"+inst.name+"」で「"+target.name+"」に"+
-      inst.spellValue+"ダメージ");
-    if(!voiceWillPlay) gameBlip(300,.14);
-    cleanupDead();
-  }else if(inst.spellKind==="heal"){
-    const before=s.hp;
-    s.hp=Math.min(GAME_LEADER_HP,s.hp+inst.spellValue);
-    B.fxHeal[side]=s.hp-before;
-    battleLog(who+"は呪文「"+inst.name+"」でリーダーを"+(s.hp-before)+
-      "回復しました（体力"+s.hp+"）");
-    if(!voiceWillPlay) gameBlip(760,.14);
-  }else{
-    battleLog(who+"は呪文「"+inst.name+"」で"+inst.spellValue+"枚引きました");
-    if(!voiceWillPlay) gameBlip(640,.12);
-    drawCards(side,inst.spellValue);
-  }
-  return true;
-}
-function evolveCard(side,inst){
-  const s=B.sides[side];
-  if(!canEvolve(side,inst)) return false;
-  s.ep--;
-  s.evolvedThisTurn=true;
-  inst.evolved=true;
-  inst.atk+=2; inst.hp+=2; inst.maxHp+=2;
-  if(!inst.ready&&!inst.attacked) inst.evoRush=true;
-  B.fx[inst.uid]={ cls:"fxEvolve" };
-  battleLog((side==="player"?"あなた":"CPU")+"は「"+inst.name+"」を進化させました（"+inst.atk+"/"+inst.hp+"）");
-  gameBlip(880,.14);
-  setTimeout(()=>gameBlip(1180,.16),110);
-  return true;
-}
-function cleanupDead(){
-  for(const side of ["player","cpu"]){
-    const s=B.sides[side];
-    s.field.filter(f=>f.hp<=0).forEach(f=>
-      battleLog("「"+f.name+"」は破壊されました"));
-    s.field=s.field.filter(f=>f.hp>0);
-  }
-  if(B.selectedUid!=null&&
-     !B.sides.player.field.some(f=>f.uid===B.selectedUid)) B.selectedUid=null;
-}
-function attackWith(side,inst,target){
-  /* target: {type:"leader"} | {type:"follower",inst} */
-  const foe=otherSide(side);
-  if(!canAttackTarget(side,inst,target)) return false;
-  inst.attacked=true;
-  B.fx[inst.uid]={ cls:side==="player"?"fxLungeUp":"fxLungeDown" };
-  if(target.type==="leader"){
-    B.sides[foe].hp-=inst.atk;
-    B.fxLeader[foe]=inst.atk;
-    battleLog("「"+inst.name+"」が"+(foe==="player"?"あなた":"CPU")+
-      "のリーダーに"+inst.atk+"ダメージ");
-    gameBlip(200,.16);
-  }else{
-    const def=target.inst;
-    def.hp-=inst.atk;
-    inst.hp-=def.atk;
-    B.fx[def.uid]={ cls:"fxHit", dmg:inst.atk };
-    if(def.atk>0) B.fx[inst.uid]={ cls:B.fx[inst.uid].cls, dmg:def.atk };
-    battleLog("「"+inst.name+"」が「"+def.name+"」に攻撃（"+inst.atk+"ダメージ／反撃"+def.atk+"）");
-    gameBlip(260,.12);
-  }
-  cleanupDead();
-  if(B.sides.player.hp<=0) finishBattle("cpu","あなたのリーダーの体力が0になりました");
-  else if(B.sides.cpu.hp<=0) finishBattle("player","CPUのリーダーの体力を0にしました");
-  return true;
-}
-function finishBattle(winner,reason){
-  if(!B||B.phase==="over") return;
-  B.phase="over";
-  B.winner=winner;
-  B.endReason=reason;
-  B.selectedUid=null;
-  B.pendingSpellUid=null;
-  if(winner==="player"){ S.game.wins++; }else{ S.game.losses++; }
+  S.game.packsOpened=(S.game.packsOpened||0)+1;
   saveSettings(true);
-  battleLog(winner==="player"?"あなたの勝ちです":"CPUの勝ちです");
-  if(winner==="player"){
-    gameBlip(660,.14); setTimeout(()=>gameBlip(880,.14),140);
-    setTimeout(()=>gameBlip(1180,.22),280);
-  }else gameBlip(160,.4);
-  renderBattle();
-  $("#gameResultTitle").textContent=winner==="player"?"勝利！":"敗北…";
-  $("#gameResultText").textContent=reason+"。通算 "+S.game.wins+"勝 "+S.game.losses+"敗";
-  $("#gameResult").hidden=false;
+  packState.phase="peeling";
+  packState.pos=0;
+  packState.revealed=false;
+  renderPack();
+  gameBlip(320,.09);
+  setTimeout(()=>gameBlip(520,.09),130);
+  setTimeout(()=>{
+    if(token!==packToken||!packState||packState.phase!=="peeling") return;
+    packState.phase="flip";
+    renderPack();
+    gameBlip(660,.08);
+  },reducedMotion()?60:760);
 }
-/* ---------- CPUの思考 ---------- */
-function cpuChooseTarget(inst){
-  const me=B.sides.cpu, foe=B.sides.player;
-  const guards=guardFollowers("player");
-  if(guards.length){
-    /* 守護がいる間は守護だけを攻撃。倒せる守護を優先し、
-       倒せない大型守護へは無駄撃ちを避ける（進化ターン・疾走/突撃の
-       出したてで他に仕事が無い場合や、リーサル圏内を削る場合は攻撃） */
-    const killable=guards.filter(f=>f.hp<=inst.atk)
-      .sort((a,b)=>b.atk-a.atk||a.hp-b.hp);
-    if(killable.length) return { type:"follower", inst:killable[0] };
-    const weakest=guards.slice().sort((a,b)=>a.hp-b.hp||a.atk-b.atk)[0];
-    const expendable=!inst.ready||inst.evoRush;
-    if(expendable||inst.hp>weakest.atk||weakest.hp-inst.atk<=2)
-      return { type:"follower", inst:weakest };
-    return null;
-  }
-  const readyAtk=me.field.filter(f=>attackTargetsLeaderOk(f))
-    .reduce((a,f)=>a+f.atk,0);
-  if(attackTargetsLeaderOk(inst)&&readyAtk>=foe.hp) return { type:"leader" };
-  const killable=foe.field.filter(f=>f.hp<=inst.atk)
-    .sort((a,b)=>b.atk-a.atk||b.hp-a.hp);
-  if(killable.length){
-    const t=killable[0];
-    /* 大型フォロワーで小型を潰すより顔面を優先する */
-    if(!(attackTargetsLeaderOk(inst)&&inst.atk>=5&&t.atk<=2&&foe.hp>inst.atk))
-      return { type:"follower", inst:t };
-  }
-  if(attackTargetsLeaderOk(inst)) return { type:"leader" };
-  if(canAttackInst(inst)&&foe.field.length){
-    const t=foe.field.slice().sort((a,b)=>b.atk-a.atk)[0];
-    /* 出したての突撃・疾走・進化は、有利交換か相打ち以上なら使う */
-    if(t.hp<=inst.atk||inst.hp>t.atk) return { type:"follower", inst:t };
-  }
-  return null;
+function raritySound(rarity){
+  if(rarity==="UR"){
+    [660,880,1100,1320,1760].forEach((f,i)=>setTimeout(()=>gameBlip(f,.16),i*110));
+  }else if(rarity==="SR"){
+    [660,880,1180].forEach((f,i)=>setTimeout(()=>gameBlip(f,.14),i*100));
+  }else if(rarity==="R"){
+    gameBlip(660,.1); setTimeout(()=>gameBlip(880,.12),90);
+  }else gameBlip(520,.08);
 }
-async function cpuAttacks(token){
-  for(;;){
-    if(!B||B.token!==token||B.phase==="over") return;
-    const attackers=B.sides.cpu.field.filter(canAttackInst)
-      .sort((a,b)=>b.atk-a.atk);
-    let acted=false;
-    for(const inst of attackers){
-      const target=cpuChooseTarget(inst);
-      if(!target) continue;
-      B.fx={}; B.fxLeader={}; B.fxHeal={};
-      if(!attackWith("cpu",inst,target)) continue;
-      renderBattle();
-      acted=true;
-      await battleSleep(880);
-      break;
-    }
-    if(!acted) return;
-  }
+function flipCurrentCard(){
+  if(!packState||packState.phase!=="flip"||packState.revealed||packState.flipping) return;
+  const token=++packToken;
+  packState.flipping=true;
+  renderPack();
+  gameBlip(440,.06);
+  setTimeout(()=>{
+    if(token!==packToken||!packState||packState.phase!=="flip") return;
+    packState.flipping=false;
+    packState.revealed=true;
+    renderPack();
+    const entry=packState.cards[packState.pos];
+    const c=S.game.cards[entry.idx];
+    /* カード音声があれば優先し、効果音は重ねない (gameBlip 側でも判定) */
+    playCardVoiceById(c.id);
+    raritySound(c.rarity);
+  },reducedMotion()?30:240);
 }
-function cpuSpellChoice(){
-  const me=B.sides.cpu, foe=B.sides.player;
-  const spells=me.hand.filter(c=>spellPlayable("cpu",c));
-  if(!spells.length) return null;
-  /* ドロー: 手札が少ない／PPに余裕があるときに先に使う */
-  const draw=spells.filter(c=>c.spellKind==="draw")
-    .sort((a,b)=>a.cost-b.cost)[0];
-  if(draw&&(me.hand.length<=5||me.pp>=draw.cost+3)) return { inst:draw };
-  /* ダメージ: 倒せる相手（守護・高攻撃力を優先）へ。大型を削って
-     トレード圏内に入れる場合も使う */
-  const dmgSpells=spells.filter(c=>c.spellKind==="damage")
-    .sort((a,b)=>a.spellValue-b.spellValue);
-  for(const sp of dmgSpells){
-    const killable=foe.field.filter(f=>f.hp<=sp.spellValue)
-      .sort((a,b)=>(hasTrait(b,"guard")-hasTrait(a,"guard"))||b.atk-a.atk||b.hp-a.hp);
-    if(killable.length&&(killable[0].atk>=2||hasTrait(killable[0],"guard")||
-        sp.spellValue<=killable[0].hp+1))
-      return { inst:sp, target:killable[0] };
-  }
-  for(const sp of dmgSpells){
-    const big=foe.field.filter(f=>f.atk>=5&&f.hp-sp.spellValue<=4)
-      .sort((a,b)=>b.atk-a.atk)[0];
-    if(big) return { inst:sp, target:big };
-  }
-  /* 回復: 体力が下がっていて、回復量をほぼ活かせるとき */
-  const heal=spells.filter(c=>c.spellKind==="heal"&&
-      me.hp<=10&&GAME_LEADER_HP-me.hp>=Math.max(2,c.spellValue-1))
-    .sort((a,b)=>b.spellValue-a.spellValue)[0];
-  if(heal) return { inst:heal };
-  if(draw&&me.pp>=draw.cost) return { inst:draw };
-  return null;
-}
-async function cpuUseSpells(token){
-  for(;;){
-    if(!B||B.token!==token||B.phase==="over") return;
-    const choice=cpuSpellChoice();
-    if(!choice) return;
-    B.fx={}; B.fxLeader={}; B.fxHeal={};
-    if(!castSpell("cpu",choice.inst,choice.target)) return;
-    renderBattle();
-    await battleSleep(820);
-    await waitCardVoice(token);
-  }
-}
-async function cpuPlayCards(token){
-  for(;;){
-    if(!B||B.token!==token||B.phase==="over") return;
-    const me=B.sides.cpu, foe=B.sides.player;
-    if(me.field.length>=GAME_FIELD_MAX) return;
-    const score=c=>{
-      let v=c.cost*10+c.atk+c.hp;
-      if(hasTrait(c,"guard")&&(foe.field.length||foe.hp<=10)) v+=14;
-      if(hasTrait(c,"storm")) v+=10;
-      if(hasTrait(c,"rush")&&foe.field.length) v+=9;
-      if(hasTrait(c,"excite")) v+=Math.max(0,8-me.turnCount);
-      return v;
-    };
-    const playable=me.hand.filter(c=>c.type!=="spell"&&c.cost<=me.pp)
-      .sort((a,b)=>score(b)-score(a));
-    if(!playable.length) return;
-    B.fx={}; B.fxLeader={}; B.fxHeal={};
-    playCard("cpu",playable[0]);
-    renderBattle();
-    await battleSleep(760);
-    await waitCardVoice(token);
-  }
-}
-async function cpuEvolve(token,mode){
-  if(!B||B.token!==token||B.phase==="over") return false;
-  const me=B.sides.cpu, foe=B.sides.player;
-  if(me.ep<=0||me.evolvedThisTurn||!evolveTimingOk("cpu")) return false;
-  const cands=me.field.filter(f=>!f.evolved);
-  if(!cands.length) return false;
-  let pick=null;
-  if(mode==="face"){
-    /* 相手フィールドが空なら、攻撃できる大型を進化して顔面ダメージを増やす */
-    if(foe.field.length) return false;
-    pick=cands.filter(f=>attackTargetsLeaderOk(f)&&f.atk>=4)
-      .sort((a,b)=>b.atk-a.atk)[0]||null;
+function nextPackCard(){
+  if(!packState||packState.phase!=="flip"||!packState.revealed) return;
+  packToken++;
+  stopCardVoice();
+  pauseCardVideos($("#packStage"));
+  clearPreservedCardVideosByPrefix("pack:");
+  if(packState.pos+1>=packState.cards.length){
+    packState.phase="result";
+    renderPack();
+    gameBlip(760,.1);
+    setTimeout(()=>gameBlip(1020,.14),120);
   }else{
-    /* 進化で倒せる相手がいるフォロワーを優先 (生き残るものを先に)。
-       守護がいる場合は守護を倒せる進化を優先する */
-    const guards=guardFollowers("player");
-    const targets=guards.length?guards:foe.field;
-    const scored=cands.filter(f=>!f.attacked).map(f=>{
-      const kills=targets.filter(t=>t.hp<=f.atk+2);
-      if(!kills.length) return null;
-      const best=kills.sort((a,b)=>b.atk-a.atk)[0];
-      const survives=f.hp+2>best.atk;
-      return { f:f, score:(survives?100:0)+best.atk*10+
-        (hasTrait(best,"guard")?40:0)+(!f.ready?5:0)+f.atk };
-    }).filter(Boolean).sort((a,b)=>b.score-a.score);
-    pick=scored.length?scored[0].f:null;
+    packState.pos++;
+    packState.revealed=false;
+    renderPack();
   }
-  if(!pick) return false;
-  B.fx={}; B.fxLeader={}; B.fxHeal={};
-  evolveCard("cpu",pick);
-  renderBattle();
-  await battleSleep(820);
-  return true;
 }
-async function cpuTurn(token){
-  if(!B||B.token!==token) return;
-  B.phase="play";
-  B.fx={}; B.fxLeader={}; B.fxHeal={};
-  if(!beginTurn("cpu")){ renderBattle(); return; }
-  renderBattle();
-  await battleSleep(850);
-  await waitCardVoice(token); // プレイヤーのカード音声を途切れさせない
-  if(!B||B.token!==token||B.phase==="over") return;
-  await cpuUseSpells(token);          // ドロー等を先に
-  await cpuEvolve(token,"face");
-  await cpuAttacks(token);
-  if(!B||B.token!==token||B.phase==="over") return;
-  await cpuPlayCards(token);
-  await cpuAttacks(token);            // 突撃・疾走の攻撃
-  if(!B||B.token!==token||B.phase==="over") return;
-  await cpuUseSpells(token);          // ダメージ・回復
-  if(await cpuEvolve(token,"trade")) await cpuAttacks(token);
-  if(!B||B.token!==token||B.phase==="over") return;
-  await cpuPlayCards(token);
-  await cpuAttacks(token);
-  await cpuUseSpells(token);
-  if(!B||B.token!==token||B.phase==="over") return;
-  battleLog("CPUはターンを終了しました");
-  B.fx={}; B.fxLeader={}; B.fxHeal={};
-  if(!beginTurn("player")){ renderBattle(); return; }
-  renderBattle();
-  gameBlip(440,.08);
-}
-/* ---------- 対戦画面の描画 ---------- */
-function leaderBarHTML(side){
-  const s=B.sides[side];
-  const isCpu=side==="cpu";
-  const pips=Array.from({length:s.ppMax},(_,i)=>
-    `<i class="${i<s.pp?"on":""}"></i>`).join("");
-  const selected=B.selectedUid!=null
-    ? B.sides.player.field.find(f=>f.uid===B.selectedUid) : null;
-  const targetable=isCpu&&selected&&
-    canAttackTarget("player",selected,{type:"leader"})&&
-    B.phase==="play"&&B.turn==="player"&&B.pendingSpellUid==null;
-  const dmg=B.fxLeader[side], heal=B.fxHeal[side];
-  return `<div class="leaderBar">
-    <span class="who">${isCpu?"CPU":"あなた"}${s.isFirst?"（先攻）":"（後攻）"}</span>
-    ${isCpu?`<span class="handBacks" aria-label="CPUの手札${s.hand.length}枚">${
-      Array.from({length:Math.min(9,s.hand.length)},()=>"<i></i>").join("")}</span>`:""}
-    <button class="hpBadge${s.hp<=6?" low":""}${targetable?" targetable":""}" type="button"
-      data-act="${isCpu?"enemy-leader":"player-leader"}"
-      aria-label="${isCpu?"CPU":"あなた"}のリーダー 体力${s.hp}${targetable?" タップで攻撃":""}"
-      style="position:relative">♥ ${s.hp}${dmg?`<span class="dmgNum">-${dmg}</span>`:""}${
-        heal?`<span class="dmgNum" style="color:#a9f0c6">+${heal}</span>`:""}</button>
-    <span class="ppPips" aria-label="PP ${s.pp}/${s.ppMax}">${pips}</span>
-    <span class="meta">PP <b>${s.pp}/${s.ppMax}</b>・EP <b>${s.ep}</b><br>山札 ${s.deck.length}枚${isCpu?"":"・手札 "+s.hand.length+"枚"}</span>
-  </div>`;
-}
-function fieldRowHTML(side){
-  const s=B.sides[side];
-  const selected=B.selectedUid!=null
-    ? B.sides.player.field.find(f=>f.uid===B.selectedUid) : null;
-  const cards=s.field.map(f=>{
-    const classes=[];
-    if(f.evolved) classes.push("evolved");
-    if(!f.ready&&!f.evoRush&&!hasTrait(f,"rush")&&!hasTrait(f,"storm"))
-      classes.push("sick");
-    if(side==="player"&&B.phase==="play"&&B.turn==="player"&&canAttackInst(f))
-      classes.push("canAttack");
-    if(side==="player"&&B.selectedUid===f.uid) classes.push("selected");
-    if(side==="cpu"&&B.phase==="play"&&B.turn==="player"&&
-       ((B.pendingSpellUid!=null)||
-        (selected&&canAttackTarget("player",selected,{type:"follower",inst:f}))))
-      classes.push("targetable");
-    const fx=B.fx[f.uid]||{};
-    if(fx.cls) classes.push(fx.cls);
-    return cardHTML(f,{ act:"field-card", uid:f.uid, side:side,
-      classes:classes, dmg:fx.dmg, artMode:"play" });
-  });
-  while(cards.length<GAME_FIELD_MAX) cards.push(`<div class="fieldSlot" aria-hidden="true"></div>`);
-  return `<div class="fieldRow" aria-label="${side==="cpu"?"CPU":"あなた"}のフィールド">${cards.join("")}</div>`;
-}
-function battleHint(){
-  if(B.phase==="mulligan"){
-    if(B.mulliganUsed)
-      return "引き直し完了。対戦開始を押してください。";
-    const n=B.mulliganRedraw.size;
-    return (B.sides.player.isFirst?"先攻（EP"+GAME_EP_FIRST+"）":"後攻（EP"+GAME_EP_SECOND+"）")+
-      "。手札タップで残す／引き直すを選択"+
-      (n?"（引き直し"+n+"枚）":"")+"。";
-  }
-  if(B.phase==="over") return "対戦終了";
-  if(B.turn==="cpu") return "CPUのターンです…";
-  const s=B.sides.player;
-  if(B.pendingSpellUid!=null){
-    const sp=s.hand.find(c=>c.uid===B.pendingSpellUid);
-    return sp?("呪文「"+sp.name+"」の対象（相手フォロワー）をタップしてください。")
-             :"対象を選んでください。";
-  }
-  const selected=B.selectedUid!=null
-    ? s.field.find(f=>f.uid===B.selectedUid) : null;
-  if(selected){
-    const guards=guardFollowers("cpu");
-    if(canAttackInst(selected)&&guards.length)
-      return "相手に守護がいるため、「"+selected.name+"」は守護フォロワーにだけ攻撃できます。";
-    if(canAttackInst(selected)&&!attackTargetsLeaderOk(selected))
-      return "「"+selected.name+"」はこのターン、相手フォロワーにだけ攻撃できます。攻撃先をタップしてください。";
-    if(canAttackInst(selected))
-      return "「"+selected.name+"」の攻撃先（相手フォロワー／相手リーダー）をタップしてください。";
-    if(selected.attacked) return "「"+selected.name+"」は攻撃済みです。";
-    return "「"+selected.name+"」は召喚酔いで攻撃できません。進化すれば相手フォロワーに攻撃できます。";
-  }
-  const parts=[];
-  if(guardFollowers("cpu").length) parts.push("相手の守護を倒すまで他を攻撃できません");
-  if(s.field.some(canAttackInst)) parts.push("緑に光るフォロワーをタップして攻撃先を選べます");
-  if(s.hand.some(c=>handPlayable("player",c))) parts.push("手札のカードをタップして出したり呪文を使ったりできます");
-  if(s.ep>0&&evolveTimingOk("player")&&!s.evolvedThisTurn&&
-     s.field.some(f=>!f.evolved)) parts.push("進化できます（EP残り"+s.ep+"）");
-  else if(s.ep>0&&!evolveTimingOk("player"))
-    parts.push("進化は"+GAME_EVOLVE_TURN+"ターン目から（EP"+s.ep+"）");
-  if(!parts.length) parts.push("できることが無ければターン終了を押してください");
-  return parts.join("。")+"。";
-}
-function renderBattle(){
-  if(!B) return;
-  const s=B.sides.player;
-  /* 手札が多いときは重ねて画面幅に収める (上限9枚でも横スクロールなし) */
-  const hn=s.hand.length;
-  const overlap=hn>1
-    ? `calc(min(6px,(min(calc(100vw - 24px),840px) - ${hn} * min(28vw,13.5dvh,152px)) / ${hn-1}))`
-    : "0px";
-  const hand=s.hand.map((c,i)=>{
-    /* 扇状に開く: 中央を高く・手前に、両端ほど傾けて沈める */
-    const off=i-(hn-1)/2;
-    const fan="--fan:rotate("+(off*3).toFixed(1)+"deg) translateY("+
-      (Math.abs(off)*4)+"px);z-index:"+Math.round(10-Math.abs(off));
-    if(B.phase==="mulligan"){
-      const redraw=B.mulliganRedraw.has(c.uid);
-      return cardHTML(c,{ act:"hand-card", uid:c.uid, style:fan,
-        classes:redraw?["mulliganRedraw"]:[],
-        mulliganState:B.mulliganUsed?"":(redraw?"引き直す":"残す"),
-        artMode:"play" });
-    }
-    const playable=handPlayable("player",c);
-    return cardHTML(c,{ act:"hand-card", uid:c.uid, style:fan,
-      classes:playable?[]:["unplayable"], artMode:"play" });
+function packProgressHTML(){
+  const n=packState.cards.length;
+  const dots=packState.cards.map((entry,i)=>{
+    const cls=packState.phase==="result"||i<packState.pos||(i===packState.pos&&packState.revealed)
+      ? "done" : (i===packState.pos?"now":"");
+    return `<i class="${cls}"></i>`;
   }).join("");
-  const selected=B.selectedUid!=null
-    ? s.field.find(f=>f.uid===B.selectedUid) : null;
-  let actions="";
-  if(B.phase==="mulligan"){
-    const n=B.mulliganRedraw.size;
-    actions=`${B.mulliganUsed?"":`<button class="btn" type="button" data-act="mulligan"
-        ${n?"":"disabled"}>引き直す（${n}枚）</button>`}
-      <button class="btn primary" id="endTurnBtn" type="button" data-act="confirm-start">対戦開始</button>`;
-  }else if(B.phase==="play"&&B.turn==="player"&&B.pendingSpellUid!=null){
-    actions=`<button class="btn" type="button" data-act="cancel-spell">呪文をやめる</button>`;
-  }else if(B.phase==="play"&&B.turn==="player"&&selected){
-    actions=`${canEvolve("player",selected)
-        ?`<button class="btn primary" type="button" data-act="evolve">進化する（EP${s.ep}）</button>`:""}
-      <button class="btn" type="button" data-act="preview-selected">拡大</button>
-      <button class="btn" type="button" data-act="deselect">やめる</button>`;
-  }else if(B.phase==="play"){
-    actions=`<button class="btn primary" id="endTurnBtn" type="button" data-act="end-turn"
-      ${B.turn==="player"&&!B.busy?"":"disabled"}>${B.turn==="player"?"ターン終了":"CPUのターン"}</button>`;
-  }
-  const banner=B.phase==="mulligan"?"マリガン（残す／引き直すを選択）"
-    : B.phase==="over"?(B.winner==="player"?"あなたの勝ち":"CPUの勝ち")
-    : B.turn==="player"?"あなたのターン（"+s.turnCount+"ターン目）"
-    : "CPUのターン（"+B.sides.cpu.turnCount+"ターン目）";
-  $("#gameBattle").innerHTML=`
-    ${leaderBarHTML("cpu")}
-    ${fieldRowHTML("cpu")}
-    <div id="battleMid">
-      <div id="turnBanner">${banner}</div>
-      <div id="battleLog" aria-live="polite">${B.log.map((l,i)=>
-        `<div${i===B.log.length-1?' class="latest"':""}>${esc(l)}</div>`).join("")}</div>
-    </div>
-    ${fieldRowHTML("player")}
-    ${leaderBarHTML("player")}
-    <div id="handRow" style="--hand-overlap:${overlap}" aria-label="あなたの手札">${hand}</div>
-    <div id="battleActions"><div id="battleHint">${esc(battleHint())}</div>${actions}</div>`;
-  fillCardImages($("#gameBattle"));
-  const logEl=$("#battleLog");
-  if(logEl) logEl.scrollTop=logEl.scrollHeight;
+  const label=packState.phase==="result" ? "開封完了"
+    : (packState.pos+1)+" / "+n+"枚目";
+  return `<div class="packProgress"><span class="packCount">${label}</span>
+    <span class="packDots" aria-hidden="true">${dots}</span></div>`;
 }
-/* ---------- 対戦中の操作 ---------- */
-function playerAttack(target){
-  const s=B.sides.player;
-  const inst=s.field.find(f=>f.uid===B.selectedUid);
-  if(!inst||B.busy) return;
-  B.fx={}; B.fxLeader={}; B.fxHeal={};
-  if(attackWith("player",inst,target)){
-    B.selectedUid=null;
-    B.busy=true;
-    renderBattle();
-    setTimeout(()=>{ if(B){ B.busy=false; renderBattle(); } },460);
-  }else{
-    if(guardFollowers("cpu").length&&
-       !(target.type==="follower"&&hasTrait(target.inst,"guard")))
-      toast("守護フォロワーがいる間は、守護以外を攻撃できません",3500);
-    renderBattle();
-  }
+function packMinisHTML(){
+  return `<div class="packMinis" aria-hidden="true">${packState.cards.map((entry,i)=>{
+    const shown=packState.phase==="result"||i<packState.pos||
+      (i===packState.pos&&packState.revealed);
+    if(!shown)
+      return `<div class="mini miniBack${i===packState.pos&&packState.phase==="flip"?" current":""}"></div>`;
+    const c=S.game.cards[entry.idx];
+    return `<div class="mini">${cardDefHTML(c,entry.idx,
+      { artMode:"poster", artKey:"mini:"+c.id })}</div>`;
+  }).join("")}</div>`;
 }
-function onBattleClick(e){
-  const el=e.target.closest("[data-act]");
-  if(!el||!B) return;
-  const act=el.dataset.act;
-  const s=B.sides.player;
-  if(act==="mulligan"){
-    if(B.phase!=="mulligan"||B.mulliganUsed||!B.mulliganRedraw.size) return;
-    B.mulliganUsed=true;
-    const redraw=s.hand.filter(c=>B.mulliganRedraw.has(c.uid));
-    s.hand=s.hand.filter(c=>!B.mulliganRedraw.has(c.uid));
-    s.deck.push(...redraw);
-    shuffleInsts(s.deck);
-    B.mulliganRedraw.clear();
-    drawCards("player",redraw.length,true);
-    battleLog("手札"+redraw.length+"枚を引き直しました");
-    gameBlip(440,.08);
-    renderBattle();
+function renderPack(){
+  const stage=$("#packStage"), actions=$("#packActions");
+  if(!packState){ stage.innerHTML=""; actions.innerHTML=""; return; }
+  if(packState.phase==="pack"||packState.phase==="peeling"){
+    const peeling=packState.phase==="peeling";
+    stage.innerHTML=`
+      <p class="packHint">${peeling?"開封中…":"パックを<b>タップ</b>か<b>スワイプ</b>でむいてください"}</p>
+      <button class="packVisual${peeling?" peeling":""}" type="button" data-act="peel"
+        aria-label="カードパックをむく（5枚入り）" ${peeling?"disabled":""}>
+        <span class="packSeal top">OPEN</span>
+        <span class="packBody">
+          <span class="packStar" aria-hidden="true">✦</span>
+          <span class="packName">CARD PACK</span>
+          <span class="packSub">5 CARDS</span>
+        </span>
+        <span class="packSeal bottom"></span>
+      </button>
+      <p class="packHint">通算 ${S.game.packsOpened||0}パック開封</p>`;
+    actions.innerHTML=peeling?""
+      : `<button class="btn" type="button" data-act="pack-home">一覧へ戻る</button>`;
     return;
   }
-  if(act==="confirm-start"){
-    if(B.phase!=="mulligan") return;
-    B.phase="play";
-    B.mulliganRedraw.clear();
-    if(B.sides.player.isFirst){
-      B.fx={}; B.fxLeader={}; B.fxHeal={};
-      if(beginTurn("player")) gameBlip(440,.08);
-      renderBattle();
+  if(packState.phase==="flip"){
+    const entry=packState.cards[packState.pos];
+    const c=S.game.cards[entry.idx];
+    let center;
+    if(!packState.revealed){
+      center=`<button class="cardBack${packState.flipping?" flipOut":""}" type="button"
+          data-act="flip" aria-label="${packState.pos+1}枚目のカードをめくる">
+          <span class="backEmblem" aria-hidden="true">✦</span></button>
+        <p class="packHint">タップでめくる</p>`;
     }else{
-      renderBattle();
-      cpuTurn(B.token);
+      const sparks=(c.rarity==="SR"||c.rarity==="UR")
+        ? Array.from({length:c.rarity==="UR"?18:10},(_,i)=>
+            `<span class="spark" style="--a:${Math.round(i*(360/(c.rarity==="UR"?18:10)))}deg;--d:${170+((i*37)%70)}px;animation-delay:${(i%5)*40}ms"></span>`).join("")
+        : "";
+      center=`<div class="revealWrap rarity-${c.rarity}">
+          ${entry.isNew?`<span class="newBadge">NEW!</span>`:""}
+          ${cardDefHTML(c,entry.idx,{ act:"next", artMode:"play", artKey:"pack:"+c.id })}
+          ${c.rarity!=="N"?`<span class="shineSweep" aria-hidden="true"></span>`:""}
+          ${sparks}
+        </div>
+        <div class="revealMeta">
+          <span class="rarityWord ${c.rarity}">${c.rarity}（${CARD_RARITIES[c.rarity].frame}）</span>
+          <span class="ownCount">${entry.isNew?"はじめて入手！":"所持 ×"+entry.count}</span>
+        </div>`;
     }
+    stage.innerHTML=`${packProgressHTML()}${center}${packMinisHTML()}`;
+    const last=packState.pos+1>=packState.cards.length;
+    actions.innerHTML=packState.revealed
+      ? `<button class="btn primary" type="button" data-act="next">${last?"結果を見る":"次のカードへ"}</button>`
+      : "";
+    fillCardImages(stage);
     return;
   }
-  if(act==="end-turn"){
-    if(B.phase!=="play"||B.turn!=="player"||B.busy) return;
-    B.selectedUid=null;
-    B.pendingSpellUid=null;
-    B.fx={}; B.fxLeader={}; B.fxHeal={};
-    battleLog("あなたはターンを終了しました");
-    renderBattle();
-    cpuTurn(B.token);
-    return;
-  }
-  if(act==="deselect"){ B.selectedUid=null; renderBattle(); return; }
-  if(act==="cancel-spell"){ B.pendingSpellUid=null; renderBattle(); return; }
-  if(act==="preview-selected"){
-    const inst=s.field.find(f=>f.uid===B.selectedUid);
-    if(inst) openCardPreview(inst);
-    return;
-  }
-  if(act==="evolve"){
-    const inst=s.field.find(f=>f.uid===B.selectedUid);
-    if(!inst||B.busy) return;
-    B.fx={}; B.fxLeader={}; B.fxHeal={};
-    if(evolveCard("player",inst)) renderBattle();
-    return;
-  }
-  if(act==="hand-card"){
-    const inst=s.hand.find(c=>c.uid===Number(el.dataset.uid));
-    if(!inst) return;
-    if(B.phase==="mulligan"){
-      if(B.mulliganUsed){ openCardPreview(inst); return; }
-      if(B.mulliganRedraw.has(inst.uid)) B.mulliganRedraw.delete(inst.uid);
-      else B.mulliganRedraw.add(inst.uid);
-      gameBlip(B.mulliganRedraw.has(inst.uid)?380:560,.05);
-      renderBattle();
-      return;
-    }
-    let note="", playable=false;
-    if(B.phase==="over") note="対戦は終了しています。";
-    else if(B.turn!=="player") note="CPUのターンです。";
-    else if(B.pendingSpellUid!=null) note="先に呪文の対象を選ぶか、呪文をやめてください。";
-    else if(inst.type==="spell"&&inst.spellKind==="damage"&&
-            !B.sides.cpu.field.length)
-      note="相手フィールドにフォロワーがいないため使えません。";
-    else if(inst.type!=="spell"&&s.field.length>=GAME_FIELD_MAX) note="フィールドが上限（"+GAME_FIELD_MAX+"体）です。";
-    else if(inst.cost>s.pp) note="PPが足りません（必要"+inst.cost+"／残り"+s.pp+"）。";
-    else playable=true;
-    if(playable&&inst.type==="spell"&&inst.spellKind==="heal"&&s.hp>=GAME_LEADER_HP)
-      note="リーダーの体力は満タンです（使うと回復分は無駄になります）。";
-    openCardPreview(inst,{ playUid:inst.uid, playable:playable, note:note });
-    return;
-  }
-  if(act==="field-card"){
-    const side=el.dataset.side;
-    const inst=B.sides[side].field.find(f=>f.uid===Number(el.dataset.uid));
-    if(!inst) return;
-    if(B.phase==="play"&&B.turn==="player"&&!B.busy){
-      if(B.pendingSpellUid!=null){
-        if(side==="cpu"){
-          const sp=s.hand.find(c=>c.uid===B.pendingSpellUid);
-          B.pendingSpellUid=null;
-          B.fx={}; B.fxLeader={}; B.fxHeal={};
-          if(sp&&castSpell("player",sp,inst)){
-            B.busy=true;
-            renderBattle();
-            setTimeout(()=>{ if(B){ B.busy=false; renderBattle(); } },460);
-          }else renderBattle();
-          return;
-        }
-        toast("呪文の対象は相手フォロワーです",3000);
-        return;
-      }
-      if(side==="player"){
-        B.selectedUid=B.selectedUid===inst.uid?null:inst.uid;
-        renderBattle();
-        return;
-      }
-      const attacker=s.field.find(f=>f.uid===B.selectedUid);
-      if(attacker&&canAttackInst(attacker)){
-        playerAttack({ type:"follower", inst:inst });
-        return;
-      }
-    }
-    openCardPreview(inst);
-    return;
-  }
-  if(act==="enemy-leader"){
-    if(B.phase==="play"&&B.turn==="player"&&!B.busy){
-      if(B.pendingSpellUid!=null){
-        toast("この呪文は相手フォロワーに使います",3000);
-        return;
-      }
-      const attacker=s.field.find(f=>f.uid===B.selectedUid);
-      if(attacker&&canAttackTarget("player",attacker,{type:"leader"})){
-        playerAttack({ type:"leader" });
-        return;
-      }
-      if(attacker&&guardFollowers("cpu").length){
-        toast("守護フォロワーがいる間はリーダーを攻撃できません",3500);
-        return;
-      }
-      if(attacker&&canAttackInst(attacker)&&!attackTargetsLeaderOk(attacker)){
-        toast("このターンは相手フォロワーにだけ攻撃できます",3500);
-        return;
-      }
-    }
-    toast("CPUのリーダー：体力"+B.sides.cpu.hp+"／EP"+B.sides.cpu.ep,3000);
-    return;
-  }
-  if(act==="player-leader"){
-    toast("あなたのリーダー：体力"+s.hp+"／EP"+s.ep,3000);
-  }
+  /* result */
+  const newCount=packState.cards.filter(e=>e.isNew).length;
+  const highCount=packState.cards.filter(e=>{
+    const r=S.game.cards[e.idx].rarity; return r==="SR"||r==="UR";
+  }).length;
+  stage.innerHTML=`
+    ${packProgressHTML()}
+    <p class="packHint">開封結果${newCount?"　<b>NEW "+newCount+"枚</b>":""}${highCount?"　SR以上 "+highCount+"枚":""}<br>カードをタップすると大きく見られます</p>
+    <div class="resultGrid">${packState.cards.map((entry,i)=>{
+      const c=S.game.cards[entry.idx];
+      return `<div class="resultCard" style="animation-delay:${i*90}ms">
+        ${cardDefHTML(c,entry.idx,{ act:"result-card", idx:entry.idx, artMode:"poster" })}
+        <div class="ownBadge ${entry.isNew?"isNew":"has"}">${entry.isNew?"NEW!":"所持 ×"+entry.count}</div>
+      </div>`;
+    }).join("")}</div>
+    <p class="packHint">コレクション ${collectionStats().kinds} / 80種・通算 ${S.game.packsOpened||0}パック</p>`;
+  actions.innerHTML=`
+    <button class="btn primary" type="button" data-act="again">もう1パック</button>
+    <button class="btn" type="button" data-act="pack-home">一覧へ</button>`;
+  fillCardImages(stage);
 }
-/* ---------- ゲーム画面の開閉・イベント ---------- */
+/* ---------- カード画面の開閉・イベント ---------- */
 async function openGame(){
   if(transitioning||countdownActive) return;
   closeDrawer(); closeTalk(); closeActionSheet();
@@ -7126,42 +6476,45 @@ async function openGame(){
   $("#danmaku").innerHTML="";
   stopVoiceAudio();
   if("speechSynthesis" in window) speechSynthesis.cancel();
-  battleToken++;
-  B=null;
-  stopCardVoice();
-  pauseCardVideos($("#gameBattle"));
-  clearPreservedCardVideosByPrefix("battle:");
   closeCardPreview();
   $("#cardEditor").hidden=true;
   $("#gameOverlay").hidden=false;
-  $("#gameBattleWrap").hidden=true;
-  $("#gameResult").hidden=true;
-  $("#gameHome").hidden=false;
-  $("#gameTitle").textContent="カードバトル";
   renderGameHome();
+  if(packState){
+    /* 開封の途中なら続きから */
+    showPackView();
+    renderPack();
+  }else{
+    $("#packWrap").hidden=true;
+    $("#gameHome").hidden=false;
+    $("#gameTitle").textContent="カードパック";
+  }
   syncIdleAudio(); // 待機セリフ・背景音を止める
   await loadGameImages();
-  if(!$("#gameOverlay").hidden&&!$("#gameHome").hidden) renderGameHome();
+  if(!$("#gameOverlay").hidden) refreshCardViews();
 }
 function backToGameHome(){
-  battleToken++;
-  B=null;
+  packToken++;
+  packState=null;
   stopCardVoice();
-  pauseCardVideos($("#gameBattle"));
-  clearPreservedCardVideosByPrefix("battle:");
+  pauseCardVideos($("#packStage"));
+  clearPreservedCardVideosByPrefix("pack:");
   closeCardPreview();
-  $("#gameBattleWrap").hidden=true;
-  $("#gameResult").hidden=true;
+  $("#packWrap").hidden=true;
   $("#gameHome").hidden=false;
+  $("#gameTitle").textContent="カードパック";
   renderGameHome();
 }
 function closeGame(){
-  battleToken++;
-  B=null;
+  packToken++;
+  if(packState){
+    /* 演出の途中で閉じたら、開き直したときに続きからめくれる状態にする */
+    if(packState.phase==="peeling") packState.phase="flip";
+    packState.flipping=false;
+  }
   stopVoiceAudio(); // カード音声も止めて待機セリフと重ねない
-  pauseCardVideos($("#gameBattle"));
+  pauseCardVideos($("#packStage"));
   pauseCardVideos($("#cardEditorBody"));
-  clearPreservedCardVideosByPrefix("battle:");
   clearPreservedCardVideosByPrefix("editor:");
   closeCardPreview();
   $("#cardEditor").hidden=true;
@@ -7170,100 +6523,75 @@ function closeGame(){
   resetIdleLineTimer();
   restartCommentTimer();
 }
-let resetDeckArmed=false, resetDeckTimer=null;
-function changeDeckCount(idx,delta){
-  const c=S.game.cards[idx];
-  if(!c) return;
-  const n=deckCountOf(c.id);
-  if(delta>0&&n<2) S.game.deck.push(c.id);
-  else if(delta<0&&n>0) S.game.deck.splice(S.game.deck.lastIndexOf(c.id),1);
-  else return;
-  saveSettings();
-}
+let resetCardsArmed=false, resetCardsTimer=null;
 $("#gameHome").addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");
   if(!el) return;
   const act=el.dataset.act;
-  if(act==="start"){ startBattle(); return; }
+  if(act==="open-pack"){ startPack(); return; }
   if(act==="edit-card"){ openCardEditor(Number(el.dataset.idx)); return; }
-  if(act==="deck-minus"||act==="deck-plus"){
-    changeDeckCount(Number(el.dataset.idx),act==="deck-plus"?1:-1);
-    renderGameHome();
-    return;
-  }
   if(act==="pool-filter"){
     gamePoolFilter=el.dataset.filter||"all";
     renderGameHome();
     return;
-  }
-  if(act==="reset-selection"){
-    S.game.deck=defaultDeckIds();
-    saveSettings(true);
-    renderGameHome();
-    toast("おすすめ"+GAME_DECK_SIZE+"枚に戻しました（カードの編集内容はそのままです）");
-    return;
-  }
-  if(act==="toggle-mirror"){
-    S.game.cpuMirror=!S.game.cpuMirror; saveSettings(); renderGameHome(); return;
-  }
-  if(act==="toggle-cpu-card-voice"){
-    S.game.cpuCardVoice=!S.game.cpuCardVoice; saveSettings(); renderGameHome(); return;
   }
   if(act==="toggle-sound"){
     S.game.sound=!S.game.sound; saveSettings(); renderGameHome();
     if(S.game.sound) gameBlip(660,.08);
     return;
   }
-  if(act==="reset-deck"){
-    if(!resetDeckArmed){
-      resetDeckArmed=true;
+  if(act==="reset-cards"){
+    if(!resetCardsArmed){
+      resetCardsArmed=true;
       el.textContent="本当にカードを初期値に戻す（もう一度押す）";
-      toast("80枚の名前・レア度・コスト・数値・種類・特性・呪文効果とデッキ選択が初期値に戻ります。イラスト・使用時音声と勝敗記録は残ります",6000);
-      clearTimeout(resetDeckTimer);
-      resetDeckTimer=setTimeout(()=>{
-        resetDeckArmed=false;
-        const b=$("#resetDeckBtn");
-        if(b) b.textContent="カードを初期値に戻す（イラスト・音声は残ります）";
+      toast("80枚の名前・レア度・コスト・数値・種類・特性・呪文効果が初期値に戻ります。イラスト・カード音声・コレクション・開封記録は残ります",6000);
+      clearTimeout(resetCardsTimer);
+      resetCardsTimer=setTimeout(()=>{
+        resetCardsArmed=false;
+        const b=$("#resetCardsBtn");
+        if(b) b.textContent="カードを初期値に戻す（イラスト・音声・コレクションは残ります）";
       },8000);
       return;
     }
-    clearTimeout(resetDeckTimer);
-    resetDeckArmed=false;
+    clearTimeout(resetCardsTimer);
+    resetCardsArmed=false;
     S.game.cards=presetCards();
-    S.game.deck=defaultDeckIds();
     saveSettings(true);
     renderGameHome();
-    toast("カードとデッキを初期値に戻しました");
+    toast("カードを初期値に戻しました（コレクションはそのままです）");
   }
 });
-$("#gameBattle").addEventListener("click",onBattleClick);
-$("#gameRematch").addEventListener("click",()=>startBattle());
-$("#gameResultHome").addEventListener("click",backToGameHome);
+$("#packWrap").addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(!el) return;
+  const act=el.dataset.act;
+  if(act==="peel") peelPack();
+  else if(act==="flip") flipCurrentCard();
+  else if(act==="next") nextPackCard();
+  else if(act==="again") startPack();
+  else if(act==="pack-home") backToGameHome();
+  else if(act==="result-card") openCardPreview(Number(el.dataset.idx));
+});
+/* パックはスワイプでもむける */
+let packSwipeStart=null;
+$("#packWrap").addEventListener("pointerdown",e=>{
+  if(e.target.closest(".packVisual"))
+    packSwipeStart={ x:e.clientX, y:e.clientY };
+});
+$("#packWrap").addEventListener("pointerup",e=>{
+  if(!packSwipeStart) return;
+  const dx=e.clientX-packSwipeStart.x, dy=e.clientY-packSwipeStart.y;
+  packSwipeStart=null;
+  if(Math.hypot(dx,dy)>36) peelPack();
+});
 $("#cardPreview").addEventListener("click",e=>{
   if(e.target.id==="cardPreview"){ closeCardPreview(); return; }
   const el=e.target.closest("[data-act]");
   if(!el) return;
   if(el.dataset.act==="close-preview"){ closeCardPreview(); return; }
-  if(el.dataset.act==="play-card"){
-    if(!B||B.phase!=="play"||B.turn!=="player"||B.busy) return;
-    const inst=B.sides.player.hand.find(c=>c.uid===previewUid);
-    if(!inst||!handPlayable("player",inst)) return;
-    if(inst.type==="spell"&&inst.spellKind==="damage"){
-      /* 対象選択へ。PPは対象を確定したときに払う */
-      B.pendingSpellUid=inst.uid;
-      B.selectedUid=null;
-      closeCardPreview();
-      renderBattle();
-      return;
-    }
-    B.fx={}; B.fxLeader={}; B.fxHeal={};
-    const done=inst.type==="spell"
-      ? castSpell("player",inst)
-      : playCard("player",inst);
-    if(done){
-      closeCardPreview();
-      renderBattle();
-    }
+  if(el.dataset.act==="play-preview-voice"&&previewCardIdx!=null){
+    const c=S.game.cards[previewCardIdx];
+    if(c) playCardVoiceById(c.id);
   }
 });
 $("#cardEditor").addEventListener("click",e=>{
@@ -7278,11 +6606,6 @@ $("#cardEditor").addEventListener("click",e=>{
   if(act==="prev-card"){ stopCardVoice(); cardEditIdx=(cardEditIdx+79)%80; renderCardEditor(); return; }
   if(act==="next-card"){ stopCardVoice(); cardEditIdx=(cardEditIdx+1)%80; renderCardEditor(); return; }
   if(act==="delete-image"){ deleteGameImage(c.id); return; }
-  if(act==="deck-minus"||act==="deck-plus"){
-    changeDeckCount(cardEditIdx,act==="deck-plus"?1:-1);
-    renderCardEditor();
-    return;
-  }
   if(act==="attach-card-voice"){
     pendingAudioKey=cardVoiceKey(c.id);
     $("#audioSlotInput").click();
@@ -7303,7 +6626,7 @@ $("#cardEditor").addEventListener("click",e=>{
       try{ await idbDel("audioMeta",key); await idbDel("audioBlobs",key); }catch(e){}
       audios.delete(key); brokenAudios.delete(key); brokenToasted.delete("audio:"+key);
       renderCardEditor();
-      toast("カード使用時音声を外しました");
+      toast("カード音声を外しました");
     })();
     return;
   }
@@ -7635,7 +6958,7 @@ async function validateLegacyRecords(){
     const parts=[];
     if(brokenVideos.size) parts.push("動画"+brokenVideos.size+"本");
     if(brokenAudios.size) parts.push("音声"+brokenAudios.size+"本");
-    toast(parts.join("・")+"の保存データが壊れています。右上メニュー→動画ライブラリ／設定→「セリフ」タブ／ゲームのカード編集から取り込み直してください",12000);
+    toast(parts.join("・")+"の保存データが壊れています。右上メニュー→動画ライブラリ／設定→「セリフ」タブ／カード画面のカード編集から取り込み直してください",12000);
     const ae=document.activeElement;
     const editing=ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT");
     if(!editing&&!$("#settings").hidden&&(settingsTab==="video"||settingsTab==="tap")) selectTab(settingsTab);
