@@ -1821,7 +1821,7 @@ async function noteFormat(kind,id,format){
    ルート場面は頭が上部・足が最下部にある縦長画像の比率に合わせている。
    待機1-1は上2/3がパーツ1・下1/3が胸、待機1-2は表示メディア高さの
    上2/5がパーツ1・それより下が胸 (どちらも左右の区別なし)。
-   待機1-1-1・待機1-1-2・待機1-2-1・待機1-3-1は画面全体がパーツ1。
+   待機1-1-1・待機1-1-2・待機1-3-1は画面全体がパーツ1、待機1-2-1は画面全体が胸 (パーツ3)。
    待機1-3・待機3・待機4はひとまずルートと同じ8パーツ判定を使う。 */
 const FULL_ROWS = [
   {to:.19, l:.30, r:.70, c:"headFace", s:"other"},
@@ -1853,12 +1853,15 @@ const UPPER2_ROWS = [ // 待機1-2: 上2/5がパーツ1、それより下が胸 
   {to:2/5, l:0, r:1, c:"headFace", s:"headFace"},
   {to:1.01,l:0, r:1, c:"chest",    s:"chest"}
 ];
-const ALL_HEAD_ROWS = [ // 待機1-1-1・待機1-1-2・待機1-2-1・待機1-3-1: 画面全体がパーツ1
+const ALL_HEAD_ROWS = [ // 待機1-1-1・待機1-1-2・待機1-3-1: 画面全体がパーツ1
   {to:1.01,l:0, r:1, c:"headFace", s:"headFace"}
+];
+const ALL_CHEST_ROWS = [ // 待機1-2-1: 画面全体が胸 (パーツ3)
+  {to:1.01,l:0, r:1, c:"chest",    s:"chest"}
 ];
 const SCENE_ROWS = { full:FULL_ROWS, upper:UPPER_ROWS, lower:LOWER_ROWS,
   upper1:UPPER1_ROWS, upper11:ALL_HEAD_ROWS, upper12:ALL_HEAD_ROWS,
-  upper2:UPPER2_ROWS, upper21:ALL_HEAD_ROWS,
+  upper2:UPPER2_ROWS, upper21:ALL_CHEST_ROWS,
   upper3:FULL_ROWS, upper31:ALL_HEAD_ROWS, scene3:FULL_ROWS, scene4:FULL_ROWS };
 const sceneRows = ()=>SCENE_ROWS[currentScene]||FULL_ROWS;
 function mediaDisplayRect(w,h){
