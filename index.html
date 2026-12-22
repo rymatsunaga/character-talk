@@ -512,7 +512,8 @@
   .ccard .cname{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14% 6px 4px;
     background:linear-gradient(transparent,rgba(8,5,16,.88) 45%);font-size:11.5px;font-weight:800;padding-bottom:7px;
     text-align:center;line-height:1.25;word-break:break-all}
-  .ccard.spellCard .cname{padding-bottom:29px}
+  .ccard.hasDesc .cname{padding-bottom:48px}
+  .poolGrid .ccard.hasDesc .cname{padding-bottom:7px}
   .ccard .cost{position:absolute;top:4px;left:4px;z-index:3;width:24px;height:24px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#9fd8ff,#2b7fd4 70%);border:1.5px solid #dff2ff;
     display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;
@@ -539,29 +540,22 @@
   .ccard .rarityBadge.UR{background:linear-gradient(90deg,#ff5c8a,#ffb35c,#ffe95c,#5ce88a,#5cc8ff,#b45cff);
     color:#24102e}
   .poolGrid .ccard .art{font-size:15px}
-  .ccard .traitRow{position:absolute;left:3px;right:3px;bottom:40px;z-index:3;display:flex;
-    justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
-  .ccard .traitChip{font-size:9.5px;font-weight:900;line-height:1;padding:3px 5px;border-radius:999px;
-    background:rgba(20,12,34,.82);border:1px solid rgba(255,255,255,.55);color:#ffe9a8}
-  .ccard .traitChip.guard{color:#bfe3ff}.ccard .traitChip.storm{color:#c9ffe2}
-  .ccard .traitChip.excite{color:#ffd3e4}
-  .ccard .spellBadge{position:absolute;top:4px;right:4px;z-index:3;font-size:10px;font-weight:900;
-    padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#bfe3ff,#5b8fe8);color:#10233f}
-  .ccard .spellEffect{position:absolute;left:4px;right:4px;bottom:5px;z-index:3;text-align:center;
-    font-size:11px;font-weight:900;padding:4px 2px;border-radius:8px;background:rgba(20,35,70,.9);
-    border:1px solid rgba(191,227,255,.7);color:#e8f4ff}
+  /* 自由記述の説明文。大きい表示 (めくり・拡大・編集) でだけ見せ、
+     一覧・結果・ミニの小さいカードでは隠す */
+  .ccard .cardDesc{position:absolute;left:4px;right:4px;bottom:5px;z-index:3;text-align:center;
+    font-size:11px;font-weight:700;line-height:1.35;padding:4px 6px;border-radius:8px;
+    background:rgba(10,6,20,.88);border:1px solid rgba(255,255,255,.35);color:#f3eaff;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    white-space:pre-wrap;word-break:break-word}
+  .ccard .cardDesc[hidden]{display:none}
+  .poolGrid .ccard .cardDesc{display:none}
   .segRow{display:flex;gap:7px;margin:0 0 12px}
   .segRow button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);
     background:rgba(255,255,255,.06);color:var(--dim);font-size:14px;font-weight:900}
   .segRow button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .traitEditGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
-  .traitEditGrid button{min-height:52px;border-radius:12px;border:1px solid var(--line);
-    background:rgba(255,255,255,.05);color:var(--dim);font-size:13px;font-weight:900;line-height:1.35;padding:6px}
-  .traitEditGrid button small{display:block;font-size:10.5px;font-weight:600;color:inherit;opacity:.85}
-  .traitEditGrid button.on{background:rgba(255,92,138,.22);border-color:var(--accent);color:#ffd3e4}
-  .effectText{border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045);
-    padding:9px 12px;margin:0 0 11px;color:var(--dim);font-size:13px;line-height:1.65}
-  .effectText b{color:var(--accent2)}
+  .descText{border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045);
+    padding:9px 12px;margin:0 0 11px;color:var(--dim);font-size:13px;line-height:1.65;
+    white-space:pre-wrap;word-break:break-word}
 
   /* パック開封画面 */
   #packWrap{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;
@@ -626,11 +620,8 @@
   .revealWrap .ccard{width:min(92vw,430px,calc((100dvh - 252px - var(--safe-t) - var(--safe-b))*.75));border-radius:16px;display:block}
   .revealWrap .ccard .art{font-size:26px}
   .revealWrap .ccard .cname{font-size:14.5px;padding:9% 8px 12px}
-  .revealWrap .ccard.spellCard .cname{padding-bottom:46px}
-  .revealWrap .ccard .traitRow{bottom:54px}
-  .revealWrap .ccard .traitChip{font-size:12px;padding:5px 9px}
-  .revealWrap .ccard .spellBadge{font-size:12.5px;top:8px;right:8px}
-  .revealWrap .ccard .spellEffect{font-size:15px;left:8px;right:8px;bottom:9px}
+  .revealWrap .ccard.hasDesc .cname{padding-bottom:60px}
+  .revealWrap .ccard .cardDesc{font-size:13.5px;left:8px;right:8px;bottom:9px;padding:5px 8px}
   @keyframes flipIn{0%{transform:perspective(900px) rotateY(-88deg) scale(.96)}
     70%{transform:perspective(900px) rotateY(7deg) scale(1.02)}
     100%{transform:none}}
@@ -681,8 +672,7 @@
     justify-content:center;color:#ffe9a8;font-size:15px}
   .packMinis .mini .ccard{width:100%;border-radius:6px;pointer-events:none}
   .packMinis .mini .ccard .cname,
-  .packMinis .mini .ccard .traitRow,.packMinis .mini .ccard .spellBadge,
-  .packMinis .mini .ccard .spellEffect,.packMinis .mini .ccard .artKindBadge{display:none}
+  .packMinis .mini .ccard .cardDesc,.packMinis .mini .ccard .artKindBadge{display:none}
   .packMinis .mini .ccard .art{font-size:8px;padding:22% 4% 8%}
   .packMinis .mini.current{outline:2px solid #fff;outline-offset:2px}
   /* 結果一覧 */
@@ -692,10 +682,8 @@
   .resultGrid .ccard{width:100%}
   .resultGrid .ccard .art{font-size:12px}
   .resultGrid .ccard .cname{font-size:9.5px;padding-bottom:6px}
-  .resultGrid .ccard.spellCard .cname{padding-bottom:22px}
-  .resultGrid .ccard .traitRow{display:none}
-  .resultGrid .ccard .spellBadge{font-size:8px;top:3px;right:3px;padding:2px 5px}
-  .resultGrid .ccard .spellEffect{font-size:8.5px;left:3px;right:3px;bottom:3px}
+  .resultGrid .ccard.hasDesc .cname{padding-bottom:6px}
+  .resultGrid .ccard .cardDesc{display:none}
   .resultGrid .ccard .artKindBadge{display:none}
   .resultGrid .ownBadge{min-height:24px;font-size:11px}
   .resultGrid .ownBadge.isNew{color:#fff;border-color:transparent;
@@ -718,21 +706,13 @@
   .cardSheet .bigCardWrap .ccard{width:min(68vw,260px)}
   .cardSheet .bigCardWrap.previewBig .ccard{width:min(82vw,330px)}
   .cardSheet .bigCardWrap.previewBig .ccard .cname{font-size:14.5px;padding:9% 8px 12px}
-  .cardSheet .bigCardWrap.previewBig .ccard.spellCard .cname{padding-bottom:46px}
+  .cardSheet .bigCardWrap.previewBig .ccard.hasDesc .cname{padding-bottom:60px}
   .cardSheet .bigCardWrap .ccard .art{font-size:24px}
   .cardSheet .bigCardWrap .ccard .cname{font-size:15px;padding-bottom:12px}
-  .cardSheet .bigCardWrap .ccard.spellCard .cname{padding-bottom:46px}
+  .cardSheet .bigCardWrap .ccard.hasDesc .cname{padding-bottom:60px}
   .cardSheet .bigCardWrap .ccard .cost{width:34px;height:34px;font-size:19px;top:7px;left:7px}
-  .cardSheet .bigCardWrap .ccard .traitRow{bottom:54px}
-  .cardSheet .bigCardWrap .ccard .traitChip{font-size:12px;padding:5px 9px}
-  .cardSheet .bigCardWrap .ccard .spellEffect{font-size:14px;left:7px;right:7px;bottom:9px}
-  .cardSheet .bigCardWrap .ccard .spellBadge{font-size:12px;top:7px;right:7px}
+  .cardSheet .bigCardWrap .ccard .cardDesc{font-size:13.5px;left:7px;right:7px;bottom:9px;padding:5px 8px}
   .cardSheet .bigCardWrap .ccard .rarityBadge{font-size:12.5px;top:7px;padding:4px 10px}
-  .statEditRow{display:flex;align-items:center;gap:10px;margin:0 0 11px}
-  .statEditRow .lab{flex:none;width:74px;font-size:13.5px;font-weight:700}
-  .statEditRow .stepBtn{flex:none;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);
-    background:rgba(255,255,255,.08);color:var(--text);font-size:20px;font-weight:800}
-  .statEditRow .statVal{flex:1;text-align:center;font-size:20px;font-weight:900;color:var(--accent2)}
   .cardSheet .btnRow{justify-content:center}
   .cardSheet .btnRow .btn{flex:1}
 </style>
@@ -1242,7 +1222,8 @@ function cleanSceneBarrageComments(v){
 }
 /* カードパック開封のカードプール (80枚) とコレクション記録。
    カードイラスト本体は IndexedDB (gameMeta/gameBlobs) にだけ保存し、ここには
-   名前・レア度・コスト・攻撃力・体力・種類・特性・呪文効果と、
+   名前・レア度・説明文 (desc、自由記述) と、旧版互換のためだけに残す
+   コスト・攻撃力・体力・種類・特性・呪文効果の値、
    所持枚数 (collection)・通算開封パック数 (packsOpened) を持つ。
    カード名は一般的な機能名のみ (画像は未設定でグラデーション表示) */
 const PACK_SIZE=5;          // 1パックの枚数
@@ -1334,7 +1315,7 @@ function presetCards(){
     cost:c[1], atk:c[2], hp:c[3],
     type:c[5]?"spell":"follower",
     traits:Array.isArray(c[4])?c[4].slice():[],
-    spellKind:c[5]||"damage", spellValue:c[6]||2 }));
+    spellKind:c[5]||"damage", spellValue:c[6]||2, desc:"" }));
 }
 function defaultGame(){
   return { sound:true, cards:presetCards(), collection:{}, packsOpened:0 };
@@ -1363,6 +1344,7 @@ function cleanGame(v){
            preset.traits.every(t=>c.traits.includes(t))))){
         return { id:preset.id,
           name:typeof c.name==="string"?c.name.slice(0,20):preset.name,
+          desc:typeof c.desc==="string"?c.desc.slice(0,200):"",
           rarity:CARD_RARITIES[c.rarity]?c.rarity:preset.rarity,
           cost:preset.cost, atk:preset.atk, hp:preset.hp, type:preset.type,
           traits:preset.traits.slice(), spellKind:preset.spellKind,
@@ -1372,6 +1354,7 @@ function cleanGame(v){
         ? [...new Set(c.traits.filter(t=>CARD_TRAITS[t]))] : preset.traits.slice();
       return { id:preset.id,
         name:typeof c.name==="string"?c.name.slice(0,20):preset.name,
+        desc:typeof c.desc==="string"?c.desc.slice(0,200):"",
         rarity:CARD_RARITIES[c.rarity]?c.rarity:preset.rarity,
         cost:clampInt(c.cost,0,10,preset.cost),
         atk:clampInt(c.atk,0,15,preset.atk),
@@ -5579,23 +5562,6 @@ function cardGradient(cost){
   const h=CARD_HUES[Math.max(0,Math.min(10,cost))];
   return `linear-gradient(155deg,hsl(${h},52%,34%),hsl(${(h+45)%360},58%,17%))`;
 }
-function cardEffectText(c){
-  if(c.type==="spell"){
-    const k=SPELL_KINDS[c.spellKind]||SPELL_KINDS.damage;
-    if(c.spellKind==="damage") return "呪文：ダメージ"+c.spellValue;
-    if(c.spellKind==="heal") return "呪文：回復"+c.spellValue;
-    return "呪文：カードを"+c.spellValue+"枚引く";
-  }
-  const traits=(c.traits||[]).filter(t=>CARD_TRAITS[t]);
-  return traits.length
-    ? traits.map(t=>"【"+CARD_TRAITS[t].label+"】"+CARD_TRAITS[t].desc).join("／")
-    : "効果なし";
-}
-function spellEffectShort(c){
-  if(c.spellKind==="damage") return "ダメージ "+c.spellValue;
-  if(c.spellKind==="heal") return "回復 "+c.spellValue;
-  return "ドロー "+c.spellValue;
-}
 /* カード音声のキー (card:cardN) */
 function cardVoiceKey(cardId){
   return "card:"+String(cardId||"");
@@ -5724,34 +5690,29 @@ function cardHTML(c,opts){
   }else{
     artInner=`<span class="artName">${esc(c.name)}</span>`;
   }
-  const isSpell=c.type==="spell";
+  const desc=typeof c.desc==="string"?c.desc.trim():"";
   const rarity=CARD_RARITIES[c.rarity]?c.rarity:"N";
-  const cls=["ccard","rarity-"+rarity].concat(isSpell?["spellCard"]:[]).concat(opts.classes||[]).join(" ");
+  const cls=["ccard","rarity-"+rarity].concat(desc?["hasDesc"]:[]).concat(opts.classes||[]).join(" ");
   const attrs=(opts.act?` data-act="${opts.act}"`:"")+
     (opts.idx!=null?` data-idx="${opts.idx}"`:"")+
     (opts.style?` style="${opts.style}"`:"");
-  const traits=isSpell?[]:(c.traits||[]).filter(t=>CARD_TRAITS[t]);
   /* plain (パック開封のめくり・ミニ・結果・拡大) ではコストとレア度の
      表記を出さず、イラストを大きく見せる。枠色と演出は残る。
      hideCost (コレクション一覧) ではコストだけ出さない。
-     攻撃力・体力はどの画面でも表示しない */
+     攻撃力・体力・特性・効果・種類 (フォロワー/呪文) は表示しない。
+     説明文はカード面に出すが、小さい一覧・結果・ミニではCSSで隠す */
   const plain=!!opts.plain;
   const hideCost=plain||!!opts.hideCost;
-  const aria=(isSpell
-    ? `${c.name} 呪文${hideCost?"":" コスト"+c.cost} ${cardEffectText(c)}`
-    : `${c.name}${hideCost?"":" コスト"+c.cost}`+
-      (traits.length?" "+traits.map(t=>CARD_TRAITS[t].label).join("・"):""))+
-    (isVideoArt?" ループ動画イラスト":"")+(plain?"":" レア度"+rarity);
+  const aria=`${c.name}${hideCost?"":" コスト"+c.cost}`+
+    (desc?" "+desc:"")+(isVideoArt?" ループ動画イラスト":"")+
+    (plain?"":" レア度"+rarity);
   return `<button class="${cls}" type="button"${attrs} aria-label="${esc(aria)}">
     <span class="art" style="background:${cardGradient(c.cost)}">${artInner}</span>
     ${hideCost?"":`<span class="cost">${c.cost}</span>`}
     ${plain?"":`<span class="rarityBadge ${rarity}" aria-hidden="true">${rarity}</span>`}
     ${isVideoArt&&artMode!=="play"?`<span class="artKindBadge">動画</span>`:""}
-    ${isSpell?`<span class="spellBadge">呪文</span>`:""}
-    ${traits.length?`<span class="traitRow">${traits.map(t=>
-      `<span class="traitChip ${t}">${CARD_TRAITS[t].label}</span>`).join("")}</span>`:""}
     <span class="cname">${esc(c.name)}</span>
-    ${isSpell?`<span class="spellEffect">${esc(spellEffectShort(c))}</span>`:""}
+    <span class="cardDesc"${desc?"":" hidden"}>${esc(desc)}</span>
   </button>`;
 }
 function fillCardImages(root){
@@ -6056,8 +6017,8 @@ function collectionStats(){
 }
 function cardDefHTML(c,i,opts){
   return cardHTML(
-    { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost, atk:c.atk, hp:c.hp,
-      type:c.type, traits:c.traits, spellKind:c.spellKind, spellValue:c.spellValue }, opts);
+    { cardId:c.id, name:cardLabel(c,i), rarity:c.rarity, cost:c.cost,
+      desc:c.desc||"" }, opts);
 }
 let gamePoolFilter="all";
 function renderGameHome(){
@@ -6093,7 +6054,7 @@ function renderGameHome(){
         <li>めくったカードは大きく表示され、<b>ループ動画イラスト</b>なら音なしで再生、<b>カード音声</b>があれば一緒に鳴ります。</li>
         <li>レア度は<b>N（銅）・R（銀）・SR（金）・UR（虹）</b>の4段階。高いレア度ほど演出が派手になります。裏面は全員同じなので、めくるまでレア度は分かりません。</li>
         <li>同じパックの中で同じカードは重複しません。めくったカードは<b>コレクション</b>に記録され、下の一覧で所持数と未所持が分かります。</li>
-        <li>カードをタップするとレア度・イラスト（画像／ループ動画）・カード音声・名前・種類・特性・呪文効果を編集できます。イラストと音声とコレクションは端末内のみに保存されます。</li>
+        <li>カードをタップするとレア度・イラスト（画像／ループ動画）・カード音声・名前・説明文を編集できます。イラストと音声とコレクションは端末内のみに保存されます。</li>
       </ul>
       <div class="rateRow">${Object.keys(RARITY_RATES).map(r=>
         `<div class="rateChip ${r}">${r}（${CARD_RARITIES[r].frame}）<b>${RARITY_RATES[r]}%</b></div>`).join("")}</div>
@@ -6121,50 +6082,22 @@ function renderCardEditor(){
   const voiceMeta=audios.get(voiceKey);
   const voiceBroken=brokenAudios.has(voiceKey);
   const voicePlaying=cardVoicePlayingKey===voiceKey;
-  const isSpell=c.type==="spell";
   const owned=ownedCount(c.id);
   $("#cardEditorBody").innerHTML=`
     <h3>カード編集 ${i+1} / 80（${owned?"所持 ×"+owned:"未所持"}）</h3>
     <div class="bigCardWrap">${cardDefHTML(c,i,
       { artMode:"play", artKey:"editor:"+c.id })}</div>
-    <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
     <div class="field"><label for="cardNameIn">名前</label>
       <input class="textIn" id="cardNameIn" maxlength="20" value="${esc(c.name)}"
         placeholder="カード${i+1}" autocomplete="off"></div>
-    <div class="segRow" role="group" aria-label="カードの種類">
-      <button type="button" data-act="set-type" data-type="follower"
-        class="${!isSpell?"on":""}" aria-pressed="${!isSpell}">フォロワー</button>
-      <button type="button" data-act="set-type" data-type="spell"
-        class="${isSpell?"on":""}" aria-pressed="${isSpell}">呪文</button>
-    </div>
+    <div class="field"><label for="cardDescIn">説明文</label>
+      <textarea class="textIn" id="cardDescIn" rows="3" maxlength="200"
+        placeholder="自由に書けます（空欄でもOK）。めくったときと拡大表示でカードに表示されます">${esc(c.desc||"")}</textarea></div>
     <div class="segRow" role="group" aria-label="レア度">
       ${Object.keys(CARD_RARITIES).map(r=>`
       <button type="button" data-act="set-rarity" data-rarity="${r}"
         class="${c.rarity===r?"on":""}" aria-pressed="${c.rarity===r}">${r}（${CARD_RARITIES[r].frame}）</button>`).join("")}
     </div>
-    ${(isSpell?[["spellValue","効果の数値"]]:[])
-      .map(([f,lab])=>`
-    <div class="statEditRow"><span class="lab">${lab}</span>
-      <button class="stepBtn" type="button" data-act="step" data-field="${f}" data-delta="-1" aria-label="${lab}を減らす">−</button>
-      <span class="statVal">${c[f]}</span>
-      <button class="stepBtn" type="button" data-act="step" data-field="${f}" data-delta="1" aria-label="${lab}を増やす">＋</button>
-    </div>`).join("")}
-    ${isSpell?`
-    <div class="segRow" role="group" aria-label="呪文の効果">
-      ${Object.keys(SPELL_KINDS).map(k=>`
-      <button type="button" data-act="set-spell-kind" data-kind="${k}"
-        class="${c.spellKind===k?"on":""}" aria-pressed="${c.spellKind===k}">${SPELL_KINDS[k].label}</button>`).join("")}
-    </div>
-    <p class="note">${esc(SPELL_KINDS[c.spellKind].desc)}。数値は上の「効果の数値」で変更できます。</p>`
-    :`
-    <h3 style="font-size:14px;margin:2px 0 8px">特性（複数付けられます）</h3>
-    <div class="traitEditGrid">
-      ${Object.keys(CARD_TRAITS).map(t=>`
-      <button type="button" data-act="toggle-trait" data-trait="${t}"
-        class="${(c.traits||[]).includes(t)?"on":""}"
-        aria-pressed="${(c.traits||[]).includes(t)}">${CARD_TRAITS[t].label}
-        <small>${esc(CARD_TRAITS[t].desc)}</small></button>`).join("")}
-    </div>`}
     <h3 style="font-size:14px;margin:2px 0 8px">イラスト（画像／ループ動画）</h3>
     <p class="note">現在：${artMeta
       ? (isVideoArt?"ループ動画":"画像")+"「"+esc(artMeta.name)+"」（"+fmtSize(artMeta.size)+
@@ -6212,15 +6145,15 @@ function openCardPreview(idx){
   const c=S.game.cards[idx];
   if(!c) return;
   previewCardIdx=idx;
-  const isSpell=c.type==="spell";
+  const desc=(c.desc||"").trim();
   const owned=ownedCount(c.id);
   const hasVoice=audios.has(cardVoiceKey(c.id));
   pauseCardVideos($("#packStage")); // 拡大表示中は背後の動画を止めて負荷を避ける
   $("#cardPreviewBody").innerHTML=`
     <div class="bigCardWrap previewBig">${cardDefHTML(c,idx,
       { artMode:"play", artKey:"preview:"+c.id, plain:true })}</div>
-    <p class="note" style="text-align:center">${isSpell?"呪文／":""}${owned?"所持 ×"+owned:"未所持"}</p>
-    <div class="effectText"><b>効果</b>　${esc(cardEffectText(c))}</div>
+    <p class="note" style="text-align:center">${owned?"所持 ×"+owned:"未所持"}</p>
+    ${desc?`<div class="descText">${esc(desc)}</div>`:""}
     <div class="btnRow">
       ${hasVoice?`<button class="btn" type="button" data-act="play-preview-voice">音声を再生</button>`:""}
       <button class="btn primary" type="button" data-act="close-preview">閉じる</button>
@@ -6528,7 +6461,7 @@ $("#gameHome").addEventListener("click",e=>{
     if(!resetCardsArmed){
       resetCardsArmed=true;
       el.textContent="本当にカードを初期値に戻す（もう一度押す）";
-      toast("80枚の名前・レア度・種類・特性・呪文効果が初期値に戻ります。イラスト・カード音声・コレクション・開封記録は残ります",6000);
+      toast("80枚の名前・レア度・説明文が初期値に戻ります。イラスト・カード音声・コレクション・開封記録は残ります",6000);
       clearTimeout(resetCardsTimer);
       resetCardsTimer=setTimeout(()=>{
         resetCardsArmed=false;
@@ -6620,45 +6553,24 @@ $("#cardEditor").addEventListener("click",e=>{
     renderCardEditor();
     return;
   }
-  if(act==="set-type"){
-    c.type=el.dataset.type==="spell"?"spell":"follower";
-    saveSettings();
-    renderCardEditor();
-    return;
-  }
-  if(act==="set-spell-kind"){
-    if(SPELL_KINDS[el.dataset.kind]) c.spellKind=el.dataset.kind;
-    saveSettings();
-    renderCardEditor();
-    return;
-  }
-  if(act==="toggle-trait"){
-    const t=el.dataset.trait;
-    if(!CARD_TRAITS[t]) return;
-    c.traits=Array.isArray(c.traits)?c.traits:[];
-    const at=c.traits.indexOf(t);
-    if(at>=0) c.traits.splice(at,1); else c.traits.push(t);
-    saveSettings();
-    renderCardEditor();
-    return;
-  }
-  if(act==="step"){
-    const f=el.dataset.field, d=Number(el.dataset.delta);
-    const lim={ cost:[0,10], atk:[0,15], hp:[1,15], spellValue:[1,15] }[f];
-    if(!lim) return;
-    c[f]=Math.max(lim[0],Math.min(lim[1],c[f]+d));
-    saveSettings();
-    renderCardEditor();
-  }
 });
 $("#cardEditorBody").addEventListener("input",e=>{
-  if(e.target.id!=="cardNameIn") return;
   const c=S.game.cards[cardEditIdx];
-  c.name=e.target.value.slice(0,20);
-  saveSettings();
-  const label=cardLabel(c,cardEditIdx);
-  $("#cardEditorBody").querySelectorAll(".cname,.artName")
-    .forEach(n=>{ n.textContent=label; });
+  if(e.target.id==="cardNameIn"){
+    c.name=e.target.value.slice(0,20);
+    saveSettings();
+    const label=cardLabel(c,cardEditIdx);
+    $("#cardEditorBody").querySelectorAll(".cname,.artName")
+      .forEach(n=>{ n.textContent=label; });
+  }else if(e.target.id==="cardDescIn"){
+    c.desc=e.target.value.slice(0,200);
+    saveSettings();
+    const desc=c.desc.trim();
+    const card=$("#cardEditorBody").querySelector(".ccard");
+    if(card) card.classList.toggle("hasDesc",!!desc);
+    $("#cardEditorBody").querySelectorAll(".cardDesc")
+      .forEach(n=>{ n.textContent=desc; n.hidden=!desc; });
+  }
 });
 
 /* ---------- 話しかける (固定選択肢のみ) ---------- */
