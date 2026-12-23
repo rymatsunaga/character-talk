@@ -934,6 +934,9 @@
 <input class="hiddenFile" id="backupInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="textPackInput" type="file" aria-hidden="true" tabindex="-1" />
 <input class="hiddenFile" id="gameImageInput" type="file" aria-hidden="true" tabindex="-1" accept="image/*,video/*" />
+<!-- カード素材の一括取り込みも accept を付けない (mp3 が灰色になる対策)。
+     画像・動画・音声の判定は取り込み側の JS で行う -->
+<input class="hiddenFile" id="cardBulkInput" type="file" aria-hidden="true" tabindex="-1" multiple />
 <script>
 "use strict";
 /* ============================================================
@@ -3904,7 +3907,7 @@ function renderBasic(){
     <p class="note">キャラ名・場面名・パーツ名・セリフ・コメント・話しかける選択肢など、変更できる文言だけを空欄に戻します（キャラ名・場面名・パーツ名は既定の機能名に、コメントの見た目の配分は初期値に戻ります）。動画・音声とその割り当て、好感度、その他の設定はそのまま残ります。初期化する前に、必要なら上の「文言を書き出す」か下のバックアップで書き出しておいてください。</p>
     <div class="btnRow"><button class="btn danger" id="resetTextsBtn" type="button">文言を初期化</button></div>
     <h3>バックアップ</h3>
-    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードのコレクション・開封記録をJSONで書き出します。動画ファイルとカードのイラスト（画像・ループ動画）・カード音声自体は含まれないので、動画は動画タブの各動画から個別に保存し、カードのイラストと音声はカード画面で取り込み直してください。</p>
+    <p class="note">設定・セリフ・コメント・割り当て（動画タイトルで対応付け）・カードのコレクション・開封記録に加えて、音声・カード素材（イラスト／音声）・候補音声の割り当て一覧（どの枠・カードにどのファイル名の素材が付いていたか）もJSONで書き出します。動画・音声・イラストの本体は含まれないので、復元時は動画を取り込み直し、セリフ音声は「セリフ」タブの一括取り込み、カードのイラストと音声はカード画面の一括取り込み（card-番号のファイル名）、候補音声は候補音声の取り込みで戻してください。読み込み時には、まだ取り込まれていない素材の数を表示します。</p>
     <div class="btnRow">
       <button class="btn primary" id="exportBtn" type="button">書き出す</button>
       <label class="btn fileLabel" for="backupInput" tabindex="0" role="button">読み込む</label>
@@ -4645,7 +4648,7 @@ function renderTapPanel(){
     </div>
     <div id="candidateManageList">${candidateManageListHTML()}</div>
     <h3>音声ファイルの一括取り込み・削除</h3>
-    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21）、起動時のセリフは <b>greeting.mp3</b>、興奮度UP時のセリフは <b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
+    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21）、起動時のセリフは <b>greeting.mp3</b>、興奮度UP時のセリフは <b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の形にしてください（mp3 / m4a / wav）。カード音声は <b>card-1.mp3</b>（card-カード番号1〜80。card1.mp3・card-1-voice.mp3 の形も可）でそのカードに紐付きます。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
@@ -5230,6 +5233,9 @@ async function importAudioBulk(files){
      idle-bgm-upper11-2.mp3            背景音 (idle-bgm-場面記号-段階。
                                        背景音だけ mp4 も可で、音声だけ
                                        取り出して保存する)
+     card-1.mp3                        カード音声 (card-カード番号1〜80。
+                                       card1.mp3 / card-1-voice.mp3 /
+                                       card-voice-1.mp3 の形も可)
      greeting.mp3                      起動時のセリフ
      levelup-0.mp3 / levelup-1.mp3     興奮度UP時のセリフ (低→中／中→高)
      規則に合わない音声 (mp4含む) は捨てずに候補音声へ保存する */
@@ -5243,6 +5249,7 @@ async function importAudioBulk(files){
   const reIdleLine=new RegExp("idle[-_]line[-_]"+sceneAlt+"[-_]([0-2])[-_]([1-3])(?![0-9])","i");
   const reIdleBgm=new RegExp("idle[-_]bgm[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
   const reLevelUp=/level[-_]?up[-_]([0-1])(?![0-9])/i;
+  const reCardVoice=/^card[-_]?(?:voice[-_]?)?(\d{1,2})(?![-_]art(?:[-_.]|$))(?:[-_]voice)?(?=[-_.])/i;
   const reGreeting=/(?:^|[-_])greeting(?=[-_.])/i;
   const cdDestOf=sym=>({upper111:"upper11",upper112:"upper12",
     upper121:"upper21"}[sym]||sym);
@@ -5250,7 +5257,9 @@ async function importAudioBulk(files){
   const errs=[]; const unmatched=[];
   for(const f of files){
     let key=null, m;
-    if((m=f.name.match(reIdleLine))){
+    if((m=f.name.match(reCardVoice))&&Number(m[1])>=1&&Number(m[1])<=80){
+      key="card:card"+Number(m[1]);
+    }else if((m=f.name.match(reIdleLine))){
       key=`idleLine:${m[1].toLowerCase()}:${m[2]}:${Number(m[3])-1}`;
     }else if((m=f.name.match(reIdleBgm))){
       key=`idleBgm:${m[1].toLowerCase()}:${m[2]}`;
@@ -5332,6 +5341,22 @@ function exportBackup(){
     sceneNames:S.sceneNames, partNames:S.partNames,
     talkChoices:S.talkChoices, miscLines:S.miscLines,
     game:S.game, // カード・コレクション・開封記録 (画像本体は含まない)
+    /* 素材の割り当て一覧 (本体は含まない)。復元時に、どの枠・カードに
+       どのファイル名の素材が付いていたかと、未取り込みの数を知るため。
+       カード素材は card-番号 のファイル名で一括取り込みすると戻る */
+    mediaAssignments:{
+      audios:[...audios.entries()]
+        .map(([key,m])=>({key:key,name:m.name||"",size:m.size||0}))
+        .sort((a,b)=>a.key.localeCompare(b.key)),
+      candidates:candidateList().map(m=>({label:m.label||"",name:m.name||"",
+        size:m.size||0,sourceName:m.sourceName||null})),
+      cards:S.game.cards.map(c=>{
+        const art=gameImages.get(c.id), voice=audios.get("card:"+c.id);
+        return { cardId:c.id, cardName:c.name||"",
+          art:art?{kind:art.kind||"image",name:art.name||"",size:art.size||0}:null,
+          voice:voice?{name:voice.name||"",size:voice.size||0}:null };
+      })
+    },
     assignmentsByTitle:{
       idle:Object.fromEntries(SCENES.map(sc=>[sc.id,S.assignments.idle[sc.id].map(titleOf)])),
       reaction:Object.fromEntries(ZONES.map(z=>[z.id,S.assignments.reaction[z.id].map(titleOf)])),
@@ -5402,7 +5427,34 @@ async function importBackup(file){
     applyToggleSideEffects("bubbleEnabled"); // 読み込んだ吹き出し設定をその場で反映
     restartCommentTimer(); playIdle(true); resetIdleLineTimer();
     if(!$("#settings").hidden) selectTab(settingsTab);
-    toast("バックアップを読み込みました");
+    /* 割り当て一覧がある新形式では、素材本体がまだ端末に無い分を数えて知らせる */
+    let missingNote="";
+    const ma=data.mediaAssignments;
+    if(ma&&typeof ma==="object"){
+      const parts=[];
+      if(Array.isArray(ma.audios)){
+        const n=ma.audios.filter(a=>a&&typeof a.key==="string"
+          &&!a.key.startsWith("card:")&&!audios.has(a.key)).length;
+        if(n) parts.push("セリフ音声 "+n+"本");
+      }
+      if(Array.isArray(ma.cards)){
+        const artN=ma.cards.filter(c=>c&&c.art&&/^card\d+$/.test(c.cardId||"")
+          &&!gameImages.has(c.cardId)).length;
+        const voiceN=ma.cards.filter(c=>c&&c.voice&&/^card\d+$/.test(c.cardId||"")
+          &&!audios.has("card:"+c.cardId)).length;
+        if(artN) parts.push("カードイラスト "+artN+"枚");
+        if(voiceN) parts.push("カード音声 "+voiceN+"本");
+      }
+      if(Array.isArray(ma.candidates)){
+        const have=[...candidates.values()];
+        const n=ma.candidates.filter(c=>c&&!have.some(h=>
+          (c.label&&h.label===c.label)||(h.name===c.name&&h.size===c.size))).length;
+        if(n) parts.push("候補音声 "+n+"本");
+      }
+      if(parts.length) missingNote="。ただし素材本体は含まれていないため未取り込み: "
+        +parts.join("・")+"（セリフ音声は「セリフ」タブの一括取り込み、カード素材はカード画面の一括取り込み、候補音声は候補音声の取り込みで戻せます）";
+    }
+    toast("バックアップを読み込みました"+missingNote,missingNote?14000:2600);
   }catch(e){ toast("読み込めませんでした："+errText(e)+"（バックアップJSONを確認してください）",8000); }
 }
 
@@ -5837,9 +5889,10 @@ async function prepareGameImage(file){
     return { file:out, w:cw, h:ch };
   }finally{ URL.revokeObjectURL(url); }
 }
-async function importGameImage(cardId,file){
+async function importGameImage(cardId,file,opts){
+  const quiet=!!(opts&&opts.quiet); // 一括取り込み時は1枚ごとの案内を出さない
   try{
-    toast("画像を取り込んでいます："+file.name,8000);
+    if(!quiet) toast("画像を取り込んでいます："+file.name,8000);
     requestPersist();
     const prep=await prepareGameImage(file);
     await storeBlobRecord("gameBlobs","key",cardId,prep.file,()=>{
@@ -5852,10 +5905,16 @@ async function importGameImage(cardId,file){
     clearPreservedCardVideos(cardId); // 動画から差し替えた場合は再生要素も捨てる
     gameImages.set(cardId,meta);
     revokeGameURL(cardId);
-    refreshCardViews();
-    if(!$("#cardEditor").hidden) renderCardEditor();
-    toast("カードイラスト（画像）をセットしました（端末内のみに保存）",5000);
-  }catch(err){ toast("画像を取り込めませんでした："+errText(err),9000); }
+    if(!quiet){
+      refreshCardViews();
+      if(!$("#cardEditor").hidden) renderCardEditor();
+      toast("カードイラスト（画像）をセットしました（端末内のみに保存）",5000);
+    }
+    return true;
+  }catch(err){
+    if(!quiet) toast("画像を取り込めませんでした："+errText(err),9000);
+    return false;
+  }
 }
 /* カード用ループ動画の正規化。既存の反応動画には変換処理が無いため、
    ここで canvas + MediaRecorder による実時間変換を試みる:
@@ -5919,21 +5978,22 @@ async function transcodeCardVideo(file,meta){
     }
   }catch(e){ return null; }
 }
-async function importGameVideo(cardId,file){
+async function importGameVideo(cardId,file,opts){
+  const quiet=!!(opts&&opts.quiet);
   try{
-    toast("動画を取り込んでいます："+file.name,8000);
+    if(!quiet) toast("動画を取り込んでいます："+file.name,8000);
     requestPersist();
     const probed=await probeVideo(file);
     if(!probed.w||!probed.h){
-      toast("この動画はこの端末で再生できない形式のようです（mp4 / mov が確実です）。イラストは変更していません",9000);
-      return;
+      if(!quiet) toast("この動画はこの端末で再生できない形式のようです（mp4 / mov が確実です）。イラストは変更していません",9000);
+      return false;
     }
     const estBitrate=probed.duration?file.size*8/probed.duration:0;
     const needsNormalize=probed.w>720||probed.h>1280||estBitrate>2800000;
     let saveFile=file, w=probed.w, h=probed.h, duration=probed.duration;
     let poster=probed.thumb||null, normalized=false, note="";
     if(needsNormalize&&probed.duration&&probed.duration<=30){
-      toast("カード用に変換しています（720×1280以下・24fps・音声なし・約2.5Mbps）。動画の長さだけ時間がかかります："+file.name,15000);
+      if(!quiet) toast("カード用に変換しています（720×1280以下・24fps・音声なし・約2.5Mbps）。動画の長さだけ時間がかかります："+file.name,15000);
       const conv=await transcodeCardVideo(file,probed);
       if(conv){
         saveFile=conv.file; w=conv.w; h=conv.h; duration=conv.duration;
@@ -5959,20 +6019,62 @@ async function importGameVideo(cardId,file){
     clearPreservedCardVideos(cardId);
     gameImages.set(cardId,meta);
     revokeGameURL(cardId);
-    refreshCardViews();
-    if(!$("#cardEditor").hidden) renderCardEditor();
-    toast("カードイラスト（ループ動画）をセットしました。音なしでループ再生されます（端末内のみに保存）"+note,
-      note?10000:6000);
-  }catch(err){ toast("動画を取り込めませんでした："+errText(err),9000); }
-}
-async function importGameArt(cardId,file){
-  if(!file||!file.size){
-    toast("ファイルが空のようです。画像か動画を選んでください",7000);
-    return;
+    if(!quiet){
+      refreshCardViews();
+      if(!$("#cardEditor").hidden) renderCardEditor();
+      toast("カードイラスト（ループ動画）をセットしました。音なしでループ再生されます（端末内のみに保存）"+note,
+        note?10000:6000);
+    }
+    return true;
+  }catch(err){
+    if(!quiet) toast("動画を取り込めませんでした："+errText(err),9000);
+    return false;
   }
-  if(isVideoFile(file)){ await importGameVideo(cardId,file); return; }
-  if(isImageFile(file)){ await importGameImage(cardId,file); return; }
-  toast("画像か動画のファイルではないようです（jpg / png / webp / mp4 / mov 等を選んでください）",8000);
+}
+async function importGameArt(cardId,file,opts){
+  const quiet=!!(opts&&opts.quiet);
+  if(!file||!file.size){
+    if(!quiet) toast("ファイルが空のようです。画像か動画を選んでください",7000);
+    return false;
+  }
+  if(isVideoFile(file)) return await importGameVideo(cardId,file,opts);
+  if(isImageFile(file)) return await importGameImage(cardId,file,opts);
+  if(!quiet) toast("画像か動画のファイルではないようです（jpg / png / webp / mp4 / mov 等を選んでください）",8000);
+  return false;
+}
+/* カード素材の一括取り込み。ファイル名の番号でカードに紐付ける:
+     card-1.jpg / card-1.png / card-1.mp4   イラスト (画像・ループ動画)
+     card-1.mp3                             カード音声
+   card1.mp3 / card-1-art.jpg / card-1-voice.mp3 / card-voice-1.mp3 も可。
+   番号は1〜80。同じ番号の素材がある場合は上書きする。
+   バックアップ復元時は、元の素材をこの名前でまとめて選べば割り当てが戻る */
+async function importCardBulk(files){
+  const re=/^card[-_]?(?:(art|voice)[-_]?)?(\d{1,2})(?:[-_](art|voice))?(?=[-_.])/i;
+  let artOk=0, voiceOk=0, ng=0;
+  const errs=[];
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    const m=f.name.match(re);
+    const n=m?Number(m[2]):0;
+    const hint=m?(m[1]||m[3]||"").toLowerCase():"";
+    if(!m||n<1||n>80||!f.size){ ng++; continue; }
+    const audio=isAudioFile(f), art=isVideoFile(f)||isImageFile(f);
+    if((hint==="voice"&&!audio)||(hint==="art"&&!art)||(!audio&&!art)){ ng++; continue; }
+    toast("カード素材を取り込んでいます "+(i+1)+"/"+files.length+"："+f.name,20000);
+    try{
+      if(audio&&hint!=="art"){
+        await storeAudio("card:card"+n,f);
+        voiceOk++;
+      }else if(await importGameArt("card"+n,f,{quiet:true})) artOk++;
+      else errs.push(f.name);
+    }catch(e){ errs.push(f.name+"："+errText(e)); }
+  }
+  refreshCardViews();
+  if(!$("#cardEditor").hidden) renderCardEditor();
+  toast("カード素材を取り込みました（イラスト "+artOk+"枚・音声 "+voiceOk+"本）"
+    +(ng?"／名前が card-番号 でない等で "+ng+"件スキップ":"")
+    +(errs.length?"／失敗："+errs.join(" ／ "):""),
+    errs.length||ng?12000:5000);
 }
 async function deleteGameImage(cardId){
   try{
@@ -6065,6 +6167,11 @@ function renderGameHome(){
       `<button type="button" data-act="pool-filter" data-filter="${key}"
         class="${gamePoolFilter===key?"on":""}" aria-pressed="${gamePoolFilter===key}">${label}</button>`).join("")}</div>
     <div class="poolGrid">${grid||`<p class="note">この条件のカードはありません。</p>`}</div>
+    <h3>カード素材の一括取り込み</h3>
+    <p class="note">ファイル名の番号でカードに紐付きます。イラストは <b>card-1.jpg</b>・<b>card-1.mp4</b>（画像／ループ動画）、音声は <b>card-1.mp3</b> のように、card-カード番号（1〜80）で名前を付けてまとめて選んでください（card1.mp3・card-1-art.jpg・card-1-voice.mp3 の形も可）。同じ番号の素材がある場合は上書きされます。現在イラスト ${gameImages.size}枚・カード音声 ${[...audios.keys()].filter(k=>k.startsWith("card:")).length}本が設定済みです。バックアップの割り当て一覧を見ながら元の素材をこの名前で取り込み直すと、割り当てが戻ります。</p>
+    <div class="btnRow">
+      <label class="btn fileLabel" for="cardBulkInput" tabindex="0" role="button">カード素材をまとめて取り込む</label>
+    </div>
     <div class="btnRow">
       <button class="btn danger" type="button" data-act="reset-cards" id="resetCardsBtn">カードを初期値に戻す（イラスト・音声・コレクションは残ります）</button>
     </div>`;
@@ -6686,6 +6793,13 @@ $("#gameImageInput").addEventListener("change",async e=>{
   e.target.value="";
   if(!f||!cardId) return;
   await importGameArt(cardId,f);
+});
+$("#cardBulkInput").addEventListener("change",async e=>{
+  const files=[...e.target.files];
+  e.target.value="";
+  if(!files.length){ toast("ファイルが選択されませんでした。もう一度選んでください",7000); return; }
+  try{ await importCardBulk(files); }
+  catch(err){ toast("カード素材を取り込めませんでした："+errText(err),8000); }
 });
 $("#openSettings").addEventListener("click",()=>openSettings("basic"));
 $("#openLibrary").addEventListener("click",()=>openSettings("video"));
