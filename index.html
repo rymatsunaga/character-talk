@@ -958,8 +958,6 @@ const SCENES = [
   { id:"upper12", label:"待機1-1-2",  parent:"upper1" },
   { id:"upper2",  label:"待機1-2",    parent:"upper" },
   { id:"upper21", label:"待機1-2-1",  parent:"upper2" },
-  { id:"upper3",  label:"待機1-3",    parent:"upper" },
-  { id:"upper31", label:"待機1-3-1",  parent:"upper3" },
   { id:"lower",   label:"待機2",      parent:"full" },
   { id:"scene3",  label:"待機3",      parent:"full" },
   { id:"scene4",  label:"待機4",      parent:"full" }
@@ -985,9 +983,9 @@ for(const sc of SCENES){
 const PART_TO_ZONE = { headFace:"headFace", arm:"arm", chest:"chest", belly:"belly",
   waist:"belly", thigh:"legs", shin:"legs", other:"other" };
 /* カウントダウンの開始場面と遷移先。待機1-1は遷移先を2つから選び、
-   待機1-2・待機1-3は遷移先が1つだけなので選択なしで即開始する。
+   待機1-2は遷移先が1つだけなので選択なしで即開始する。
    「0」の後のセリフは遷移先ごとに2枠ずつ持つ */
-const CD_ROUTES = { upper1:["upper11","upper12"], upper2:["upper21"], upper3:["upper31"] };
+const CD_ROUTES = { upper1:["upper11","upper12"], upper2:["upper21"] };
 const CD_DESTS = Object.values(CD_ROUTES).flat();
 const cdDestsForScene = (scene)=>CD_ROUTES[scene]||[];
 const STAGES = [
@@ -1029,7 +1027,7 @@ const DEFAULT_SCENE_BARRAGE_COMMENTS = emptySceneBarrageComments();
 const DEFAULT_COMMENT_MIX = { normal:80, red:10, bottom:10 };
 const DEFAULT_TALK_CHOICES = [2,1,2,2].map(aff=>({ label:"", replies:["","",""], aff }));
 const DEFAULT_MISC_LINES = { greeting:"", levelUp:["",""] };
-/* 場面遷移のセリフ: 方向 (22) × 興奮度3段階で各1つ。初期値は空欄で、
+/* 場面遷移のセリフ: 方向 (18) × 興奮度3段階で各1つ。初期値は空欄で、
    空欄の段階は近い段階で代用し、全部空欄の方向は表示・読み上げなし */
 const emptyTransitionLines = ()=>Object.fromEntries(TRANSITIONS.map(t=>[t.id,["","",""]]));
 const DEFAULT_TRANSITION_LINES = emptyTransitionLines();
@@ -1044,11 +1042,11 @@ const DEFAULT_COUNTDOWN_AFTER_LINES = emptyCountdownAfterLines();
    音声キーは "tapAfter:headFace:0" の形 */
 const emptyTapAfterLines = ()=>Object.fromEntries(ZONES.map(z=>[z.id,["","",""]]));
 const DEFAULT_TAP_AFTER_LINES = emptyTapAfterLines();
-/* 待機中に間隔をあけて喋るセリフ。場面12 × 興奮3段階 × 3枠で、
+/* 待機中に間隔をあけて喋るセリフ。場面10 × 興奮3段階 × 3枠で、
    初期値は空欄。その段階が全部空欄 (文も音声もない) なら同じ場面の
    近い段階で代用し、場面全体が空欄なら何も言わない。
    音声キーは "idleLine:upper11:0:0" の形。
-   背景音は場面12 × 興奮3段階 × 1枠で音声ファイルのみ
+   背景音は場面10 × 興奮3段階 × 1枠で音声ファイルのみ
    (キーは "idleBgm:upper11:0")。こちらも近い段階で代用する */
 const emptyIdleLines = ()=>Object.fromEntries(SCENES.map(sc=>[sc.id,
   [["","",""],["","",""],["","",""]]]));
@@ -1118,7 +1116,7 @@ function cleanTransitionLines(v){
   return out;
 }
 /* 新形式は遷移先場面ごとの2枠 {upper11:["",""],upper12:["",""],
-   upper21:["",""],upper31:["",""]}。
+   upper21:["",""]}。
    旧形式 (共通の3枠の配列) は最初の2枠を最初の遷移先 (待機1-1-1) へ
    引き継ぐ。旧3枠目の音声は起動時に候補音声へ移して残す */
 function cleanCountdownAfterLines(v){
@@ -1821,8 +1819,8 @@ async function noteFormat(kind,id,format){
    ルート場面は頭が上部・足が最下部にある縦長画像の比率に合わせている。
    待機1-1は上2/3がパーツ1・下1/3が胸、待機1-2は表示メディア高さの
    上2/5がパーツ1・それより下が胸 (どちらも左右の区別なし)。
-   待機1-1-1・待機1-1-2・待機1-3-1は画面全体がパーツ1、待機1-2-1は画面全体が胸 (パーツ3)。
-   待機1-3・待機3・待機4はひとまずルートと同じ8パーツ判定を使う。 */
+   待機1-1-1・待機1-1-2は画面全体がパーツ1、待機1-2-1は画面全体が胸 (パーツ3)。
+   待機3・待機4はひとまずルートと同じ8パーツ判定を使う。 */
 const FULL_ROWS = [
   {to:.19, l:.30, r:.70, c:"headFace", s:"other"},
   {to:.27, l:.36, r:.64, c:"chest",    s:"arm"},
@@ -1853,7 +1851,7 @@ const UPPER2_ROWS = [ // 待機1-2: 上2/5がパーツ1、それより下が胸 
   {to:2/5, l:0, r:1, c:"headFace", s:"headFace"},
   {to:1.01,l:0, r:1, c:"chest",    s:"chest"}
 ];
-const ALL_HEAD_ROWS = [ // 待機1-1-1・待機1-1-2・待機1-3-1: 画面全体がパーツ1
+const ALL_HEAD_ROWS = [ // 待機1-1-1・待機1-1-2: 画面全体がパーツ1
   {to:1.01,l:0, r:1, c:"headFace", s:"headFace"}
 ];
 const ALL_CHEST_ROWS = [ // 待機1-2-1: 画面全体が胸 (パーツ3)
@@ -1862,7 +1860,7 @@ const ALL_CHEST_ROWS = [ // 待機1-2-1: 画面全体が胸 (パーツ3)
 const SCENE_ROWS = { full:FULL_ROWS, upper:UPPER_ROWS, lower:LOWER_ROWS,
   upper1:UPPER1_ROWS, upper11:ALL_HEAD_ROWS, upper12:ALL_HEAD_ROWS,
   upper2:UPPER2_ROWS, upper21:ALL_CHEST_ROWS,
-  upper3:FULL_ROWS, upper31:ALL_HEAD_ROWS, scene3:FULL_ROWS, scene4:FULL_ROWS };
+  scene3:FULL_ROWS, scene4:FULL_ROWS };
 const sceneRows = ()=>SCENE_ROWS[currentScene]||FULL_ROWS;
 function mediaDisplayRect(w,h){
   const contain = window.innerWidth>=768;
@@ -3004,7 +3002,7 @@ function updateSceneUI(){
   $("#actionBtn").setAttribute("aria-label",
     "行動を選ぶ（今は"+sceneLabel(currentScene)+"の場面）");
   $("#actionBtn").title="行動（今は"+sceneLabel(currentScene)+"の場面）";
-  /* カウントダウンボタンは待機1-1・待機1-2・待機1-3でのみ表示。
+  /* カウントダウンボタンは待機1-1・待機1-2でのみ表示。
      カウントダウン中は遷移先の場面へ移っても残し、もう一度押すと中止できる */
   const cdBtn=$("#countdownBtn");
   const cdDests=cdDestsForScene(currentScene);
@@ -3204,11 +3202,11 @@ async function handleHomeTap(x,y){
   if(S.inkMode) fireInk(x,y); else handlePartTap(x,y);
 }
 
-/* ---------- カウントダウン (待機1-1・待機1-2・待機1-3) ----------
+/* ---------- カウントダウン (待機1-1・待機1-2) ----------
    10から0まで上部中央に表示し、数字ごとに読み上げる。
    「3」の表示・読み上げと同時に遷移先の子場面へ遷移動画を経由して
    移行する。待機1-1は遷移先 (待機1-1-1 / 待機1-1-2) を選んで開始し、
-   待機1-2・待機1-3は遷移先が1つだけ (待機1-2-1 / 待機1-3-1) なので
+   待機1-2は遷移先が1つだけ (待機1-2-1) なので
    選択なしで即開始する。演出は数字の見た目だけで、
    興奮ゲージの値は変えない。 */
 const CD_STEPS = [
@@ -4647,7 +4645,7 @@ function renderTapPanel(){
     </div>
     <div id="candidateManageList">${candidateManageListHTML()}</div>
     <h3>音声ファイルの一括取り込み・削除</h3>
-    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / upper3 / upper31 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21 / upper31）、起動時のセリフは <b>greeting.mp3</b>、興奮度UP時のセリフは <b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
+    <p class="note">ファイル名で自動で紐付きます。タップ／インクのセリフは <b>tap-headFace-0-1.mp3</b>（種類-反応-段階0〜2-番号1〜3。反応は headFace / arm / chest / belly / legs / other）、待機セリフは <b>idle-line-upper11-2-1.mp3</b>（idle-line-場面記号-段階0〜2-番号1〜3）、背景音は <b>idle-bgm-upper11-2.mp3</b>（idle-bgm-場面記号-段階0〜2。背景音だけ <b>idle-bgm-upper11-2.mp4</b> のような mp4 も可で、音声だけ取り出して保存します）、カウントダウン終了後のタップセリフは <b>tap-after-headFace-1.mp3</b>（tap-after-反応-番号1〜3）、場面遷移のセリフは <b>transition-full-upper-0.mp3</b>（transition-移動元-移動先-段階0〜2。場面の記号は full / upper / upper1 / upper11 / upper12 / upper2 / upper21 / lower / scene3 / scene4）、カウントダウンは <b>countdown-10.mp3</b>（countdown-数字0〜10）、カウントダウン後のセリフは <b>countdown-after-upper11-1.mp3</b>（countdown-after-遷移先の場面記号-番号1〜2。場面記号は upper11 / upper12 / upper21）、起動時のセリフは <b>greeting.mp3</b>、興奮度UP時のセリフは <b>levelup-0.mp3</b>（低→中）・<b>levelup-1.mp3</b>（中→高）の形にしてください（mp3 / m4a / wav）。旧形式の countdown-after-1.mp3 は最初の遷移先の1番として取り込まれます。名前の規則に合わない音声ファイルは、捨てずに上の「候補音声」へファイル名のまま保存されるので、後から名前で検索してセットできます。1つずつ付ける場合は各セリフの下のボタンからどうぞ。</p>
     ${brokenAudios.size?`<p class="note"><span class="warn">音声 ${brokenAudios.size}本の保存データが壊れています</span>（旧形式で保存されていたため、タブを閉じると再生できなくなったものです）。上の一括取り込みで同じファイルを選び直すと上書きで直ります。</p>`:""}
     <div class="btnRow">
       <label class="btn fileLabel" for="audioBulkInput" tabindex="0" role="button">音声をまとめて取り込む</label>
@@ -5223,7 +5221,7 @@ async function importAudioBulk(files){
      countdown-10.mp3                  カウントダウン (countdown-数字0〜10)
      countdown-after-upper11-1.mp3     カウントダウン後のセリフ
                                        (countdown-after-遷移先の場面記号-番号1〜2。
-                                        upper111 / upper112 / upper121 / upper131
+                                        upper111 / upper112 / upper121
                                         の書き方も受ける)
      countdown-after-1.mp3             旧形式 (最初の遷移先の番号1〜2として扱う)
      tap-after-headFace-1.mp3          カウントダウン終了後のタップセリフ
@@ -5235,8 +5233,8 @@ async function importAudioBulk(files){
      greeting.mp3                      起動時のセリフ
      levelup-0.mp3 / levelup-1.mp3     興奮度UP時のセリフ (低→中／中→高)
      規則に合わない音声 (mp4含む) は捨てずに候補音声へ保存する */
-  const sceneAlt="(upper11|upper12|upper21|upper31|upper1|upper2|upper3|full|upper|lower|scene3|scene4)";
-  const reCdAfterScene=/countdown[-_]after[-_](upper111|upper112|upper121|upper131|upper11|upper12|upper21|upper31)[-_]([1-2])(?![0-9])/i;
+  const sceneAlt="(upper11|upper12|upper21|upper1|upper2|full|upper|lower|scene3|scene4)";
+  const reCdAfterScene=/countdown[-_]after[-_](upper111|upper112|upper121|upper11|upper12|upper21)[-_]([1-2])(?![0-9])/i;
   const reCdAfter=/countdown[-_]after[-_]([1-2])(?![0-9])/i;
   const reCd=/countdown[-_](10|[0-9])(?![0-9])/i;
   const reTrans=new RegExp("transition[-_]"+sceneAlt+"[-_]"+sceneAlt+"[-_]([0-2])(?![0-9])","i");
@@ -5247,7 +5245,7 @@ async function importAudioBulk(files){
   const reLevelUp=/level[-_]?up[-_]([0-1])(?![0-9])/i;
   const reGreeting=/(?:^|[-_])greeting(?=[-_.])/i;
   const cdDestOf=sym=>({upper111:"upper11",upper112:"upper12",
-    upper121:"upper21",upper131:"upper31"}[sym]||sym);
+    upper121:"upper21"}[sym]||sym);
   let ok=0, ng=0, bgmConverted=0, bgmDecodeFailed=0;
   const errs=[]; const unmatched=[];
   for(const f of files){
@@ -6663,7 +6661,7 @@ $("#actionBtn").addEventListener("click",openActionSheet);
 $("#countdownBtn").addEventListener("click",()=>{
   if(countdownActive){ cancelCountdown(); return; } // カウントダウン中は中止ボタン
   const dests=cdDestsForScene(currentScene);
-  /* 遷移先が1つだけの場面 (待機1-2・待機1-3) は選択なしで即開始する。
+  /* 遷移先が1つだけの場面 (待機1-2) は選択なしで即開始する。
      startCountdown はタップ処理の中で同期的に音声要素を解錠する */
   if(dests.length===1) startCountdown(dests[0]);
   else openCountdownSheet();
