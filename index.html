@@ -5350,6 +5350,8 @@ function exportBackup(){
         .sort((a,b)=>a.key.localeCompare(b.key)),
       candidates:candidateList().map(m=>({label:m.label||"",name:m.name||"",
         size:m.size||0,sourceName:m.sourceName||null})),
+      videos:[...videos.values()].map(m=>({title:m.title||"",fileName:m.fileName||"",
+        size:m.size||0})).sort((a,b)=>a.title.localeCompare(b.title)),
       cards:S.game.cards.map(c=>{
         const art=gameImages.get(c.id), voice=audios.get("card:"+c.id);
         return { cardId:c.id, cardName:c.name||"",
@@ -5395,6 +5397,12 @@ async function importBackup(file){
     if(data.game) S.game=cleanGame(data.game);
     if(data.assignmentsByTitle){
       const byTitle=new Map([...videos.values()].map(m=>[m.title,m.id]));
+      /* タイトルを変えた動画も、元のファイル名で取り込み直せば割り当てが戻るよう、
+         旧タイトル→元のファイル名(拡張子なし)→今の動画 の対応を足す */
+      const stem=n=>String(n||"").replace(/\.[^.]+$/,"");
+      for(const m of videos.values()) if(m.fileName&&!byTitle.has(stem(m.fileName))) byTitle.set(stem(m.fileName),m.id);
+      const savedVideos=(data.mediaAssignments&&Array.isArray(data.mediaAssignments.videos))?data.mediaAssignments.videos:[];
+      for(const v of savedVideos) if(v&&v.title&&v.fileName&&!byTitle.has(v.title)&&byTitle.has(stem(v.fileName))) byTitle.set(v.title,byTitle.get(stem(v.fileName)));
       const mapArr=arr=>(arr||[]).map(t=>t&&byTitle.has(t)?byTitle.get(t):null).concat([null,null,null]).slice(0,3);
       const idleByTitle=data.assignmentsByTitle.idle;
       S.assignments.idle=Array.isArray(idleByTitle)
@@ -5445,6 +5453,13 @@ async function importBackup(file){
         if(artN) parts.push("カードイラスト "+artN+"枚");
         if(voiceN) parts.push("カード音声 "+voiceN+"本");
       }
+      if(Array.isArray(ma.videos)){
+        const stem=n=>String(n||"").replace(/\.[^.]+$/,"");
+        const haveTitles=new Set([...videos.values()].map(m=>m.title));
+        const haveStems=new Set([...videos.values()].flatMap(m=>[stem(m.title),stem(m.fileName)]));
+        const n=ma.videos.filter(v=>v&&!haveTitles.has(v.title)&&!haveStems.has(stem(v.fileName))).length;
+        if(n) parts.push("動画 "+n+"本");
+      }
       if(Array.isArray(ma.candidates)){
         const have=[...candidates.values()];
         const n=ma.candidates.filter(c=>c&&!have.some(h=>
@@ -5452,7 +5467,7 @@ async function importBackup(file){
         if(n) parts.push("候補音声 "+n+"本");
       }
       if(parts.length) missingNote="。ただし素材本体は含まれていないため未取り込み: "
-        +parts.join("・")+"（セリフ音声は「セリフ」タブの一括取り込み、カード素材はカード画面の一括取り込み、候補音声は候補音声の取り込みで戻せます）";
+        +parts.join("・")+"（セリフ音声は「セリフ」タブの一括取り込み、カード素材はカード画面の一括取り込み、動画は動画ライブラリへの取り込み、候補音声は候補音声の取り込みで戻せます）";
     }
     toast("バックアップを読み込みました"+missingNote,missingNote?14000:2600);
   }catch(e){ toast("読み込めませんでした："+errText(e)+"（バックアップJSONを確認してください）",8000); }
